@@ -25,6 +25,9 @@ def test_generates_18_mutants_plus_wt_with_raw_and_lf_hashes_and_gitattributes(t
     assert manifest["n_mutants"] == 18
     assert manifest["n_total_genotypes"] == 19
     assert manifest["runner_hash_field"] == "sha256_raw"
+    assert B.verify_manifest_integrity(manifest) is True
+    assert ":" not in manifest["source_wt_path"]
+    assert "Users" not in manifest["source_wt_path"]
     assert B.sha256_raw_bytes(wt_src.read_bytes()) == wt_sha_before
     assert (out / ".gitattributes").read_bytes() == b"* -text\n"
 
@@ -150,3 +153,14 @@ def test_compiled_flyvis_extent5_graph_monotonic_mass_no_nan_no_cache_collision(
     assert wt["tgt_count"] > d1["tgt_count"] > d2["tgt_count"] > d3["tgt_count"] == 0
     assert wt["tgt_sum"] > d1["tgt_sum"] > d2["tgt_sum"] > d3["tgt_sum"] == 0.0
     assert d3["total_edges"] == wt["total_edges"] - wt["tgt_count"]
+
+
+def test_committed_manifest_integrity_and_portable_source_wt_path():
+    repo_manifest = MUTANTS_DIR.parents[1] / "results" / "genome" / "mutants" / "manifest.json"
+    assert repo_manifest.is_file(), f"Missing pinned mutant manifest: {repo_manifest}"
+    manifest = json.loads(repo_manifest.read_text(encoding="utf-8"))
+    assert manifest["n_mutants"] == 18
+    assert manifest["n_total_genotypes"] == 19
+    assert B.verify_manifest_integrity(manifest) is True
+    assert ":" not in manifest["source_wt_path"]
+    assert "Users" not in manifest["source_wt_path"]

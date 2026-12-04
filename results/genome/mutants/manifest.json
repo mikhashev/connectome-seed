@@ -1,0 +1,1188 @@
+{
+  "source_wt_path": "flyvis/connectome/fib25-fib19_v2.2.json",
+  "source_wt_sha256_raw": "bfbb0766251ff09e22723d0ebbf7b14793e70b3ae8ad0eea64eac9d28223351a",
+  "source_wt_sha256_lf": "bfbb0766251ff09e22723d0ebbf7b14793e70b3ae8ad0eea64eac9d28223351a",
+  "runner_hash_field": "sha256_raw",
+  "total_bank_n_syn_mass": 8087.252167,
+  "n_mutants": 18,
+  "n_total_genotypes": 19,
+  "entries": [
+    {
+      "mutant_id": "WT",
+      "family": "WT",
+      "pathway": "wild_type",
+      "alpha": null,
+      "dose": 0,
+      "filename": "fib25-fib19_v2.2_mut_WT_bfbb0766251ff09e.json",
+      "sha256_raw": "bfbb0766251ff09e22723d0ebbf7b14793e70b3ae8ad0eea64eac9d28223351a",
+      "sha256_lf": "bfbb0766251ff09e22723d0ebbf7b14793e70b3ae8ad0eea64eac9d28223351a",
+      "targeted_pairs": [],
+      "removed_pairs": [],
+      "removed_n_syn_mass": 0.0,
+      "remaining_n_syn_mass": 0.0,
+      "family_total_n_syn_mass": 0.0,
+      "removed_n_syn_frac_family": 0.0,
+      "removed_n_syn_frac_bank": 0.0,
+      "n_edges_removed": 0,
+      "n_offsets_removed": 0,
+      "n_edges": 605
+    },
+    {
+      "mutant_id": "A1_pos_d1",
+      "family": "A1_pos",
+      "pathway": "ON_excitatory_to_T4",
+      "alpha": 1,
+      "dose": 1,
+      "filename": "fib25-fib19_v2.2_mut_A1_pos_d1_6e7fc85092cbab0a.json",
+      "sha256_raw": "6e7fc85092cbab0a0318dc1665e2ae8e3d502ba34548808caec1fa24024094a1",
+      "sha256_lf": "6e7fc85092cbab0a0318dc1665e2ae8e3d502ba34548808caec1fa24024094a1",
+      "targeted_pairs": [
+        [
+          "Mi1",
+          "T4a"
+        ],
+        [
+          "Mi1",
+          "T4b"
+        ],
+        [
+          "Mi1",
+          "T4c"
+        ],
+        [
+          "Mi1",
+          "T4d"
+        ],
+        [
+          "Tm3",
+          "T4a"
+        ],
+        [
+          "Tm3",
+          "T4b"
+        ],
+        [
+          "Tm3",
+          "T4c"
+        ],
+        [
+          "Tm3",
+          "T4d"
+        ]
+      ],
+      "removed_pairs": [
+        [
+          "Tm3",
+          "T4a"
+        ],
+        [
+          "Tm3",
+          "T4b"
+        ],
+        [
+          "Tm3",
+          "T4c"
+        ],
+        [
+          "Tm3",
+          "T4d"
+        ]
+      ],
+      "removed_n_syn_mass": 76.177334,
+      "remaining_n_syn_mass": 235.0,
+      "family_total_n_syn_mass": 311.177334,
+      "removed_n_syn_frac_family": 0.244804,
+      "removed_n_syn_frac_bank": 0.009419,
+      "n_edges_removed": 4,
+      "n_offsets_removed": 29,
+      "n_edges": 601
+    },
+    {
+      "mutant_id": "A1_pos_d2",
+      "family": "A1_pos",
+      "pathway": "ON_excitatory_to_T4",
+      "alpha": 1,
+      "dose": 2,
+      "filename": "fib25-fib19_v2.2_mut_A1_pos_d2_adf8988eac83fb67.json",
+      "sha256_raw": "adf8988eac83fb67fd597bb8fb3f5276a2376ead54444785a5d4ce1f481559ff",
+      "sha256_lf": "adf8988eac83fb67fd597bb8fb3f5276a2376ead54444785a5d4ce1f481559ff",
+      "targeted_pairs": [
+        [
+          "Mi1",
+          "T4a"
+        ],
+        [
+          "Mi1",
+          "T4b"
+        ],
+        [
+          "Mi1",
+          "T4c"
+        ],
+        [
+          "Mi1",
+          "T4d"
+        ],
+        [
+          "Tm3",
+          "T4a"
+        ],
+        [
+          "Tm3",
+          "T4b"
+        ],
+        [
+          "Tm3",
+          "T4c"
+        ],
+        [
+          "Tm3",
+          "T4d"
+        ]
+      ],
+      "removed_pairs": [
+        [
+          "Mi1",
+          "T4a"
+        ],
+        [
+          "Mi1",
+          "T4b"
+        ],
+        [
+          "Tm3",
+          "T4a"
+        ],
+        [
+          "Tm3",
+          "T4b"
+        ],
+        [
+          "Tm3",
+          "T4c"
+        ],
+        [
+          "Tm3",
+          "T4d"
+        ]
+      ],
+      "removed_n_syn_mass": 186.177334,
+      "remaining_n_syn_mass": 125.0,
+      "family_total_n_syn_mass": 311.177334,
+      "removed_n_syn_frac_family": 0.5983,
+      "removed_n_syn_frac_bank": 0.023021,
+      "n_edges_removed": 6,
+      "n_offsets_removed": 53,
+      "n_edges": 599
+    },
+    {
+      "mutant_id": "A1_pos_d3",
+      "family": "A1_pos",
+      "pathway": "ON_excitatory_to_T4",
+      "alpha": 1,
+      "dose": 3,
+      "filename": "fib25-fib19_v2.2_mut_A1_pos_d3_898c2dba973c8f1f.json",
+      "sha256_raw": "898c2dba973c8f1f09e25e298574f725d72c2d7cfa764ce5d3236c8d3dd99b96",
+      "sha256_lf": "898c2dba973c8f1f09e25e298574f725d72c2d7cfa764ce5d3236c8d3dd99b96",
+      "targeted_pairs": [
+        [
+          "Mi1",
+          "T4a"
+        ],
+        [
+          "Mi1",
+          "T4b"
+        ],
+        [
+          "Mi1",
+          "T4c"
+        ],
+        [
+          "Mi1",
+          "T4d"
+        ],
+        [
+          "Tm3",
+          "T4a"
+        ],
+        [
+          "Tm3",
+          "T4b"
+        ],
+        [
+          "Tm3",
+          "T4c"
+        ],
+        [
+          "Tm3",
+          "T4d"
+        ]
+      ],
+      "removed_pairs": [
+        [
+          "Mi1",
+          "T4a"
+        ],
+        [
+          "Mi1",
+          "T4b"
+        ],
+        [
+          "Mi1",
+          "T4c"
+        ],
+        [
+          "Mi1",
+          "T4d"
+        ],
+        [
+          "Tm3",
+          "T4a"
+        ],
+        [
+          "Tm3",
+          "T4b"
+        ],
+        [
+          "Tm3",
+          "T4c"
+        ],
+        [
+          "Tm3",
+          "T4d"
+        ]
+      ],
+      "removed_n_syn_mass": 311.177334,
+      "remaining_n_syn_mass": 0.0,
+      "family_total_n_syn_mass": 311.177334,
+      "removed_n_syn_frac_family": 1.0,
+      "removed_n_syn_frac_bank": 0.038478,
+      "n_edges_removed": 8,
+      "n_offsets_removed": 75,
+      "n_edges": 597
+    },
+    {
+      "mutant_id": "A2_neg_d1",
+      "family": "A2_neg",
+      "pathway": "ON_inhibitory_to_T4",
+      "alpha": -1,
+      "dose": 1,
+      "filename": "fib25-fib19_v2.2_mut_A2_neg_d1_84fec2cb55648df2.json",
+      "sha256_raw": "84fec2cb55648df2553517c866a8dbe4d0aae2f60155111f3c2812893619cad2",
+      "sha256_lf": "84fec2cb55648df2553517c866a8dbe4d0aae2f60155111f3c2812893619cad2",
+      "targeted_pairs": [
+        [
+          "Mi4",
+          "T4a"
+        ],
+        [
+          "Mi4",
+          "T4b"
+        ],
+        [
+          "Mi4",
+          "T4c"
+        ],
+        [
+          "Mi4",
+          "T4d"
+        ],
+        [
+          "Mi9",
+          "T4a"
+        ],
+        [
+          "Mi9",
+          "T4b"
+        ],
+        [
+          "Mi9",
+          "T4c"
+        ],
+        [
+          "Mi9",
+          "T4d"
+        ]
+      ],
+      "removed_pairs": [
+        [
+          "Mi4",
+          "T4a"
+        ],
+        [
+          "Mi4",
+          "T4b"
+        ],
+        [
+          "Mi4",
+          "T4c"
+        ],
+        [
+          "Mi4",
+          "T4d"
+        ]
+      ],
+      "removed_n_syn_mass": 52.440657,
+      "remaining_n_syn_mass": 88.877114,
+      "family_total_n_syn_mass": 141.31777,
+      "removed_n_syn_frac_family": 0.371083,
+      "removed_n_syn_frac_bank": 0.006484,
+      "n_edges_removed": 4,
+      "n_offsets_removed": 19,
+      "n_edges": 601
+    },
+    {
+      "mutant_id": "A2_neg_d2",
+      "family": "A2_neg",
+      "pathway": "ON_inhibitory_to_T4",
+      "alpha": -1,
+      "dose": 2,
+      "filename": "fib25-fib19_v2.2_mut_A2_neg_d2_dde926ca8d586506.json",
+      "sha256_raw": "dde926ca8d586506bfe674e239d3c13b01d949a09adf869a78ef8b46a53e0c57",
+      "sha256_lf": "dde926ca8d586506bfe674e239d3c13b01d949a09adf869a78ef8b46a53e0c57",
+      "targeted_pairs": [
+        [
+          "Mi4",
+          "T4a"
+        ],
+        [
+          "Mi4",
+          "T4b"
+        ],
+        [
+          "Mi4",
+          "T4c"
+        ],
+        [
+          "Mi4",
+          "T4d"
+        ],
+        [
+          "Mi9",
+          "T4a"
+        ],
+        [
+          "Mi9",
+          "T4b"
+        ],
+        [
+          "Mi9",
+          "T4c"
+        ],
+        [
+          "Mi9",
+          "T4d"
+        ]
+      ],
+      "removed_pairs": [
+        [
+          "Mi4",
+          "T4a"
+        ],
+        [
+          "Mi4",
+          "T4b"
+        ],
+        [
+          "Mi4",
+          "T4c"
+        ],
+        [
+          "Mi4",
+          "T4d"
+        ],
+        [
+          "Mi9",
+          "T4a"
+        ],
+        [
+          "Mi9",
+          "T4b"
+        ]
+      ],
+      "removed_n_syn_mass": 97.466665,
+      "remaining_n_syn_mass": 43.851106,
+      "family_total_n_syn_mass": 141.31777,
+      "removed_n_syn_frac_family": 0.689699,
+      "removed_n_syn_frac_bank": 0.012052,
+      "n_edges_removed": 6,
+      "n_offsets_removed": 35,
+      "n_edges": 599
+    },
+    {
+      "mutant_id": "A2_neg_d3",
+      "family": "A2_neg",
+      "pathway": "ON_inhibitory_to_T4",
+      "alpha": -1,
+      "dose": 3,
+      "filename": "fib25-fib19_v2.2_mut_A2_neg_d3_af4028274c31375a.json",
+      "sha256_raw": "af4028274c31375ad2317a9f1a91ad822ee4625ba0def31d6f667b5fe6c2fbc7",
+      "sha256_lf": "af4028274c31375ad2317a9f1a91ad822ee4625ba0def31d6f667b5fe6c2fbc7",
+      "targeted_pairs": [
+        [
+          "Mi4",
+          "T4a"
+        ],
+        [
+          "Mi4",
+          "T4b"
+        ],
+        [
+          "Mi4",
+          "T4c"
+        ],
+        [
+          "Mi4",
+          "T4d"
+        ],
+        [
+          "Mi9",
+          "T4a"
+        ],
+        [
+          "Mi9",
+          "T4b"
+        ],
+        [
+          "Mi9",
+          "T4c"
+        ],
+        [
+          "Mi9",
+          "T4d"
+        ]
+      ],
+      "removed_pairs": [
+        [
+          "Mi4",
+          "T4a"
+        ],
+        [
+          "Mi4",
+          "T4b"
+        ],
+        [
+          "Mi4",
+          "T4c"
+        ],
+        [
+          "Mi4",
+          "T4d"
+        ],
+        [
+          "Mi9",
+          "T4a"
+        ],
+        [
+          "Mi9",
+          "T4b"
+        ],
+        [
+          "Mi9",
+          "T4c"
+        ],
+        [
+          "Mi9",
+          "T4d"
+        ]
+      ],
+      "removed_n_syn_mass": 141.31777,
+      "remaining_n_syn_mass": 0.0,
+      "family_total_n_syn_mass": 141.31777,
+      "removed_n_syn_frac_family": 1.0,
+      "removed_n_syn_frac_bank": 0.017474,
+      "n_edges_removed": 8,
+      "n_offsets_removed": 46,
+      "n_edges": 597
+    },
+    {
+      "mutant_id": "B1_pos_d1",
+      "family": "B1_pos",
+      "pathway": "OFF_primary_to_T5",
+      "alpha": 1,
+      "dose": 1,
+      "filename": "fib25-fib19_v2.2_mut_B1_pos_d1_6f3622baab37ed79.json",
+      "sha256_raw": "6f3622baab37ed795de5aa7ed197c1ec2dbe7a1b4d4efee310f47eb8e01e00dc",
+      "sha256_lf": "6f3622baab37ed795de5aa7ed197c1ec2dbe7a1b4d4efee310f47eb8e01e00dc",
+      "targeted_pairs": [
+        [
+          "Tm1",
+          "T5a"
+        ],
+        [
+          "Tm1",
+          "T5b"
+        ],
+        [
+          "Tm1",
+          "T5c"
+        ],
+        [
+          "Tm1",
+          "T5d"
+        ],
+        [
+          "Tm2",
+          "T5a"
+        ],
+        [
+          "Tm2",
+          "T5b"
+        ],
+        [
+          "Tm2",
+          "T5c"
+        ],
+        [
+          "Tm2",
+          "T5d"
+        ]
+      ],
+      "removed_pairs": [
+        [
+          "Tm1",
+          "T5a"
+        ],
+        [
+          "Tm1",
+          "T5b"
+        ]
+      ],
+      "removed_n_syn_mass": 51.181135,
+      "remaining_n_syn_mass": 160.436993,
+      "family_total_n_syn_mass": 211.618129,
+      "removed_n_syn_frac_family": 0.241856,
+      "removed_n_syn_frac_bank": 0.006329,
+      "n_edges_removed": 2,
+      "n_offsets_removed": 17,
+      "n_edges": 603
+    },
+    {
+      "mutant_id": "B1_pos_d2",
+      "family": "B1_pos",
+      "pathway": "OFF_primary_to_T5",
+      "alpha": 1,
+      "dose": 2,
+      "filename": "fib25-fib19_v2.2_mut_B1_pos_d2_e74aaaf8bab13f51.json",
+      "sha256_raw": "e74aaaf8bab13f515f9adbabb197ae6145518363ab996336d069abbfacbb0219",
+      "sha256_lf": "e74aaaf8bab13f515f9adbabb197ae6145518363ab996336d069abbfacbb0219",
+      "targeted_pairs": [
+        [
+          "Tm1",
+          "T5a"
+        ],
+        [
+          "Tm1",
+          "T5b"
+        ],
+        [
+          "Tm1",
+          "T5c"
+        ],
+        [
+          "Tm1",
+          "T5d"
+        ],
+        [
+          "Tm2",
+          "T5a"
+        ],
+        [
+          "Tm2",
+          "T5b"
+        ],
+        [
+          "Tm2",
+          "T5c"
+        ],
+        [
+          "Tm2",
+          "T5d"
+        ]
+      ],
+      "removed_pairs": [
+        [
+          "Tm1",
+          "T5a"
+        ],
+        [
+          "Tm1",
+          "T5b"
+        ],
+        [
+          "Tm1",
+          "T5c"
+        ],
+        [
+          "Tm1",
+          "T5d"
+        ],
+        [
+          "Tm2",
+          "T5a"
+        ]
+      ],
+      "removed_n_syn_mass": 128.50842,
+      "remaining_n_syn_mass": 83.109709,
+      "family_total_n_syn_mass": 211.618129,
+      "removed_n_syn_frac_family": 0.607266,
+      "removed_n_syn_frac_bank": 0.01589,
+      "n_edges_removed": 5,
+      "n_offsets_removed": 42,
+      "n_edges": 600
+    },
+    {
+      "mutant_id": "B1_pos_d3",
+      "family": "B1_pos",
+      "pathway": "OFF_primary_to_T5",
+      "alpha": 1,
+      "dose": 3,
+      "filename": "fib25-fib19_v2.2_mut_B1_pos_d3_ce37f271b4892ce6.json",
+      "sha256_raw": "ce37f271b4892ce65df172876588ac139318d913f12f6cfafcb93fb787a3c109",
+      "sha256_lf": "ce37f271b4892ce65df172876588ac139318d913f12f6cfafcb93fb787a3c109",
+      "targeted_pairs": [
+        [
+          "Tm1",
+          "T5a"
+        ],
+        [
+          "Tm1",
+          "T5b"
+        ],
+        [
+          "Tm1",
+          "T5c"
+        ],
+        [
+          "Tm1",
+          "T5d"
+        ],
+        [
+          "Tm2",
+          "T5a"
+        ],
+        [
+          "Tm2",
+          "T5b"
+        ],
+        [
+          "Tm2",
+          "T5c"
+        ],
+        [
+          "Tm2",
+          "T5d"
+        ]
+      ],
+      "removed_pairs": [
+        [
+          "Tm1",
+          "T5a"
+        ],
+        [
+          "Tm1",
+          "T5b"
+        ],
+        [
+          "Tm1",
+          "T5c"
+        ],
+        [
+          "Tm1",
+          "T5d"
+        ],
+        [
+          "Tm2",
+          "T5a"
+        ],
+        [
+          "Tm2",
+          "T5b"
+        ],
+        [
+          "Tm2",
+          "T5c"
+        ],
+        [
+          "Tm2",
+          "T5d"
+        ]
+      ],
+      "removed_n_syn_mass": 211.618129,
+      "remaining_n_syn_mass": 0.0,
+      "family_total_n_syn_mass": 211.618129,
+      "removed_n_syn_frac_family": 1.0,
+      "removed_n_syn_frac_bank": 0.026167,
+      "n_edges_removed": 8,
+      "n_offsets_removed": 65,
+      "n_edges": 597
+    },
+    {
+      "mutant_id": "B2_pos_d1",
+      "family": "B2_pos",
+      "pathway": "OFF_secondary_to_T5",
+      "alpha": 1,
+      "dose": 1,
+      "filename": "fib25-fib19_v2.2_mut_B2_pos_d1_95461cc5079899ed.json",
+      "sha256_raw": "95461cc5079899ed1ace0d94f3f25e6a1dab61e44686f85de3248ac0ab7a3fc0",
+      "sha256_lf": "95461cc5079899ed1ace0d94f3f25e6a1dab61e44686f85de3248ac0ab7a3fc0",
+      "targeted_pairs": [
+        [
+          "Tm4",
+          "T5a"
+        ],
+        [
+          "Tm4",
+          "T5b"
+        ],
+        [
+          "Tm4",
+          "T5c"
+        ],
+        [
+          "Tm4",
+          "T5d"
+        ],
+        [
+          "Tm9",
+          "T5a"
+        ],
+        [
+          "Tm9",
+          "T5b"
+        ],
+        [
+          "Tm9",
+          "T5c"
+        ],
+        [
+          "Tm9",
+          "T5d"
+        ]
+      ],
+      "removed_pairs": [
+        [
+          "Tm4",
+          "T5a"
+        ],
+        [
+          "Tm4",
+          "T5b"
+        ],
+        [
+          "Tm4",
+          "T5c"
+        ],
+        [
+          "Tm4",
+          "T5d"
+        ]
+      ],
+      "removed_n_syn_mass": 66.047498,
+      "remaining_n_syn_mass": 193.225243,
+      "family_total_n_syn_mass": 259.27274,
+      "removed_n_syn_frac_family": 0.254741,
+      "removed_n_syn_frac_bank": 0.008167,
+      "n_edges_removed": 4,
+      "n_offsets_removed": 27,
+      "n_edges": 601
+    },
+    {
+      "mutant_id": "B2_pos_d2",
+      "family": "B2_pos",
+      "pathway": "OFF_secondary_to_T5",
+      "alpha": 1,
+      "dose": 2,
+      "filename": "fib25-fib19_v2.2_mut_B2_pos_d2_9440ce566901b6c9.json",
+      "sha256_raw": "9440ce566901b6c911530eb91bc1aacad1337b40b193f9b332b21aea1e47baae",
+      "sha256_lf": "9440ce566901b6c911530eb91bc1aacad1337b40b193f9b332b21aea1e47baae",
+      "targeted_pairs": [
+        [
+          "Tm4",
+          "T5a"
+        ],
+        [
+          "Tm4",
+          "T5b"
+        ],
+        [
+          "Tm4",
+          "T5c"
+        ],
+        [
+          "Tm4",
+          "T5d"
+        ],
+        [
+          "Tm9",
+          "T5a"
+        ],
+        [
+          "Tm9",
+          "T5b"
+        ],
+        [
+          "Tm9",
+          "T5c"
+        ],
+        [
+          "Tm9",
+          "T5d"
+        ]
+      ],
+      "removed_pairs": [
+        [
+          "Tm4",
+          "T5a"
+        ],
+        [
+          "Tm4",
+          "T5b"
+        ],
+        [
+          "Tm4",
+          "T5c"
+        ],
+        [
+          "Tm4",
+          "T5d"
+        ],
+        [
+          "Tm9",
+          "T5a"
+        ],
+        [
+          "Tm9",
+          "T5b"
+        ]
+      ],
+      "removed_n_syn_mass": 162.061132,
+      "remaining_n_syn_mass": 97.211608,
+      "family_total_n_syn_mass": 259.27274,
+      "removed_n_syn_frac_family": 0.62506,
+      "removed_n_syn_frac_bank": 0.020039,
+      "n_edges_removed": 6,
+      "n_offsets_removed": 35,
+      "n_edges": 599
+    },
+    {
+      "mutant_id": "B2_pos_d3",
+      "family": "B2_pos",
+      "pathway": "OFF_secondary_to_T5",
+      "alpha": 1,
+      "dose": 3,
+      "filename": "fib25-fib19_v2.2_mut_B2_pos_d3_5ae07d6c32a451d2.json",
+      "sha256_raw": "5ae07d6c32a451d28ea44de93719e71d7e8f346a20fca4fecbb9e5d94bc702d1",
+      "sha256_lf": "5ae07d6c32a451d28ea44de93719e71d7e8f346a20fca4fecbb9e5d94bc702d1",
+      "targeted_pairs": [
+        [
+          "Tm4",
+          "T5a"
+        ],
+        [
+          "Tm4",
+          "T5b"
+        ],
+        [
+          "Tm4",
+          "T5c"
+        ],
+        [
+          "Tm4",
+          "T5d"
+        ],
+        [
+          "Tm9",
+          "T5a"
+        ],
+        [
+          "Tm9",
+          "T5b"
+        ],
+        [
+          "Tm9",
+          "T5c"
+        ],
+        [
+          "Tm9",
+          "T5d"
+        ]
+      ],
+      "removed_pairs": [
+        [
+          "Tm4",
+          "T5a"
+        ],
+        [
+          "Tm4",
+          "T5b"
+        ],
+        [
+          "Tm4",
+          "T5c"
+        ],
+        [
+          "Tm4",
+          "T5d"
+        ],
+        [
+          "Tm9",
+          "T5a"
+        ],
+        [
+          "Tm9",
+          "T5b"
+        ],
+        [
+          "Tm9",
+          "T5c"
+        ],
+        [
+          "Tm9",
+          "T5d"
+        ]
+      ],
+      "removed_n_syn_mass": 259.27274,
+      "remaining_n_syn_mass": 0.0,
+      "family_total_n_syn_mass": 259.27274,
+      "removed_n_syn_frac_family": 1.0,
+      "removed_n_syn_frac_bank": 0.032059,
+      "n_edges_removed": 8,
+      "n_offsets_removed": 43,
+      "n_edges": 597
+    },
+    {
+      "mutant_id": "C1_neg_d1",
+      "family": "C1_neg",
+      "pathway": "Lamina_ON_relay",
+      "alpha": -1,
+      "dose": 1,
+      "filename": "fib25-fib19_v2.2_mut_C1_neg_d1_eab5e1d768b48d3a.json",
+      "sha256_raw": "eab5e1d768b48d3a80c67eec45099149cc5be070fa4bd7dc781c6956504d6bf9",
+      "sha256_lf": "eab5e1d768b48d3a80c67eec45099149cc5be070fa4bd7dc781c6956504d6bf9",
+      "targeted_pairs": [
+        [
+          "L1",
+          "Mi1"
+        ],
+        [
+          "L1",
+          "Tm3"
+        ]
+      ],
+      "removed_pairs": [
+        [
+          "L1",
+          "Tm3"
+        ]
+      ],
+      "removed_n_syn_mass": 62.588395,
+      "remaining_n_syn_mass": 136.285714,
+      "family_total_n_syn_mass": 198.874109,
+      "removed_n_syn_frac_family": 0.314714,
+      "removed_n_syn_frac_bank": 0.007739,
+      "n_edges_removed": 1,
+      "n_offsets_removed": 11,
+      "n_edges": 604
+    },
+    {
+      "mutant_id": "C1_neg_d2",
+      "family": "C1_neg",
+      "pathway": "Lamina_ON_relay",
+      "alpha": -1,
+      "dose": 2,
+      "filename": "fib25-fib19_v2.2_mut_C1_neg_d2_ad560a24f9d49a71.json",
+      "sha256_raw": "ad560a24f9d49a716c4f70dfb76e4ca4dd90f4b535a9d7bdedbddddfb24c0c85",
+      "sha256_lf": "ad560a24f9d49a716c4f70dfb76e4ca4dd90f4b535a9d7bdedbddddfb24c0c85",
+      "targeted_pairs": [
+        [
+          "L1",
+          "Mi1"
+        ],
+        [
+          "L1",
+          "Tm3"
+        ]
+      ],
+      "removed_pairs": [
+        [
+          "L1",
+          "Mi1"
+        ]
+      ],
+      "removed_n_syn_mass": 136.285714,
+      "remaining_n_syn_mass": 62.588395,
+      "family_total_n_syn_mass": 198.874109,
+      "removed_n_syn_frac_family": 0.685286,
+      "removed_n_syn_frac_bank": 0.016852,
+      "n_edges_removed": 1,
+      "n_offsets_removed": 1,
+      "n_edges": 604
+    },
+    {
+      "mutant_id": "C1_neg_d3",
+      "family": "C1_neg",
+      "pathway": "Lamina_ON_relay",
+      "alpha": -1,
+      "dose": 3,
+      "filename": "fib25-fib19_v2.2_mut_C1_neg_d3_d2324714b6fadc4b.json",
+      "sha256_raw": "d2324714b6fadc4b93b29472e5fc51a08463f762c1b5130784c1ab42b5d93b84",
+      "sha256_lf": "d2324714b6fadc4b93b29472e5fc51a08463f762c1b5130784c1ab42b5d93b84",
+      "targeted_pairs": [
+        [
+          "L1",
+          "Mi1"
+        ],
+        [
+          "L1",
+          "Tm3"
+        ]
+      ],
+      "removed_pairs": [
+        [
+          "L1",
+          "Mi1"
+        ],
+        [
+          "L1",
+          "Tm3"
+        ]
+      ],
+      "removed_n_syn_mass": 198.874109,
+      "remaining_n_syn_mass": 0.0,
+      "family_total_n_syn_mass": 198.874109,
+      "removed_n_syn_frac_family": 1.0,
+      "removed_n_syn_frac_bank": 0.024591,
+      "n_edges_removed": 2,
+      "n_offsets_removed": 12,
+      "n_edges": 603
+    },
+    {
+      "mutant_id": "C2_pos_d1",
+      "family": "C2_pos",
+      "pathway": "Lamina_OFF_relay",
+      "alpha": 1,
+      "dose": 1,
+      "filename": "fib25-fib19_v2.2_mut_C2_pos_d1_851456af5d8f0063.json",
+      "sha256_raw": "851456af5d8f0063922c2d76ec75323f16e48a9ef3f79ba6d083fec743ffd345",
+      "sha256_lf": "851456af5d8f0063922c2d76ec75323f16e48a9ef3f79ba6d083fec743ffd345",
+      "targeted_pairs": [
+        [
+          "L2",
+          "Tm1"
+        ],
+        [
+          "L2",
+          "Tm2"
+        ],
+        [
+          "L2",
+          "Tm4"
+        ]
+      ],
+      "removed_pairs": [
+        [
+          "L2",
+          "Tm4"
+        ]
+      ],
+      "removed_n_syn_mass": 73.918651,
+      "remaining_n_syn_mass": 267.257576,
+      "family_total_n_syn_mass": 341.176227,
+      "removed_n_syn_frac_family": 0.216658,
+      "removed_n_syn_frac_bank": 0.00914,
+      "n_edges_removed": 1,
+      "n_offsets_removed": 7,
+      "n_edges": 604
+    },
+    {
+      "mutant_id": "C2_pos_d2",
+      "family": "C2_pos",
+      "pathway": "Lamina_OFF_relay",
+      "alpha": 1,
+      "dose": 2,
+      "filename": "fib25-fib19_v2.2_mut_C2_pos_d2_91a3820137cf38cd.json",
+      "sha256_raw": "91a3820137cf38cd977e1f1ad8c48e1bc967b16ab40974b1dd0328446dcaf41f",
+      "sha256_lf": "91a3820137cf38cd977e1f1ad8c48e1bc967b16ab40974b1dd0328446dcaf41f",
+      "targeted_pairs": [
+        [
+          "L2",
+          "Tm1"
+        ],
+        [
+          "L2",
+          "Tm2"
+        ],
+        [
+          "L2",
+          "Tm4"
+        ]
+      ],
+      "removed_pairs": [
+        [
+          "L2",
+          "Tm2"
+        ],
+        [
+          "L2",
+          "Tm4"
+        ]
+      ],
+      "removed_n_syn_mass": 197.085317,
+      "remaining_n_syn_mass": 144.090909,
+      "family_total_n_syn_mass": 341.176227,
+      "removed_n_syn_frac_family": 0.577664,
+      "removed_n_syn_frac_bank": 0.02437,
+      "n_edges_removed": 2,
+      "n_offsets_removed": 8,
+      "n_edges": 603
+    },
+    {
+      "mutant_id": "C2_pos_d3",
+      "family": "C2_pos",
+      "pathway": "Lamina_OFF_relay",
+      "alpha": 1,
+      "dose": 3,
+      "filename": "fib25-fib19_v2.2_mut_C2_pos_d3_7ee08ea4a3155360.json",
+      "sha256_raw": "7ee08ea4a31553605cd9ff50517e305c58890be45384376d44767b255d0e7884",
+      "sha256_lf": "7ee08ea4a31553605cd9ff50517e305c58890be45384376d44767b255d0e7884",
+      "targeted_pairs": [
+        [
+          "L2",
+          "Tm1"
+        ],
+        [
+          "L2",
+          "Tm2"
+        ],
+        [
+          "L2",
+          "Tm4"
+        ]
+      ],
+      "removed_pairs": [
+        [
+          "L2",
+          "Tm1"
+        ],
+        [
+          "L2",
+          "Tm2"
+        ],
+        [
+          "L2",
+          "Tm4"
+        ]
+      ],
+      "removed_n_syn_mass": 341.176227,
+      "remaining_n_syn_mass": 0.0,
+      "family_total_n_syn_mass": 341.176227,
+      "removed_n_syn_frac_family": 1.0,
+      "removed_n_syn_frac_bank": 0.042187,
+      "n_edges_removed": 3,
+      "n_offsets_removed": 9,
+      "n_edges": 602
+    }
+  ],
+  "manifest_content_sha256": "d8794b70ac60bbe149290932c41e8c56012cb16176b8178f1add4de9910223f7"
+}

@@ -13,6 +13,7 @@ if str(NIGHT_DIR) not in sys.path:
     sys.path.insert(0, str(NIGHT_DIR))
 
 from night_checks import (  # noqa: E402
+    expected_clamp_param_keys,
     finalize_exit_status,
     guarded_eval_no_mutation,
     record_resolved_connectome,
@@ -232,6 +233,12 @@ def test_resolve_connectome_file_precedence_and_override(tmp_path):
     assert resolve_connectome_file("fib25-fib19_v2.2.json", pkg_dir, root_dir) == pkg_wt.resolve()
     # Case 2: root_dir/connectome/<file>
     assert resolve_connectome_file("root_only.json", pkg_dir, root_dir) == root_alt.resolve()
+    # Directory paths must not match (directory trap guard #59.6)
+    (root_dir / "connectome" / "subdir_trap").mkdir()
+    with pytest.raises(FileNotFoundError):
+        resolve_connectome_file(str(tmp_path), pkg_dir, root_dir)
+    with pytest.raises(FileNotFoundError):
+        resolve_connectome_file("subdir_trap", pkg_dir, root_dir)
     # Missing raises
     with pytest.raises(FileNotFoundError):
         resolve_connectome_file("does_not_exist.json", pkg_dir, root_dir)
@@ -241,3 +248,154 @@ def test_run_individual_wires_resolved_connectome_and_item16_guard():
     src = (NIGHT_DIR / "run_individual.py").read_text(encoding="utf-8")
     assert "record_resolved_connectome(" in src
     assert "guarded_eval_no_mutation(" in src
+    assert "expected_clamp_param_keys(" in src
+    assert "_collect_eval_params(" in src
+
+
+def test_item16_partitions_expected_clamp_vs_unexpected_mutations_and_veto():
+    from types import SimpleNamespace
+
+    fake_net = SimpleNamespace(
+        clamp_config={"edges_syn_strength": "non_negative", "nodes_bias": None},
+        symmetry_config={"edges_sign": [[True, False]], "unused": []},
+    )
+    clamp_keys = expected_clamp_param_keys(fake_net)
+    assert clamp_keys == ["edges_sign", "edges_syn_strength"]
+
+    state_clamp_only = {"edges_syn_strength": np.array([-0.1, 0.5], dtype=np.float32)}
+
+    def clamp_eval():
+        np.maximum(state_clamp_only["edges_syn_strength"], 0.0, out=state_clamp_only["edges_syn_strength"])
+        return 1.0
+
+    g_ok = guarded_eval_no_mutation(
+        clamp_eval,
+        state_clamp_only,
+        restore=True,
+        raise_on_mutation=False,
+        expected_clamp_keys=clamp_keys,
+    )
+    assert g_ok["expected_clamp_mutated_keys"] == ["edges_syn_strength"]
+    assert g_ok["unexpected_mutated_keys"] == []
+    assert finalize_exit_status(
+        {
+            "rung_metrics": [{"iteration": 1000, "checks": {"lr_unchanged": True}, "eval_idempotence_guard": g_ok}],
+            "checkpoint_metrics": [],
+            "errors": [],
+        }
+    ) == "ok"
+
+    state_bad = {
+        "edges_syn_strength": np.array([-0.1, 0.5], dtype=np.float32),
+        "nodes_time_const": np.array([1.0], dtype=np.float32),
+    }
+
+    def bad_eval():
+        np.maximum(state_bad["edges_syn_strength"], 0.0, out=state_bad["edges_syn_strength"])
+        state_bad["nodes_time_const"][0] += 0.25
+        return 2.0
+
+    g_bad = guarded_eval_no_mutation(
+        bad_eval,
+        state_bad,
+        restore=True,
+        raise_on_mutation=False,
+        expected_clamp_keys=clamp_keys,
+    )
+    assert g_bad["expected_clamp_mutated_keys"] == ["edges_syn_strength"]
+    assert g_bad["unexpected_mutated_keys"] == ["nodes_time_const"]
+    assert finalize_exit_status(
+        {
+            "rung_metrics": [{"iteration": 1000, "checks": {"lr_unchanged": True}, "eval_idempotence_guard": g_bad}],
+            "checkpoint_metrics": [],
+            "errors": [],
+        }
+    ) == "eval_mutated"
+    assert finalize_exit_status(
+        {
+            "rung_metrics": [],
+            "checkpoint_metrics": [{"iteration": 1000, "eval_idempotence_guard": g_bad}],
+            "errors": [],
+        }
+    ) == "eval_mutated"
+
+
+def test_start_night_connectome_file_override_in_dry_run(tmp_path):
+    ps = shutil.which("powershell") or shutil.which("pwsh")
+    if ps is None:
+        pytest.skip("PowerShell not installed")
+    mut_json = tmp_path / "dummy_mut.json"
+    mut_json.write_text("{}", encoding="utf-8")
+    base_cmd = [ps, "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(START_NIGHT_PS1), "-DryRun", "-SkipPreflight"]
+
+    with_mut = subprocess.run(
+        base_cmd + ["-Extent", "5", "-ConnectomeFile", str(mut_json)],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert with_mut.returncode == 0, with_mut.stderr + with_mut.stdout
+    assert "network.connectome.extent=5" in with_mut.stdout
+    assert "task.dataset.boxfilter.extent=5" in with_mut.stdout
+    assert f"network.connectome.file={mut_json.resolve()}" in with_mut.stdout
+
+    without_mut = subprocess.run(base_cmd, capture_output=True, text=True, check=False)
+    assert without_mut.returncode == 0, without_mut.stderr + without_mut.stdout
+    assert "connectome_file :" not in without_mut.stdout
+
+    missing_mut = subprocess.run(
+        base_cmd + ["-ConnectomeFile", str(tmp_path / "missing.json")],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert missing_mut.returncode != 0
+
+    with_ov = subprocess.run(
+        base_cmd + ["-Override", "a=1,b=[2,3],c=4"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert with_ov.returncode == 0, with_ov.stderr + with_ov.stdout
+    assert "--override a=1" in with_ov.stdout
+    assert "--override b=[2,3]" in with_ov.stdout
+    assert "--override c=4" in with_ov.stdout
+
+
+def test_item16_collect_eval_params_covers_decoder_params_and_buffers():
+    from types import SimpleNamespace
+    import torch
+    import run_individual as RI
+
+    class TinyNet(torch.nn.Module):
+        def __init__(self):
+            super().__init__()
+            self.edges_syn_strength = torch.nn.Parameter(torch.tensor([-0.1, 0.5]))
+            self.clamp_config = {"edges_syn_strength": "non_negative"}
+            self.symmetry_config = {}
+
+    dec = torch.nn.Sequential(torch.nn.BatchNorm2d(2), torch.nn.Linear(2, 2))
+    solver = SimpleNamespace(network=TinyNet(), decoder={"flow": dec})
+    params = RI._collect_eval_params(solver)
+    assert "edges_syn_strength" in params
+    assert any(k.startswith("decoder.flow.param.") for k in params)
+    assert any(k.startswith("decoder.flow.buffer.") and "running_mean" in k for k in params)
+
+    clamp_keys = expected_clamp_param_keys(solver.network)
+
+    def mutates_decoder_buf():
+        dec[0].running_mean.add_(1.0)
+        return 0.5
+
+    g = guarded_eval_no_mutation(
+        mutates_decoder_buf,
+        params,
+        restore=True,
+        raise_on_mutation=False,
+        expected_clamp_keys=clamp_keys,
+    )
+    assert g["mutated_in_place"] is True
+    assert g["expected_clamp_mutated_keys"] == []
+    assert any("running_mean" in k for k in g["unexpected_mutated_keys"])
+    assert finalize_exit_status({"rung_metrics": [{"iteration": 1000, "eval_idempotence_guard": g}], "errors": []}) == "eval_mutated"

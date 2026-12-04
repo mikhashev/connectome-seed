@@ -26,6 +26,9 @@ Parameters
                    passed: network.connectome.extent=N (config/network/connectome/connectome.yaml) and
                    task.dataset.boxfilter.extent=N (config/task/task.yaml) -- the task rendering does not
                    follow the network extent by itself
+  -ConnectomeFile P optional path to a connectome JSON passed via --override network.connectome.file=<P>
+                   (verified to exist unless -PreflightOnly or -FollowOnly is set)
+  -Override S      optional extra Hydra key=value strings (comma-separated string under powershell -File or string[] in PS)
   -FollowSeconds N stop following after N seconds (0 = follow until WAVE DONE / Ctrl+C / window closed)
   -MinFreeVramMiB N refuse launch if GPU free VRAM is below N MiB (default 4096; 0 skips VRAM check)
   -SkipPreflight   skip pending-reboot and free-VRAM preflight checks
@@ -51,6 +54,8 @@ param(
     [string]$Rungs = "1000,5000,25000,250000",
     [int]$ProgressEvery = 100,
     [int]$Extent = 15,
+    [string]$ConnectomeFile = "",
+    [string[]]$Override = @(),
     [int]$FollowSeconds = 0,
     [int]$MinFreeVramMiB = 4096,
     [switch]$SkipPreflight,
@@ -174,6 +179,31 @@ if ($Extent -ne 15) {
     $launchArgs += @("--override", ("network.connectome.extent=" + $Extent),
                      "--override", ("task.dataset.boxfilter.extent=" + $Extent))
 }
+$resolvedConnectomeFile = ""
+if ($ConnectomeFile -ne "") {
+    if (-not ($PreflightOnly -or $FollowOnly)) {
+        if (-not (Test-Path -LiteralPath $ConnectomeFile -PathType Leaf)) {
+            Write-Error ("ConnectomeFile not found: " + $ConnectomeFile)
+            exit 1
+        }
+        $resolvedConnectomeFile = (Resolve-Path -LiteralPath $ConnectomeFile).Path
+    } else {
+        $resolvedConnectomeFile = $ConnectomeFile
+    }
+    $launchArgs += @("--override", ("network.connectome.file=" + $resolvedConnectomeFile))
+}
+$extraOverrides = @()
+foreach ($ov in $Override) {
+    if ($ov -ne $null) {
+        foreach ($part in ($ov -split ',(?![^\[]*\])')) {
+            $trimmedOv = $part.Trim()
+            if ($trimmedOv -ne "") {
+                $extraOverrides += $trimmedOv
+                $launchArgs += @("--override", $trimmedOv)
+            }
+        }
+    }
+}
 $quoted = @()
 foreach ($x in @($py) + $launchArgs) {
     if ($x -match '\s') { $quoted += ('"' + $x + '"') } else { $quoted += $x }
@@ -211,6 +241,12 @@ if ($StopAfterIter -gt 0) {
 }
 if ($ReplicateTag -ne "") {
     Write-Output ("replicate tag   : " + $ReplicateTag + "  (instead of the built-in 'rep')")
+}
+if ($ConnectomeFile -ne "") {
+    Write-Output ("connectome_file : " + $resolvedConnectomeFile + "  (override network.connectome.file=" + $resolvedConnectomeFile + ")")
+}
+if ($extraOverrides.Count -gt 0) {
+    Write-Output ("extra overrides : " + ($extraOverrides -join ", "))
 }
 Write-Output ("PID file        : " + $pidFile)
 Write-Output ("wave progress   : " + $progressLog + "   (START/EXIT + iter/RUNG/CHECKPOINT/DONE of the running job)")

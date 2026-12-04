@@ -4,8 +4,15 @@ from pathlib import Path
 import numpy as np
 
 
+def _has_unexpected_eval_mutation(entry):
+    guard = entry.get("eval_idempotence_guard")
+    if not isinstance(guard, dict):
+        return False
+    return bool(guard.get("unexpected_mutated_keys"))
+
+
 def finalize_exit_status(rec, normal_exit="ok"):
-    """Veto a normal exit status if any rung invariant or recorded error indicates state-check failure."""
+    """Veto normal exit on state-check failure or unexpected eval-time parameter mutation."""
     for m in rec.get("rung_metrics") or ():
         checks = m.get("checks")
         if isinstance(checks, dict) and not all(checks.values()):
@@ -13,7 +20,25 @@ def finalize_exit_status(rec, normal_exit="ok"):
     for err in rec.get("errors") or ():
         if isinstance(err, str) and "state check failed" in err:
             return "state_check_failed"
+    for key in ("rung_metrics", "checkpoint_metrics"):
+        for entry in rec.get(key) or ():
+            if isinstance(entry, dict) and _has_unexpected_eval_mutation(entry):
+                return "eval_mutated"
     return normal_exit
+
+
+def expected_clamp_param_keys(net):
+    """Return sorted parameter names governed by flyvis clamp_config / symmetry_config."""
+    keys = set()
+    for attr in ("clamp_config", "symmetry_config"):
+        cfg = getattr(net, attr, None)
+        if cfg is None:
+            continue
+        items = cfg.items() if hasattr(cfg, "items") else vars(cfg).items()
+        for name, spec in items:
+            if spec is not None and spec != [] and spec != ():
+                keys.add(str(name))
+    return sorted(keys)
 
 
 def _to_numpy_copy(val):
@@ -73,13 +98,23 @@ def verify_evaluator_idempotence(eval_fn, param_dict):
     }
 
 
-def guarded_eval_no_mutation(eval_fn, param_dict, *, restore=True, raise_on_mutation=False):
+def guarded_eval_no_mutation(
+    eval_fn,
+    param_dict,
+    *,
+    restore=True,
+    raise_on_mutation=False,
+    expected_clamp_keys=None,
+):
     """Run eval_fn while detecting (and optionally restoring or refusing) in-place mutations."""
     saved_arrays = {k: _to_numpy_copy(v) for k, v in param_dict.items()}
     before = {k: (str(a.dtype), tuple(a.shape), a.tobytes()) for k, a in saved_arrays.items()}
     val = eval_fn()
     after = snapshot_params(param_dict)
     mutated = params_bitwise_diff(before, after)
+    expected_set = set(expected_clamp_keys or ())
+    expected_mutated = [k for k in mutated if k in expected_set]
+    unexpected_mutated = [k for k in mutated if k not in expected_set]
     if mutated and restore:
         _restore_in_place(param_dict, saved_arrays)
     if mutated and raise_on_mutation:
@@ -88,6 +123,8 @@ def guarded_eval_no_mutation(eval_fn, param_dict, *, restore=True, raise_on_muta
         "value": val,
         "mutated_in_place": bool(mutated),
         "mutated_keys": mutated,
+        "expected_clamp_mutated_keys": expected_mutated,
+        "unexpected_mutated_keys": unexpected_mutated,
         "restored": bool(mutated and restore),
     }
 
@@ -95,13 +132,13 @@ def guarded_eval_no_mutation(eval_fn, param_dict, *, restore=True, raise_on_muta
 def resolve_connectome_file(file_spec, package_connectome_dir, flyvis_root_dir):
     """Resolve connectome file using the exact precedence of flyvis connectome.py:167-176."""
     spec_path = Path(file_spec)
-    if spec_path.exists():
+    if spec_path.is_file():
         return spec_path.resolve()
     pkg_candidate = Path(package_connectome_dir) / str(file_spec)
     if pkg_candidate.is_file():
         return pkg_candidate.resolve()
     root_candidate = Path(flyvis_root_dir) / "connectome" / str(file_spec)
-    if root_candidate.exists():
+    if root_candidate.is_file():
         return root_candidate.resolve()
     raise FileNotFoundError(f"Connectome file {file_spec} not found.")
 

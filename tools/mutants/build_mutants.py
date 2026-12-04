@@ -156,6 +156,19 @@ def apply_topological_dose(wt_spec, fam_name, dose):
     return mut, removed_pairs, metrics
 
 
+def compute_manifest_content_sha256(manifest):
+    """Return canonical sha256 over the manifest payload excluding manifest_content_sha256."""
+    body = {k: v for k, v in manifest.items() if k != "manifest_content_sha256"}
+    canonical = json.dumps(body, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    return hashlib.sha256(canonical).hexdigest()
+
+
+def verify_manifest_integrity(manifest):
+    """Return True iff manifest carries a matching manifest_content_sha256."""
+    expected = manifest.get("manifest_content_sha256")
+    return isinstance(expected, str) and expected == compute_manifest_content_sha256(manifest)
+
+
 def build_all(out_dir, wt_path=None):
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
@@ -225,8 +238,9 @@ def build_all(out_dir, wt_path=None):
     if sha256_raw_bytes(wt_raw_after) != wt_sha_raw_before:
         raise RuntimeError("Source WT JSON was modified during mutant generation")
 
+    portable_wt_path = "flyvis/connectome/fib25-fib19_v2.2.json" if wt_path is None else src.name
     manifest = {
-        "source_wt_path": str(src),
+        "source_wt_path": portable_wt_path,
         "source_wt_sha256_raw": wt_sha_raw_before,
         "source_wt_sha256_lf": wt_sha_lf_before,
         "runner_hash_field": "sha256_raw",
@@ -235,6 +249,7 @@ def build_all(out_dir, wt_path=None):
         "n_total_genotypes": len(entries),
         "entries": entries,
     }
+    manifest["manifest_content_sha256"] = compute_manifest_content_sha256(manifest)
     (out / "manifest.json").write_bytes((json.dumps(manifest, indent=2) + "\n").encode("utf-8"))
     return manifest
 
