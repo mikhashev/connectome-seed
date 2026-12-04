@@ -73,11 +73,13 @@ def main(argv=None):
                         help="where to write the paths-only list (default: stdout only)")
     parser.add_argument("--required", nargs="*", default=[
         "docs/decisions/003-blind-authorship-after-the-numbers.md",
+        "docs/decisions/004-grammar-is-the-main-line.md",
         "docs/briefs/2026-09-19-genome-track-handover.md",
         # Added 2026-09-20: the session-close handover is the blind author's entry point
         # (it is what tells them to declare the role and regenerate this list), so it is
         # required reading by the same argument as the two above.
         "docs/briefs/2026-09-20-next-session-handover.md",
+        "docs/briefs/2026-09-30-next-session-handover.md",
     ], help="paths the blind author MUST read; the scan fails if any of them carries a "
             "value, because a list that excludes required reading is unexecutable")
     args = parser.parse_args(argv)
@@ -130,6 +132,7 @@ def main(argv=None):
     # outcomes, and are listed anyway: the author loses nothing by not opening them.
     for extra in ("results/diagnostics/reachability/", "results/night5/",
                   "results/night6/", "results/diagnostics/labels/",
+                  "results/adr002/",
                   "atlas.html and tools/atlas/ (generated view of every result; ignored by git)",
                   "tools/night/night5_*", "the repository history for 2026-09-18, "
                   "2026-09-19 and 2026-09-20 (git log and git show)",
