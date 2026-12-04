@@ -97,6 +97,49 @@ specification.
 
 Decision point 4 above said *parallel*. Later the same morning the owner narrowed it: "Pause the fly → grammar (point 1)" (Mike, owner, DPC Research group, 2026-09-20 10:15 UTC, translated from Russian). The measurement line — nights, held-out loss, the ADR-002 condition, the perturbation ladder — is **paused, not cancelled**: no new night is run and no reading of it is extended until the owner resumes it. Work goes to point 1 of `idea.md`, the representation of the genome. The instruments and records of the measurement line stay as they are; its open board entries stay open and are marked as paused, not closed. Everything else in this record stands.
 
+## Amendment — 2026-10-07 UTC: the measurement line resumes for step A only
+
+**Decision.** The owner resumes the measurement line **narrowly**: for step A of ADR-002 only, a
+reading of the per-checkpoint curves already on disk (`results/night5/night_report_checkpoints.csv`,
+72 checkpoints × 10 runs). No new night is run, and no other reading of the line is extended,
+until the rule that interprets step A (step B) is written and committed. (Mike, owner, Claude Code
+session, 2026-10-07, "1. yes 2. yes" to CC's two questions, translated from Russian; posted to the
+DPC Research group the same day. The choice of ADR-002 as the next line: Mike, DPC Research group,
+2026-10-07 13:25:33 UTC, "ok ADR-002" (translated from Russian).)
+
+**Criterion (why resume, in ADR-005's admission form).** Step A closes a number the forward path
+depends on: whether the failure of the cheap estimate is a property of the **substrate** (no
+checkpoint at which individuals are told apart from reruns of themselves) or of **where the probe
+was placed** (some checkpoint where they are). The first means a new substrate or a new measure
+(costly); the second means a new cheap rung (cheap). Point 4 of `idea.md` (the offspring's short
+life as its evaluation) stands on that answer.
+
+**How step A is done** (reviews: Ark 13:45:09 UTC and Johnny 13:48:08 UTC, DPC Research group,
+2026-10-07, both with their decision skills):
+- **The computation is fixed by CC, before anyone reads the curve:** at each checkpoint, the
+  between-individual SD and the pooled within-individual (replicate) SD, each with its degrees of
+  freedom, in the checkpoint field only. The hook-field numbers do not enter it
+  (`docs/preregistration-reachability-endpoint.md:114`). It is reviewed for logic only (ADR-003).
+- **The threshold that reads the curve as "told apart", and the definition of the cheap rung
+  (Ark's D4, which no text yet supplies), are written by a blind author** (ADR-003). Constants
+  derived from the design (degrees of freedom, number of runs and checkpoints, checkpoint spacing)
+  need no defence. **[Owner's decision pending, Ark 2026-10-07 16:28:50 UTC:]** a statistical rule
+  cannot be written with structural constants alone; at least a declared significance level and a
+  correction for reading 72 correlated checkpoints are named numbers. Proposed: such constants are
+  admitted only if named, counted and justified in the rule, and no other kind is admitted. The
+  owner launches the blind author; CC writes the brief without values.
+- **The curve is computed only after that rule is committed.**
+- **Falsifier (Johnny; restated after Ark's review, 2026-10-07 16:28:50 UTC):** the individual is
+  not told apart by held-out loss on this substrate, and the ADR-002 condition is unmeetable with a
+  seed-only population, if at no checkpoint the ratio of between-individual to replicate SD lies
+  outside the range the rule calibrates for **no individual differences**. That range is centred
+  near 1, not 0 (with one run per individual, the between-individual spread contains the replicate
+  spread), and its width is set by the 5 and 4 degrees of freedom. "Ratio above 1" alone is not the
+  falsifier: under no differences it happens at about half the checkpoints.
+
+The rest of the 2026-09-20 pause stands: the perturbation ladder, new nights and the other paused
+board entries stay paused.
+
 ## Consequences
 
 - **Positive:** the road to the goal stops depending on any agent's memory of the chat; a
