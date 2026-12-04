@@ -81,7 +81,12 @@ differ in their 65 biases **and** in the decoder's 7,427 initial weights **and**
 augmentation of the training stream. The handover's §3 sentence that the 65 biases "are the
 whole of individuality" holds of the *network parameters*, not of the individual; the confound is
 already on record in `docs/next-session-plan.md` (the bias-only / order-only 2×2, Ark and Zcode,
-2026-09-15). **Observed** — a correction to the handover, not a new finding.
+2026-09-15). **Observed** — a correction to the handover, not a new finding. **Erratum (2026-12-04):**
+the clause "and in the decoder's 7,427 initial weights" above is incorrect — `docs/preregistration-cheap-vs-expensive.md`
+§2 (Observed 2026-09-15) verified from `results/night2/diagnostics/` that `nodes_time_const`,
+`edges_syn_strength`, and the entire 7,427-parameter decoder are bit-identical across seeds at iteration 0;
+individuals differ at iteration 0 only in the 65 `nodes_bias` weights, plus the training data-order and
+augmentation RNG stream thereafter.
 
 **Learned:** all 734, by Adam (`optim.yaml`). `nodes_bias` alone gets a second optimiser: it is
 the only group configured `penalize: {activity: true}` (`bias.yaml:11-12`), hence the only member

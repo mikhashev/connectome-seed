@@ -147,6 +147,8 @@ def print_header(label, path, run, err, lines):
     lines.append(f"- VRAM torch_max_memory_allocated_MiB: {r4(vram_peak) if vram_peak is not None else 'n/a (not finished / vram not yet recorded)'}")
     lines.append(f"- n checkpoints so far: {n_ckpt}")
     lines.append(f"- errors: {n_err}")
+    for err_msg in run.get("errors") or []:
+        lines.append(f"  - `{err_msg}`")
     lines.append("")
 
 

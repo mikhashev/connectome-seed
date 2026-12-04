@@ -18,7 +18,7 @@ import sys
 import pytest
 
 import instrument as I
-from conftest import GI
+from _gpu_helpers import GI
 
 DATA = I.DATA_ROOT
 V1_RUN = DATA / "V1_run_20260926T132024Z_a0e16b696389"

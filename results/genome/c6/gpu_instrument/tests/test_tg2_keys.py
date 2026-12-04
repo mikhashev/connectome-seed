@@ -6,7 +6,7 @@ import json
 import pytest
 
 import instrument as I
-from conftest import needs_gpu, run_torch
+from _gpu_helpers import needs_gpu, run_torch
 
 BAD = ["real", "real|sh:0", "real|pc:0", "real|leak", "world:R:0|pc:0", "world:R:0|leak",
        "world:R", "world:R:x", "world:R:0|sh:", "world:R:0||ko", " world:R:0", "WORLD:R:0"]

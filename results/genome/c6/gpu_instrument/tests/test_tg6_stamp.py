@@ -7,7 +7,7 @@ import json
 import pytest
 
 import instrument as I
-from conftest import needs_gpu, run_torch
+from _gpu_helpers import needs_gpu, run_torch
 
 STAMP = {"python": "3.10.20", "numpy": "2.2.6", "torch": "2.9.1+cu128", "cuda": "12.8",
          "dll_sha256": {"cublas64_12.dll": "a" * 64, "cublasLt64_12.dll": "b" * 64,

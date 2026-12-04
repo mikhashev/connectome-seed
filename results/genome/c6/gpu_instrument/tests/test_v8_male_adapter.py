@@ -31,7 +31,7 @@ import numpy as np
 import pytest
 
 import instrument as I
-from conftest import GI, needs_gpu
+from _gpu_helpers import GI, needs_gpu
 
 MALE = "knockout_regrow_male_cns"
 KEYS = ("world:R:0", "world:No:3|sh:0", "world:W:4|sh:84", "world:M0.85:2|sh:98")
@@ -403,15 +403,16 @@ def _driver(args):
 
 @needs_gpu
 def test_driver_refuses_the_male_arm_outside_v8(tmp_path):
+    stamp_flag = ["--stamp-unregistered"] if I.REGISTERED_STAMP is None else []
     r = _driver(["--kind", "arm", "--label", "x", "--arm-module", MALE, "--lobe", "L", "--keys",
                  "world:R:0", "--expect-digest", "0" * 64, "--out", str(tmp_path / "a")])
     assert r.returncode != 0 and "D11" in (r.stdout + r.stderr)
     r = _driver(["--kind", "validation", "--label", "V1", "--arm-module", MALE, "--lobe", "L",
-                 "--keys", "world:R:0", "--allow-dirty", "--stamp-unregistered", "--out",
+                 "--keys", "world:R:0", "--allow-dirty", *stamp_flag, "--out",
                  str(tmp_path / "b")])
     assert r.returncode != 0 and "D11" in (r.stdout + r.stderr)
     r = _driver(["--kind", "validation", "--label", "V8", "--arm-module", MALE, "--keys",
-                 "world:R:0", "--allow-dirty", "--stamp-unregistered", "--out",
+                 "world:R:0", "--allow-dirty", *stamp_flag, "--out",
                  str(tmp_path / "c")])
     assert r.returncode != 0 and "needs --lobe" in (r.stdout + r.stderr)
 
@@ -422,9 +423,10 @@ def test_gpu_smoke_two_male_banks(M, outside_files, tmp_path):
     the adapter, the lobe and the restriction in the prep worker, the degree terms of the male
     script's own path, the revision 1.4 registration, and R6-conform records."""
     out = tmp_path / "smoke"
+    stamp_flag = ["--stamp-unregistered"] if I.REGISTERED_STAMP is None else []
     r = _driver(["--kind", "validation", "--label", "smoke", "--arm-module", MALE, "--lobe", "L",
                  "--keys", "world:R:0,world:R:0|sh:0", "--workers", "2", "--allow-dirty",
-                 "--stamp-unregistered", "--out", str(out)])
+                 *stamp_flag, "--out", str(out)])
     assert r.returncode == 0, r.stdout[-3000:] + r.stderr[-3000:]
     assert f"revision {I.REGISTRATION_REVISION} ({I.REGISTRATION_COMMIT}" in r.stdout
     m = json.loads((out / "manifest.json").read_text(encoding="utf-8"))

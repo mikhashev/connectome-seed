@@ -28,6 +28,23 @@ import instrument as I  # noqa: E402  (puts c6 and c6/checks on sys.path)
 import ext_scope as XS  # noqa: E402
 
 
+@pytest.fixture(scope="module", autouse=True)
+def _restore_harness_globals():
+    import harness as H
+
+    saved_all_cells = H.ALL_CELLS.copy()
+    saved_starts = H.STARTS
+    saved_real = H.REAL
+    saved_bf_tol = H.BF_TOL
+    try:
+        yield
+    finally:
+        H.ALL_CELLS = saved_all_cells
+        H.STARTS = saved_starts
+        H.REAL = saved_real
+        H.BF_TOL = saved_bf_tol
+
+
 @pytest.fixture(scope="session")
 def ref_A():
     return XS.load_reference("A", "pinned")

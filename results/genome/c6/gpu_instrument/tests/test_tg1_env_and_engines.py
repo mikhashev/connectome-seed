@@ -2,7 +2,7 @@
 workspace variable in effect; importing torch first makes gpu_env refuse; a different
 CUBLAS_WORKSPACE_CONFIG found refuses. Also G8 (D2): the registered driver's modules refuse to load
 engines v1, v2 and the rule port, and engine v3 no longer imports them."""
-from conftest import needs_gpu, run_torch
+from _gpu_helpers import needs_gpu, run_torch
 
 
 @needs_gpu

@@ -27,6 +27,11 @@ Parameters
                    task.dataset.boxfilter.extent=N (config/task/task.yaml) -- the task rendering does not
                    follow the network extent by itself
   -FollowSeconds N stop following after N seconds (0 = follow until WAVE DONE / Ctrl+C / window closed)
+  -MinFreeVramMiB N refuse launch if GPU free VRAM is below N MiB (default 4096; 0 skips VRAM check)
+  -SkipPreflight   skip pending-reboot and free-VRAM preflight checks
+  -PreflightOnly   run preflight checks and exit without printing config or launching
+  -PreflightRebootKeys K comma-separated registry/path list overriding default RebootRequired/RebootPending keys (testing)
+  -MockFreeVramMiB N mock free VRAM MiB for preflight testing (< 0 queries nvidia-smi)
 
 Windows PowerShell 5.1 compatible (no &&, no ??, no ternary).
 #>
@@ -46,10 +51,68 @@ param(
     [string]$Rungs = "1000,5000,25000,250000",
     [int]$ProgressEvery = 100,
     [int]$Extent = 15,
-    [int]$FollowSeconds = 0
+    [int]$FollowSeconds = 0,
+    [int]$MinFreeVramMiB = 4096,
+    [switch]$SkipPreflight,
+    [switch]$PreflightOnly,
+    [string]$PreflightRebootKeys = "",
+    [int]$MockFreeVramMiB = -1
 )
 
 $ErrorActionPreference = "Stop"
+
+function Test-NightPreflight {
+    $rebootKeys = @()
+    if ($PreflightRebootKeys -ne "") {
+        foreach ($part in ($PreflightRebootKeys -split ',')) {
+            $k = $part.Trim()
+            if ($k -ne "") { $rebootKeys += $k }
+        }
+    } else {
+        $rebootKeys = @(
+            "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\Auto Update\RebootRequired",
+            "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Component Based Servicing\RebootPending"
+        )
+    }
+    foreach ($k in $rebootKeys) {
+        if (Test-Path -LiteralPath $k) {
+            throw ("PREFLIGHT REFUSED (item #17): pending Windows reboot key present: " + $k)
+        }
+    }
+
+    if ($MinFreeVramMiB -gt 0) {
+        $freeVals = @()
+        if ($MockFreeVramMiB -ge 0) {
+            $freeVals += $MockFreeVramMiB
+        } else {
+            $smiOut = & nvidia-smi --query-gpu=memory.free --format=csv,noheader,nounits 2>&1
+            if ($LASTEXITCODE -ne 0) {
+                throw ("PREFLIGHT REFUSED (item #17): nvidia-smi failed during VRAM check: " + ($smiOut -join "; "))
+            }
+            foreach ($line in $smiOut) {
+                $t = ($line | Out-String).Trim()
+                if ($t -match '^\d+$') {
+                    $freeVals += [int]$t
+                }
+            }
+            if ($freeVals.Count -eq 0) {
+                throw "PREFLIGHT REFUSED (item #17): nvidia-smi returned no numeric free VRAM value"
+            }
+        }
+        $maxFree = ($freeVals | Measure-Object -Maximum).Maximum
+        if ($maxFree -lt $MinFreeVramMiB) {
+            throw ("PREFLIGHT REFUSED (item #17): free VRAM " + $maxFree + " MiB < required " + $MinFreeVramMiB + " MiB")
+        }
+    }
+}
+
+if ($PreflightOnly) {
+    if (-not $SkipPreflight) {
+        Test-NightPreflight
+    }
+    Write-Output "[PreflightOnly] preflight passed"
+    exit 0
+}
 
 # ---- paths, relative to this script ----
 $night    = $PSScriptRoot
@@ -57,7 +120,10 @@ $probe    = Split-Path -Parent $night
 $py       = Join-Path $probe ".venv\Scripts\python.exe"
 $launcher = Join-Path $night "launch_wave.py"
 
-$env:FLYVIS_ROOT_DIR = "C:/Users/mikha/Documents/dpc-research/connectome-seed-data"
+if (-not $env:FLYVIS_ROOT_DIR) {
+    $repoRoot = Split-Path -Parent $probe
+    $env:FLYVIS_ROOT_DIR = (Join-Path (Split-Path -Parent $repoRoot) "connectome-seed-data") -replace '\\', '/'
+}
 
 $pidFile     = Join-Path $night ("wave_" + $Tag + ".pid")
 $progressLog = Join-Path $night ("wave_" + $Tag + ".progress.log")
@@ -164,6 +230,9 @@ if ($DryRun) {
 }
 
 if (-not $FollowOnly) {
+    if (-not $SkipPreflight) {
+        Test-NightPreflight
+    }
     # refuse a double launch of the same tag while its detached launcher is still alive
     if (Test-Path $pidFile) {
         $oldPid = (Get-Content -Path $pidFile | Select-Object -First 1).Trim()

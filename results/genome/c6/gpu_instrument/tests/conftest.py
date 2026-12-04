@@ -11,23 +11,34 @@ One BLAS thread per process, set here before any test module imports numpy, as t
 processes set it (prep, gpu_env, A's and the male script): a CPU fit made in the test process
 (N1's degree terms, for one) differs in its last bits under another BLAS thread count.
 """
-import os
+import pathlib
+import sys
 
-for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS"):
-    os.environ.setdefault(_v, "1")
-
-import pathlib  # noqa: E402
-import subprocess  # noqa: E402
-import sys  # noqa: E402
-
-import pytest  # noqa: E402
+import pytest
 
 HERE = pathlib.Path(__file__).resolve().parent
-GI = HERE.parent
-if str(GI) not in sys.path:
-    sys.path.insert(0, str(GI))
+if str(HERE) not in sys.path:
+    sys.path.insert(0, str(HERE))
 
+from _gpu_helpers import GI, needs_gpu, run_torch, torch_available  # noqa: E402, F401
 import instrument as I  # noqa: E402
+
+
+@pytest.fixture(scope="module", autouse=True)
+def _restore_harness_globals():
+    import harness as H
+
+    saved_all_cells = H.ALL_CELLS.copy()
+    saved_starts = H.STARTS
+    saved_real = H.REAL
+    saved_bf_tol = H.BF_TOL
+    try:
+        yield
+    finally:
+        H.ALL_CELLS = saved_all_cells
+        H.STARTS = saved_starts
+        H.REAL = saved_real
+        H.BF_TOL = saved_bf_tol
 
 
 @pytest.fixture(scope="session")
@@ -47,24 +58,3 @@ def pinned(K):
 def d1_keys(pinned):
     return [rk for rk in pinned if rk.split("||")[1] == "ko" and rk.split("||")[2].startswith("BF:")
             and "|pc:" not in rk]
-
-
-def torch_available():
-    if not I.TORCH_PY.is_file():
-        return False
-    r = subprocess.run([str(I.TORCH_PY), "-c", "import torch; print(torch.cuda.is_available())"],
-                       capture_output=True, text=True)
-    return r.returncode == 0 and r.stdout.strip() == "True"
-
-
-needs_gpu = pytest.mark.skipif(not torch_available(), reason="torch venv or CUDA absent")
-
-
-def run_torch(code, env=None, cwd=GI):
-    import os
-    e = dict(os.environ)
-    for v in ("CUBLAS_WORKSPACE_CONFIG", "GPU_INSTRUMENT_FLAGS_OFF", "GPU_INSTRUMENT_DEVICE"):
-        e.pop(v, None)
-    e.update(env or {})
-    return subprocess.run([str(I.TORCH_PY), "-c", code], capture_output=True, text=True,
-                          cwd=cwd, env=e)

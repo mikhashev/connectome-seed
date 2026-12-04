@@ -45,7 +45,7 @@ import sys
 # import (flyvis/__init__.py:45-54) and cuBLAS reads the workspace config at first use.
 os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
 os.environ.setdefault(
-    "FLYVIS_ROOT_DIR", "C:/Users/mikha/Documents/dpc-research/connectome-seed-data"
+    "FLYVIS_ROOT_DIR", os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "..", "connectome-seed-data"))
 )
 
 import argparse
@@ -712,10 +712,10 @@ def main():
     try:
         solver.train(overfit=False)
         torch.cuda.synchronize()
-        rec["exit"] = "ok"
+        rec["exit"] = _finalize_exit_status(rec, "ok")
     except _StopAfterIter as e:  # reachable only under --stop-after-iter
         torch.cuda.synchronize()
-        rec["exit"] = "ok"
+        rec["exit"] = _finalize_exit_status(rec, "ok")
         rec["stopped_after_iter"] = int(e.args[0])  # solver.iteration stays k-1: solver.py increments after the batch
     except BaseException as e:  # noqa: BLE001
         rec["exit"] = f"error: {e!r}"
@@ -756,6 +756,13 @@ def main():
         progress(f"DONE final_iteration {rec['final_iteration']} total {_hms(rec['total_train_wall_s'])} "
                  f"exit {rec['exit']}")
     return 0 if rec["exit"] == "ok" else 1
+
+
+def _finalize_exit_status(rec, normal_exit="ok"):
+    if str(HERE) not in sys.path:
+        sys.path.insert(0, str(HERE))
+    from night_checks import finalize_exit_status
+    return finalize_exit_status(rec, normal_exit)
 
 
 if __name__ == "__main__":

@@ -9,9 +9,12 @@ import os
 import subprocess
 import sys
 
+import pathlib
+
 import ext_compare as XK
 import ext_scope as XS
-from conftest import GI
+
+GI = pathlib.Path(__file__).resolve().parents[1]
 
 SCRIPT = r"""
 import gpu_env

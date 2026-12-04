@@ -15,7 +15,7 @@ import subprocess
 import pytest
 
 import instrument as I
-from conftest import GI, needs_gpu
+from _gpu_helpers import GI, needs_gpu
 
 KEYS = "world:R:0,world:R:0|sh:0,world:R:0|sh:1,world:R:0|sh:2,world:R:0|sh:3,world:R:0|sh:4"
 
