@@ -92,3 +92,21 @@ links were a convenience for the private folder, not information.
 - **Ark** — the transcript provenance check
 - **CC** — measurement of what is Russian by character (50.5 % of the folder; README 0.5 %,
   `literature.md` 1.0 %, `idea.md` 62.4 %, `chat/` 70–95 %), the `.gitignore`, this record
+
+---
+
+## Amendment — 2026-12-04: Dual-license original source code under MIT
+
+When ADR-001 was written on 2026-09-13, the repository contained zero code ("Nothing in the
+repository is code"), so MIT was withdrawn in favor of CC BY 4.0 alone. By commit `19840f4`, the
+repository had grown to 177 tracked Python files (64,144 lines of source code) alongside PowerShell
+and build scripts. CC BY 4.0 is ill-suited for software reuse.
+
+With Mike's approval on 2026-12-04 (`Connectome seed` group chat, `#4` and `#17`), original project
+source code (`.py`, `.ps1`, `.sh`, `.js`, `.html`, `.css`) is licensed under the **MIT License**
+([LICENSE-CODE](../../LICENSE-CODE)), while original documentation, notes, figures, and data remain
+under **CC BY 4.0** ([LICENSE](../../LICENSE)). Derived `.csv`, `.json`, and `.jsonl` connectome
+and analysis datasets produced from `flyvis` (`fib25-fib19_v2.2.json`, Lappalainen et al. 2024,
+[literature.md](../../literature.md) / [sources/](../../sources/)) and other CC BY 4.0 upstream
+material remain under **CC BY 4.0** as derived datasets. Third-party works under `sources/` retain
+their own licenses.

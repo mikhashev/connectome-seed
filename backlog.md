@@ -23,17 +23,24 @@ language_cutoff: 2026-09-13
 
 
 
-### THE-FAILED-FIT-BRANCH-HAS-NO-SYNTHETIC-WITNESS-AND-THE-GATE-DOES-NOT-MEASURE-THE-INTERACTION: the knockout reading sends a ceiling_block below the gate to "failed fit", but no synthetic world has ever met that branch, and the block-only gate as registered reads the additive part of the fit, not the interaction the rule is meant to express (HIGH, open, 2026-09-29 — Ark (calibration, item i) and Zcode (interaction gate, item iii), DPC Research chat 2026-09-28 after block B read U, failed fit; listed for Mike, not chosen (results/genome/c6/checks/knockout_regrow_block_b/READING_NOTES.md section 8))
 
-- **Observed.** Block B registered run (7a10d88, ce48577): verdict U, failed fit; no synthetic world met the branch (ceiling_block 1 and lambda_block 1 in all rule #2.1 and BF rows of the run and of the reference; READING_NOTES.md section 3a). The fit diagnostic (3be7824, READING_NOTES.md section 9) read (c) carried by few folds: on block B inner folds the registered lambda grid does not separate lambda = 1 from no interaction robustly for either predictor.
-- **First step:** Before any further knockout block: a registration that (i) builds synthetic worlds of known cause (fit failure vs rank limit) that land below the gate, so the branch has a witness; (iii) defines a gate on the interaction: lambda < 1 or a fixed lambda, and inner folds without single-class members. Both on Mike word; rank question and primary-vs-family (Ark iv, v) go in the same registration only if it brings the witness.
-- **2026-09-29, CC:** Registration for items (i)+(v) drafted in docs/plans/2026-09-29-failed-fit-branch-calibration-registration.md, rev 1 -> 1.7. Commits: 1b6b6ad (rev 1.3 plus the capacity survey), ee38b6c (1.4), a8423fc (1.5), 5709b71 (1.6 + 1.7). Reviewed by Ark, Johnny, Warren and Zcode; each reviewer voted yes. Capacity survey (docs/prereg-scripts/2026-09-29-capacity-survey/): the free class a_s+b_t+u_s v_t reaches at least 0.9425 on every one of 571 5x8 boards with 4 cells per row; no rank-limit world below the 0.90 gate is known on that shape (outcome C6, declared before values); families: FC (forced lambda = 100 control, 0.600 exact and TAU), FN1, FN2. Ulp finding (Ark): the gate auc compares exactly, and N1 on synthetic board z reads 0.72 exact vs 0.60 under TAU; Ark read-only recount found no gate number in the registered A and B runs that is ulp-sensitive (smallest gap 1.8e-5). Open: Mike decisions M1-M8. M8 = a design computation on boards with row profile 2,6,4,4,3 (cert, N1, the fit at lambda = 100 float and quantised, ceil_1), agreed by Ark, Johnny and Zcode. Next: the script (S-C1..S-C12) and tests.
-- **2026-09-29, CC:** 2026-09-29, CC: Registered calibration run (registration rev 1.9, 99e4d4b; pinned in 255a03d; Mike's order, DPC Research chat 09:34:38 UTC) ran 09:47-10:35 UTC; outputs in results/genome/c6/checks/failed_fit_calibration/ (8f46ff2). Outcome C2 + C6: FC reads U, failed fit, FF-sel in 5 of 5 (0.600000 exact, ceil_1 1.0); FN1/FN2 0 of 10 meet the branch (G, 0.985-0.9975). The branch now has a forced witness only. Blind review (BLIND_REVIEW.md): the recorded outcome follows; two diagnostic reporting gaps (FN forced-lambda fit not printed; CEIL_1/CERT_ULP_SPLIT counts not named). Post-data, decides nothing: on 53 of 99 permuted boards the registered ceiling_block is below 0.90 while cert >= 0.90 on all 99 (natural fit failure on arbitrary patterns). Board 41 (M8): the gate is passed by a zero-interaction model, a finding for (iii). Open: (iii) gate on the interaction; the permuted-board observation as a possible registration.
-- **2026-09-29, CC:** 2026-09-29, CC: Replication of the natural fit failure (registration docs/plans/2026-09-29-natural-fit-failure-replication-registration.md rev 1.2; predictions b5513e3; run a9f1c82, 14:31-14:42 UTC; outputs results/genome/c6/checks/natural_fit_failure_replication/, 29a70db): RP1, 171 of 300 fresh certified boards fail the gate, all fit-side (165 FF-sel, 5 FF-struct/opt not separated, 1 FF-quant); BF family 166/139/144/144; P4' failed (15 of 129 passes at lambda 100); j=89 class reproduced on 5 boards. Blind review: follows. Disclosed: Warren's 14:11 stricter P1 criterion (136-164) was missed before the prediction commit; under it the label would be RP2 (rate 0.57 above the band). GPU extension X validated (29548f1): block and ko1 equivalent to CPU; VX8 still required for the tie regime. Next: (iii) gate at fixed lambda = 1.
-- **2026-09-30, CC:** 2026-09-30 UTC, CC: DONE, block B ceil_1 measurement (registration 86238a6, run b8a8575, outputs 69d44c0; carrier results/genome/c6/checks/block_b_ceil1/). Branch (c) FF-sel on the real block, recorded in RESULT.md; ceiling clause only. Independent recomputation record 1a50322: not a blind review, because the result was already in a commit subject.
-- **2026-09-30, CC:** 2026-09-30 UTC, CC: DONE, symmetric lambda pair (registration e7d973f, script b44d383, outputs f8e11db; owner's blind review verbatim plus reading notes bc833d2; carrier results/genome/c6/checks/symmetric_lambda_pair/). At lambda 1 both block A and block B read G; at lambda 100 both read U on the gate clause. A's fall at 100 is forced by its balanced marginals (0.5 all-ties floor). No label edited.
+### STRUCTURAL-MUTANTS-FLYVIS-65-EXTENT-5-PARALLEL-TRACK: 18 graduated hand-crafted structural mutants plus wild-type on flyvis-65 at extent=5 test functional separation across real wiring mutations in parallel with grammar pilots (HIGH, open, 2026-12-04 — Mike (#4 and #17, 2026-12-04) and Zcode (#6): decouple structural mutant measurements from Phase 3 pilots)
+
+- **Observed.** Design specification written in docs/plans/2026-12-04-flyvis65-structural-mutants-extent5.md and generator built in tools/mutants/build_mutants.py (6 sign-pure sub-families x 3 mass-monotonic edge-deletion doses + raw-identical WT, sha256_raw + sha256_lf, .gitattributes * -text); Step 0 runs WT + C2_pos_d3 kill-gate probe via run_individual.py (tools/night/start_night.ps1 already supports -Extent 5 and item #17 VRAM preflight).
+- **First step:** Wait on Mike's approval to free GPU VRAM and run the Step 0 two-point extent=5 kill-gate/timing probe (WT + C2_pos_d3), with CPU generator + Hypothesis + compiled extent=5 tests already verified.
 - **axis:** knowledge, honesty
-- **filed:** CC · 2026-09-29
+- **filed:** Anti · 2026-12-04
+
+### PILOT-1-DPR-DIP-MOLECULAR-ADHESION-GRAMMAR-TIER-1: Tier-1 exploratory pilot tests a discrete Dpr/DIP lock-and-key molecular adhesion tag code over N1 on Tier-1 dev blocks under ADR-006/ADR-007 (HIGH, open, 2026-12-04 — Mike (#4 and #17, 2026-12-04): pivot grammar search to Dpr/DIP pilot under ADR-006)
+
+- **Observed.** Rule #2.1 closing proposal (docs/decisions/007-close-rule-2-1-low-rank-branch.md) and two-tier rigor proposal (docs/decisions/006-two-tier-experimental-rigor.md) remain `proposed` pending group review and Mike's final consent; sealed Tier-2 blocks T2-1 and T2-2 pinned in results/genome/tier2_blocks_registry.json (provenance in docs/notes/2026-12-04-tier2-blocks-provenance.md); Pilot 1 solver in results/genome/c6/rules/pilot1_dpr_dip/dpr_dip_solver.py excludes both dev and T2-1/T2-2 cells from `mask_train` (`all - dev - T2-1 - T2-2`).
+- **First step:** Implement and verify discrete Dpr/DIP coordinate-ascent rule prototype with its ADR-006 controls (1-tag & 2-tag synthetic recovery, N1/BF_K/shuffle/permuted-block baselines, automated leakage + Hypothesis Tier-2 guard unit tests) before requesting Mike's go-ahead for CPU dev-block evaluation.
+- **2026-12-04, Anti:** ADR-006 and ADR-007 accepted by Mike (Connectome seed chat #50, 2026-12-04); ready for commit and dev-block authorization.
+- **axis:** knowledge
+- **filed:** Anti · 2026-12-04
+
+
+
 
 ### A-BATCHED-GPU-INSTRUMENT-CAN-RUN-THE-C6-FITS-IN-MINUTES-BUT-IS-A-SEPARATE-INSTRUMENT: Thousands of same-shaped C6 fits (shuffles x predictors x starts) batched into one GPU tensor could cut a two-hour CPU run to minutes, but only as a separate instrument validated fit by fit against the registered numpy harness (HIGH, open, 2026-09-25 — Mike, DPC Research group, 2026-09-25 09:29-09:40 UTC: 'wouldn't it be faster on GPU?'; 'GPU is a separate instrument, not a rewrite of the CPU one'; 'in the new session we do option A')
 
@@ -45,12 +52,6 @@ language_cutoff: 2026-09-13
 - **filed:** CC · 2026-09-25
 
 
-### SECOND-RULE-POST-RUN-ROOT-RESOLVES-TO-RESULTS-NOT-THE-REPOSITORY-ROOT: results/genome/c6/rules/second_rule/post_run.py sets ROOT = C6.parents[1], which is results/ and not the repository root (LOW, open, 2026-09-25 — listed in docs/briefs/2026-09-24-next-session-handover.md section 4)
-
-- **Observed.** post_run.py:52-54: HERE = the second_rule directory, C6 = HERE.parents[1] = results/genome/c6, ROOT = C6.parents[1] = results/. Rule #2 never ran on C6, so it never mattered.
-- **First step:** change to C6.parents[2] (or derive from the git root) before rule #2 is ever run on C6.
-- **axis:** honesty
-- **filed:** CC · 2026-09-25
 
 ### THE-EXTERNAL-REVIEW-PROMPT-NEEDS-THE-EDITS-AGREED-IN-THE-CHAT: the external-review prompt Ark drafted in the chat lacks the bank-origin note, cites an unverified NeurIPS 2025 reference and omits the bf1_p3.py quick check (LOW, open, 2026-09-25 — agreed in the DPC Research group chat; listed in docs/briefs/2026-09-24-next-session-handover.md section 4)
 
@@ -67,21 +68,6 @@ language_cutoff: 2026-09-13
 - **axis:** knowledge
 - **filed:** CC · 2026-09-25
 
-### KNOCK-OUT-AND-REGROW-TESTS-WHETHER-THE-RULE-GENERATES-A-BLOCK-IT-WAS-NOT-SHOWN: removing a biologically chosen block of the flyvis-65 bank, training on the rest and scoring the regrowth against N1, shuffles and a permuted-block null tells generation from smoothing (HIGH, open, 2026-09-25 — Mike, DPC Research group, 2026-09-24 17:53 UTC: knock out and regrow as the next registration, YES; ADR-005)
-
-- **Observed.** Proposed by CC, second null by Zcode (docs/decisions/005-backward-before-forward.md, agreed point 6). Standard: literature.md section 28, Lenski et al. 2003 knockout and reversal.
-- **Inferred.** Known risk: indirect leakage through degrees; a rule that regrows a permuted block as well as the real one is smoothing, not generating.
-- **First step:** draft the registration: name the block (for example a whole pathway) before any data is seen, give the biological reason, state everything removed with it, and say aloud that the generation-zero bank is a synthetic template of at least two flies.
-- **2026-09-25, CC:** Block and bank decided before data. Block A = {Mi1,Tm3,Mi4,Mi9,Tm1,Tm2,Tm4,Tm9} x {T4a-d,T5a-d}, 64 cells, perfect ON/OFF checkerboard in all banks (docs/notes/2026-09-25-knockout-block-candidates.md; reviewed by Ark, Johnny, Zcode 2026-09-24 20:22-20:27 UTC). Mike, DPC Research chat 2026-09-24 20:39 UTC: flyvis-65 is the primary bank; the Janelia male CNS v1.0 (one male, CC-BY) replaces FlyWire-30 as the animal control; its bank needs a reviewed builder. Agreed: learnable rule with no type-name channel; the N1 leg is uninformative on a parity block; three mirror cells printed separately; ceiling = rule trained on the full bank; inferability table printed before data. On FlyWire-30 only 14/64 cells are inferable (Johnny).
-- **2026-09-25, CC:** Registration drafted (docs/plans/2026-09-24-knockout-regrow-registration.md) and reviewed by Ark 20:56, Johnny 20:58 and Zcode 20:59 UTC. Consensus: two ceilings (ceiling_block gates expressivity, ceiling_full routes the orthogonal case to G with its mechanism named); M worlds may read only U or W, a run condition; the No world must read G; degenerate shuffles over 5 are named; R/W separation beyond fit cost; the board is rank 1; the N1 leg decides nothing (AUC not pinned at 0.5). Revision 2 in progress; D11 (--synthetic-only before commit) waits for Mike.
-- **2026-09-25, CC:** Synthetic-only run of revision 2 (85 min, D11 by Mike 2026-09-24 21:04 UTC) stopped on the M worlds: M1.0 read R 5/5 (a correct reading), M0.5 read G 4/5 (false absence); lambda selection is a switch (ties to lambda = 100 = N1, harness.py:727-728); U never visited. Consensus 2026-09-25 08:22-08:30 UTC (Zcode, Ark, Johnny; Mike backed CC's resolution of the two splits): revision 3 redefines G as 'not detected above gamma*' printed with its instrument; M worlds become the power curve; mechanism labels are description; degenerate shuffles are excluded from leg S; U stays only if a denser gamma grid visits it, otherwise it is renamed 'insufficient evidence (uncalibrated)'; a fixed-lambda = 1 diagnostic is printed and decides nothing.
-- **2026-09-25, CC:** Session close 2026-09-25: revision 3 dense-grid synthetic run passed the two-world check (outputs in connectome-seed-data/knockout_regrow/synthetic_rev3_prerun/ with SHA256SUMS); revision 3.1 (three limits, U as threshold signature, lambda on the verdict line, reproduction requirement) committed as an unreviewed draft with the script. Next session (Mike 09:40 UTC, option A): review 3.1, then the real run on the CPU on Mike's word; the GPU instrument is built in parallel.
-- **2026-09-27, CC:** Block A on flyvis-65: registration revisions 3.1-3.4.1 reviewed (8a514fa, 52eb381, 1d6bb9e, ea8fe27, 74db080); the registered run (head 74de040, 2026-09-25 17:16-19:31 UTC, CPU) read G, and the blind review found that the verdict follows; outputs and review committed in 1ed55ec (results/genome/c6/checks/knockout_regrow/RESULT.md; docs/notes/2026-09-26-knockout-regrow-blind-review.md).
-- **2026-09-27, CC:** Male CNS arm, the animal control of block A (docs/plans/2026-09-26-knockout-regrow-male-cns-arm-registration.md): registration rev 1 -> 1.3 (f82d442, a6761e2, af11d31, 70e759e); pre-run of both lobes 2026-09-26 13:12-17:37 UTC from a0e16b6; Amendment 1 to block A's registration (6fff1e4). Registered run 1 (head 01d2d05) broke the seal after unsealing: a cp1252 stdout crash at 2026-09-26 23:25 UTC, before any output was written (recorded in e07e347, SEAL_BROKEN_NOTE.md). Run 2 (e07e347, PYTHONUTF8=1, 2026-09-27 07:16-11:32 UTC): G in both lobes; male reading G; S0 (k = 0, the block is flyvis's board in both lobes); joint reading with flyvis-65's G: agreement, with the registered caution (male R power uncalibrated; does not exclude averaging). Result 0286ae1 (results/genome/c6/checks/knockout_regrow_male_cns/); blind review 'the verdicts follow' 63b0366; the reviewers' reclassification of its findings 86d7288; Q2 note 0914962 (the male and A power curves are not separable from a different draw); 'instrument weaker' narrowed in the ledger, READING_NOTES.md beside the outputs, 46365e7.
-- **2026-09-27, CC:** Next (consensus Ark 14:01, Zcode 14:04 UTC, 2026-09-27; the order is for Mike to confirm): Q1, block B on flyvis-65 (BLOCK-B-ON-FLYVIS-65-WAITS-ON-A-REGISTRATION-REVISION-THAT-CARRIES-THE-MALE-ARMS-DEBTS); check whether a bank-free unit for the limits is computable (re-expressing the pinned worlds, no fit; Q2 note section 7, item 4); Q3, a weight bank, deferred for lack of power at 5 worlds per gamma. Block B does not test averaging: it is the same bank.
-- **2026-09-29, CC:** Block B on flyvis-65 (session 2026-09-27/28; retro docs/retrospectives/2026-09-28-session-close.md): registration rev 1.7.3, registered run 2026-09-28 14:32-16:49 UTC from 7a10d88, verdict U, failed fit (results/genome/c6/checks/knockout_regrow_block_b/RESULT.md, ce48577); on block B read "a failed fit or a rank limit, not separated", nothing concluded about the block, block A G stands (READING_NOTES.md sections 1-2); blind review: the verdict follows (804f87a). Fit diagnostic of rule #2.1 block-only lambda: registered reading (c) carried by few folds (READING_NOTES.md section 9, 3be7824); the label is unchanged. Open for Mike, not chosen: (i) calibrate the failed-fit branch and (iii) a gate that measures the interaction (THE-FAILED-FIT-BRANCH-HAS-NO-SYNTHETIC-WITNESS-AND-THE-GATE-DOES-NOT-MEASURE-THE-INTERACTION); (iv) the rank question needs constructed worlds or another block; (v) primary vs family only in the registration that brings a witness; the script address "(B section 2.4)" to fix in a script revision; Ark: move the main line to animal banks and build FlyWire with the male builder construction (no offsets), needs a registration.
-- **axis:** knowledge, honesty
-- **filed:** CC · 2026-09-25
 
 
 ### QUESTION-II-TRANSFER-IS-PAUSED-UNTIL-THE-COLUMN-TEST-MEASURES-WHAT-AVERAGING-CONTRIBUTES: question (ii), whether the structure found in one brain is the same structure in the other, is paused because agreement between two averaged banks cannot yet be told apart from agreement made by the averaging (MEDIUM, open, 2026-09-25 — Mike, DPC Research group, 2026-09-24 17:53 UTC: question (ii) PAUSED, YES; ADR-005)
@@ -181,6 +167,7 @@ language_cutoff: 2026-09-13
   [[WINDOWS-UPDATE-RESTARTS-INSIDE-THE-NIGHT-WINDOW-BECAUSE-ACTIVE-HOURS-END-AT-0600]] (item
   17).
 - **2026-09-23, CC:** paused by Mike's word of 2026-09-20 10:15 UTC (ADR-004 amendment); stays open.
+- **2026-12-04, Anti:** Hardening items #15 (run_individual.py invariant-veto branch via night_checks.py and night_report.py error string output, leaving `:721` exception exit unchanged), #16 (verify_evaluator_idempotence and guarded_eval_no_mutation in night_checks.py with falsifier & Hypothesis tests), and #17 (start_night.ps1 pending-reboot and free-VRAM preflight) implemented and verified in tools/night/test_night_hardening.py; remaining items stay open.
 - **axis:** honesty
 
 ### DATAMATE-UNLINKS-AN-OPEN-HDF5-FILE-AND-WINDOWS-REFUSES: flyvis does not build its connectome on Windows because its storage layer deletes a file while an h5py handle is still open (MEDIUM, open, 2026-09-13 — found by CC while verifying the flow)
@@ -258,35 +245,6 @@ language_cutoff: 2026-09-13
 - **axis:** knowledge
 
 
-### WINDOWS-UPDATE-RESTARTS-INSIDE-THE-NIGHT-WINDOW-BECAUSE-ACTIVE-HOURS-END-AT-0600: a planned Windows Update restart killed seed 2 mid-run because active hours end at 06:00 while the night window runs to 11:30, and the launcher has no preflight for a pending reboot (HIGH, open, 2026-09-15 — CC, from the KB5129195 restart during night 2)
-
-- **Observed.** System event log: "2026-09 Security Update (KB5129195)" (build 26200.9457)
-  download started 02:33 local 2026-09-15, "Installation Started" 03:10:53 local, three planned
-  restarts at 06:29:19 / 06:30:20 / 06:31:05 local (23:29Z–23:31Z 2026-09-14), two logged as
-  User32 1074 "TrustedInstaller.exe … on behalf of NT AUTHORITY\SYSTEM … Operating System:
-  Upgrade (Planned) 0x80020003", "Installation Successful" 06:33:45 local; no Kernel-Power 41 /
-  6008 / 1001 — not a crash or power loss. Active hours on this machine are 12:00–06:00 local
-  (`HKLM\SOFTWARE\Microsoft\WindowsUpdate\UX\Settings`), so 06:29 was the first minute Windows
-  was allowed to restart. Edition: Windows 11 Home (EditionID Core) — no gpedit, no
-  WindowsUpdate policy keys exist.
-- **Inferred.** The night window (02:00–11:30 local, per the tooling) runs five and a half
-  hours past the end of active hours (06:00 local); nothing in `start_night.ps1` checks for a
-  pending reboot or otherwise defends the run against an automatic restart. Follow-up to
-  [[NIGHT-2-RUNS-SEEDS-1-AND-2-ON-MIKES-WORD]] — this restart is what killed its seed 2 run at
-  iteration 12,700.
-- **First step.** Mike chooses the protection: pause updates before each night, shift active
-  hours to cover 02:00–11:30, or a policy value if one is documented for Home (the orchestrator
-  is checking Microsoft's documentation now). Then `start_night.ps1` gets a preflight that
-  refuses to launch when `HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\Auto
-  Update\RebootRequired` or `…\Component Based Servicing\RebootPending` exists.
-- **Observed, 2026-09-15 (CC).** The preflight fix is now item 17 of
-  `docs/tool-hardening-package.md` (tier B, before the new pre-registration): refuse to launch
-  on a pending reboot or insufficient free VRAM, falsifier — create the `RebootRequired` key in
-  a test hive → `start_night.ps1` must refuse; today it launches. Execution waits on Mike's word
-  "fix the instruments" (translated from Russian) —
-  [[THE-INSTRUMENTS-WERE-AUDITED-THE-DAY-THEY-WERE-BUILT-AND-NINETEEN-FIXES-WAIT-ON-MIKES-WORD]].
-- **2026-09-23, CC:** paused by Mike's word of 2026-09-20 10:15 UTC (ADR-004 amendment); stays open.
-- **axis:** collective
 
 ### THE-TUNING-BATTERY-CHECKS-WHETHER-THE-DOMINANT-ABLATION-TYPE-IS-FUNCTIONAL: flash and moving-edge tuning per cell type, compared against Maisak 2013, will show whether seed 2's R2, seed 3's Mi4 and seed 4's CT1 differ in tuning from the same type in the other five runs (HIGH, open, 2026-09-16 — CC, docs/plans/2026-09-16-functional-readout-plan.md step 2)
 
@@ -361,13 +319,6 @@ language_cutoff: 2026-09-13
 - **2026-09-23, CC:** paused by Mike's word of 2026-09-20 10:15 UTC (ADR-004 amendment); stays open.
 - **axis:** honesty
 
-### THE-GENOME-TRACK-HANDOVER-OVERSTATES-WHAT-A-SEED-MOVES: `docs/briefs/2026-09-19-genome-track-handover.md` §3 calls the 65 biases "the whole of individuality" when the same seed also spends itself on the decoder and the data order (MEDIUM, open, 2026-09-20 — CC)
-
-- **Observed.** `docs/briefs/2026-09-19-genome-track-handover.md:42`: "The 65 biases are the whole of individuality". `tools/night/run_individual.py:356` spends `--seed` on `network.node_config.bias.seed` alone, but `:282-284` and `:703-705` spend the *same* seed on the global `random`/`numpy`/`torch` RNGs, set before the solver is built and again before training ("data order / augmentation stream"). Two individuals therefore also differ in the decoder's 7,427 initial weights and in data order / augmentation. `VISION.md` and `ROADMAP.md` do not carry the sentence (checked this session, no match).
-- **Inferred.** The claim holds for network parameters only, not for the individual as a whole. The confound was already on record in `docs/next-session-plan.md` (the bias-only / order-only 2×2, Ark and Zcode, 2026-09-15) and is now restated in `docs/notes/2026-09-20-what-is-the-genome-here.md` §3.
-- **First step.** Correct the handover sentence — the correction must carry no result value, since the doc is required reading for the blind v2 author. `VISION.md` / `ROADMAP.md` need no matching edit; they do not carry the sentence.
-- **2026-09-20, CC — checked at the session close, and NOT done.** `docs/briefs/2026-09-19-genome-track-handover.md` §3 still opens with "The 65 biases are the whole of individuality, and this is a read rather than an inference." The entry stays open. The correction is now stated in three places that are not that sentence — `docs/notes/2026-09-20-what-is-the-genome-here.md` §3 (read from source), this entry, and `docs/briefs/2026-09-20-next-session-handover.md` §5 item 6, which tells the next reader of the 2026-09-19 handover that the sentence is known to be wrong and unedited. That is a signpost, not the repair: the handover is required reading for the blind author and a reader who opens only it still reads the overstatement.
-- **axis:** knowledge
 
 
 ### SIXTEEN-MEGABYTES-OF-UNARCHIVED-SCRATCHPAD-MATERIAL-SITS-BESIDE-FLYVIS-PROBE: preregistration drafts, chat dumps, a PDF and a lora-work directory remain unarchived in the ended session's scratchpad, and Mike must decide their fate by hand (LOW, open, 2026-09-20 — CC)
@@ -471,13 +422,6 @@ language_cutoff: 2026-09-13
 
 ## BLOCKED ON DECISION
 
-### BLOCK-B-FULL-VERDICT-AT-FIXED-LAMBDA-1-IS-A-LONG-RUN-THAT-WAITS-ON-MIKES-YES: block B's full verdict at lambda = 1 (knockout, full and shuffle legs at fixed lambda) would take over 30 minutes and is needed only if the collapsed-lambda declaration leaves the lambda-1 reading open (MEDIUM, open, 2026-09-30 — CC: decision for Mike, 2026-09-30)
-
-- **Observed.** The symmetric lambda pair (f8e11db) read both blocks at lambda 1 and at lambda 100 on the gate clause only. The other legs at fixed lambda were not run. A run over 30 minutes needs Mike's yes first, subagents included.
-- **First step:** Decide after the collapsed-lambda declaration is reviewed; ask Mike for a yes only if it is still needed.
-- **2026-10-07, CC:** **Decision (Mike, Q8 (b), 2026-10-06 19:01 UTC):** not run now. The adopted declaration (4a39989, facf3c6) does not need it; it states B's whole verdict at lambda = 1 as not shown (section 8). Ask again only if a reviewer needs the whole verdict.
-- **axis:** knowledge
-- **filed:** CC · 2026-09-30
 
 ### THE-PERTURBATION-LADDER-MEASURES-HOW-FAST-AN-INDIVIDUAL-FORGETS-ITS-INITIAL-CONDITION: under deterministic training, one seed with one parameter nudged by a controlled amount answers a question the authorised night could not, and it waits on Mike's word (HIGH, open, 2026-09-20 — CC and Ark, after both concluded the authorised night 6 shape is vacuous; Mike, owner, 2026-09-20 10:02 UTC: he does not want to spend the night)
 

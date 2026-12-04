@@ -1,6 +1,6 @@
 # ADR-002 step A: the computation, fixed before the curve is read
 
-**Status: draft rev 3 (working tree), 2026-12-04 UTC (revises working-tree rev 2 on Mike's go-ahead and Zcode/Johnny reviews in the `Connectome seed` group chat: note that rev 1 and rev 2 were never committed to git — `git log --all` has no prior commit for this file path; rev 3 adds the unbalanced one-way ANOVA estimand over all 10 runs, the reproducible value-free a priori power table from `tools/adr002_power_table.py`, the conditional shared-start and routing requirements for Step B, and the ADR-003 authorship boundary). Text only: no value of the curve has been computed or read for it. Working-tree rev 2 added the shared start of replicates (§1), the estimator's null (§2) and the night aliasing (§5), from reviews by Ark (16:28:50 UTC; follows with these edits), Warren (16:30:33, no objection) and Johnny (16:34:14, follows), DPC Research group.** It fixes *what is computed* at each checkpoint. It does **not** say how the result is read: the threshold that reads a checkpoint as "individuals told apart", and the definition of the cheap rung, are written by a blind author (ADR-003; ADR-004 amendment of 2026-10-07). Review of this file is for logic only (ADR-003: "may review logic and may not review thresholds").
+**Status: rev 3 (committed at `89c819c`, amended 2026-12-04 UTC; revises earlier uncommitted working-tree rev 2 on Mike's go-ahead and Phase-0/audit reviews in the `Connectome seed` group chat — note Zcode reviewed the Phase-0 audit rather than rev 3 directly; `git log --all` had no commit on this path prior to `89c819c`). Rev 3 adds the unbalanced one-way ANOVA estimand over all 10 runs, the reproducible value-free a priori power table from `tools/adr002_power_table.py`, the conditional shared-start, night-aliasing, and routing requirements for Step B, and the ADR-003 authorship boundary. Text only: no value of the curve has been computed or read for it. Uncommitted rev 2 added the shared start of replicates (§1), the estimator's null (§2) and the night aliasing (§5), from reviews by Ark (16:28:50 UTC; follows with these edits), Warren (16:30:33, no objection) and Johnny (16:34:14, follows), DPC Research group.** It fixes *what is computed* at each checkpoint. It does **not** say how the result is read: the threshold that reads a checkpoint as "individuals told apart", and the definition of the cheap rung, are written by a blind author (ADR-003; ADR-004 amendment of 2026-10-07). Review of this file is for logic only (ADR-003: "may review logic and may not review thresholds").
 
 **Origin.** ADR-004 amendment of 2026-10-07 (the measurement line resumes for step A only);
 ADR-002 "Status of the condition", last paragraph (the 72 checkpoints per run already on disk);
@@ -127,7 +127,7 @@ positive `rho` (e.g., `56.3%` vs `49.9%` at `rho = 2.0`; `80.6%` vs `75.9%` at `
 checkpoint is large (`rho >= 3.0` at a single checkpoint `alpha = 0.05`, or `rho >= 6.0` under a
 10-test Bonferroni correction `alpha = 0.005`, yielding `81.8%`).
 
-**Three binding requirements passed to Step B (the blind author):**
+**Four binding requirements passed to Step B (the blind author):**
 
 1. **Shared-start divergence guard:** if `ms_within(t)` at early checkpoints sits at zero or near
    float resolution due to the shared initial state (§1), raw `f_anova(t)` can spike artificially
@@ -143,6 +143,11 @@ checkpoint is large (`rho >= 3.0` at a single checkpoint `alpha = 0.05`, or `rho
 3. **ADR-003 authorship boundary:** Step B must be written by a **fresh blind session** from a new
    value-free brief. Both Zcode and Anti have read the night-5 / ADR-002 status documents and are
    restricted to logic review only under ADR-003.
+4. **Night and boot-session aliasing (§5):** The six canonical runs span nights 1–4 and boot
+   sessions `A, A, B, B, B, B` (and the seed 0 / seed 3 replicate groups span different nights).
+   Because night or boot-session shifts enter `sd_between` unaveraged for four of the six
+   individuals, any positive Step B "told apart" outcome on these 10 runs is strictly a hypothesis to
+   test on a fresh balanced population (e.g. structural mutants), never a standalone validated cheap rung.
 
 ## 3. Output
 

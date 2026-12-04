@@ -49,3 +49,10 @@ results/night5/diagnostics/rowB/**/rowB_profiles_*.csv
 results/night5/diagnostics/rowB/**/rowB_floor_profiles_*.csv
 results/night5/diagnostics/rowB/**/rowB_steps_*.h5
 results/night5/diagnostics/rowB/**/rowB_floor_steps_*.h5
+
+# Generated structural mutant connectome JSONs (~11.2 MB) are reproducible from
+# tools/mutants/build_mutants.py (Mike, #44, 2026-12-04); keep only the manifest
+# and .gitattributes (* -text) tracked.
+results/genome/mutants/*.json
+!results/genome/mutants/manifest.json
+!results/genome/mutants/.gitattributes

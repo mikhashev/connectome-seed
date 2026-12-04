@@ -39,7 +39,8 @@ can all start now, in parallel with each other.
 
 ## 3. What the track can already stand on
 
-- **The 65 biases are the whole of individuality, and this is a read rather than an
+- **The 65 biases are the whole of *network-parameter* individuality (revised 2026-12-04 in place;
+  originally overstated as "the whole of individuality"), and this is a read rather than an
   inference.** `network.node_config.bias.seed` is the only seeded network parameter;
   `bias.yaml` has `groupby: [type]`, `initial_dist: Normal`, `mode: sample`, while
   `syn_count` is `mode: mean` and `syn_strength` is `initial_dist: Value` — both

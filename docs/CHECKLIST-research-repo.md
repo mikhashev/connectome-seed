@@ -143,6 +143,20 @@ sha256 recorded elsewhere must not change silently — a language edit moves the
 content edit does. It is written in English from the start; if it ever has to change, the
 change is dated in the file and listed beside the old hash, as the 2026-09-23 note does.
 
+**Historical Cyrillic inventory (recorded 2026-12-04).** Seven tracked text files pre-dating or
+carrying hash-pinned runs still retain Russian lines (`0` CRLF, verified LF hashes); they are left
+intentionally untouched rather than edited post-hoc:
+- Three hash-pinned registrations: `docs/plans/2026-09-30-block-b-ceil1-registration.md` (`bea61287...`,
+  5 references), `docs/plans/2026-09-30-symmetric-lambda-pair-registration.md` (`8865753e...`, 5
+  references), and `docs/plans/2026-09-24-knockout-regrow-registration.md` (`fc415056...`, 20 references);
+- One pre-run predictions note: `docs/notes/2026-09-23-first-rule-failure-predictions.md` (477
+  Cyrillic chars, left untouched so a post-run translation cannot be mistaken for editing predictions);
+- Three short unpinned historical notes: `docs/notes/2026-09-23-rule-2-1-c6-what-it-showed.md`
+  (5 chars), `docs/plans/2026-09-24-flywire-bf-p3-registration.md` (34 chars), and
+  `results/genome/c6/rule_runs/second_rule_v21_r1/ATTEMPTS.md` (17 chars).
+Separately, 16 tracked compressed/binary files (10 `.csv.gz`, `.npz`, `.png`) match naive UTF-8
+byte-range patterns for Cyrillic only inside compressed binary streams and contain no Russian prose.
+
 Related: `docs/tool-hardening-package.md` (the code fixes these rules imply for this
 repository, with falsifiers); `docs/preregistration-cheap-vs-expensive.md` §7 (void
 conditions).

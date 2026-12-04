@@ -78,7 +78,7 @@ The main findings, each as the question it answers and the file that carries it:
 | Path | What is there | Where it lives |
 |---|---|---|
 | `GLOSSARY.md` | one meaning per term, with the file that defines it | repo |
-| `LICENSE` | CC BY 4.0 | repo |
+| `LICENSE`, `LICENSE-CODE` | CC BY 4.0 (text/data) + MIT (source code) | repo |
 | `ROADMAP.md` | phases ordered by what blocks them; generated status block at the bottom | repo |
 | `VISION.md` | what we are trying to find out, and why | repo |
 | `idea.md` | the owner's five points, verbatim, in English | repo |
@@ -113,7 +113,9 @@ The main findings, each as the question it answers and the file that carries it:
 
 ## Licence
 
-This repository is licensed under the Creative Commons Attribution 4.0 International License
-(CC BY 4.0, [LICENSE](LICENSE)); attribution is required as "Mike Shevchenko, DPC Research —
-https://github.com/mikhashev/". The PDF in `sources/` carries its own CC BY 4.0 attribution
-to its authors (Shuvaev et al., PNAS 2024), stated on its first page.
+Original documentation, prose, notes, figures, and data are licensed under the Creative Commons
+Attribution 4.0 International License (CC BY 4.0, [LICENSE](LICENSE)); original source code
+(`.py`, `.ps1`, `.sh`, `.js`, `.html`, `.css`) is licensed under the MIT License
+([LICENSE-CODE](LICENSE-CODE)). Attribution is required as "Mike Shevchenko, DPC Research —
+https://github.com/mikhashev/". Third-party works in `sources/` retain their own licenses (the
+Shuvaev et al., PNAS 2024 PDF carries its own CC BY 4.0 attribution on its first page).

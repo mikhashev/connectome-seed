@@ -5,7 +5,7 @@ lands on (`docs/decisions/`) and the tasks it consists of (`backlog.md`). Dates 
 local day; chat timestamps quoted anywhere in this repository are UTC (this machine is
 UTC+07).
 
-**Last updated 2026-09-28, session close** (the knock out and regrow bullet of the ADR-005
+**Last updated 2026-12-04** (`ADR-006` and `ADR-007` accepted by Mike `#50`; Pilot 1 Dpr/DIP Tier-1 solver and mass-monotonic `extent = 5` structural-mutant generator prepared and verified). Before that, 2026-09-28, session close (the knock out and regrow bullet of the ADR-005
 paragraph: block A, the male CNS arm and block B run and blind-reviewed; retrospective:
 [docs/retrospectives/2026-09-28-session-close.md](docs/retrospectives/2026-09-28-session-close.md)).
 Before that, 2026-09-25, session close (the ADR-005 paragraph of the grammar track: the
@@ -515,10 +515,10 @@ one that can be trusted to be current.
 
 | axis | decisions | board entries | awaiting observation |
 |---|---|---|---|
-| **collective** | — | 7 | 0 |
-| **knowledge** | ADR-004 accepted | 15 | 0 |
+| **collective** | — | 6 | 0 |
+| **knowledge** | ADR-004 accepted · ADR-007 accepted | 13 | 0 |
 | **network** | — | 0 | 0 |
-| **honesty** | ADR-002 accepted · ADR-003 accepted · ADR-005 accepted | 23 | 0 |
+| **honesty** | ADR-002 accepted · ADR-003 accepted · ADR-005 accepted · ADR-006 accepted | 21 | 0 |
 | **reach** | ADR-001 accepted | 5 | 0 |
 
 **Observation debt: 0 under an axis + 0 in entries that carry none = 0.** Work finished and never seen working; per axis it says which direction is running ahead of its evidence.

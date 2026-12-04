@@ -1,12 +1,26 @@
 connectome-seed — © 2026 Mike Shevchenko, DPC Research — https://github.com/mikhashev/
-Licensed under the Creative Commons Attribution 4.0 International License (CC BY 4.0).
+Dual license for original project materials:
+- Original documentation, prose, notes, figures, and data are licensed under the
+  Creative Commons Attribution 4.0 International License (CC BY 4.0, text below).
+- Original source code (.py, .ps1, .sh, .js, .html, .css) is licensed under the
+  MIT License (see LICENSE-CODE).
 Attribution required as: "Mike Shevchenko, DPC Research — https://github.com/mikhashev/".
-Third-party material under sources/ remains under its own terms; the CC BY licence above covers
+Third-party material under sources/ remains under its own terms; the licenses above cover
 this project's original content only. The two works reproduced there are both CC BY 4.0 under
 their own authors' terms: Shuvaev et al., PNAS 2024 (doi:10.1073/pnas.2409160121), stated on
 its first page; and Mertan & Cheney, arXiv:2508.17464, stated on its arXiv abstract page
-(checked 2026-09-23). Any further third-party file must be added here with its licence before
-it is committed.
+(checked 2026-09-23). Any further third-party file must be added here with its licence before it is committed.
+
+Derived connectome bank files under results/genome/bank/ (extracted/mapped subsets of types,
+edges, and annotations used for fast CPU checks) are derived from third-party CC BY 4.0 datasets
+and retain their upstream attribution requirements:
+- `flyvis` FIB-25/FIB-19 type-level template (Lappalainen et al., Nature 2024);
+- FlyWire FAFB v783 optic lobe connectivity (Dorkenwald et al. 2024; Matsliah et al., Nature 2024,
+  Zenodo 10676866, CC BY 4.0);
+- Janelia Male Optic Lobe v1.1 (Nern et al., Nature 2025, Zenodo 10891950, CC BY 4.0) and Male CNS
+  v1.0 (Berg et al., Cell 2026, CC BY 4.0).
+Full provenance and license checks for these source datasets are documented in
+`docs/notes/2026-09-23-where-our-bank-comes-from.md` (Section 5.2, lines 290-294).
 
 -----------------------------------------------------------------------
 

@@ -1,7 +1,7 @@
 ---
 adr: 007
 title: "Close the Rule #2.1 low-rank bilinear branch and pivot to biologically motivated grammar pilots"
-status: proposed
+status: accepted
 date: 2026-12-04
 deciders: [Mike]
 consulted: [Zcode, Ark, Johnny, Anti]
@@ -41,7 +41,11 @@ and its `BF_r` family warrant further work or should be closed in favor of riche
 
 ## Evidence Summary (Observed & Blind-Reviewed)
 
-All numbers below come directly from committed `summary.json` records and their blind-review reports:
+All numbers below come directly from committed `RESULT.md` / `summary.json` records and their blind-review reports:
+
+0. **C6 primary exam (`second_rule_v21_r1`, `k = 10` starts, `r = 1`) — `FAIL`:**
+   - Primary C6 verdict (`results/genome/c6/rule_runs/second_rule_v21_r1/RESULT.md:3`):
+     `FAIL -- copy or marginal; below threshold for this family; family fits anything` (`P1` held-out existence: rule beats `N1` at `0.3287` vs `0.3625` across 10 folds, 10/10 wins, pass; `P1` offset: rule trails `N1` at `0.4685` vs `0.4204`, fail; `rule - BF_1 = +0.00563`, `rule - BF_3 = -0.00656`).
 
 1. **Block A on `flyvis-65` — Verdict `G` (null/chance):**
    - `N1` baseline knockout AUC: **`0.5352`** (`0.53515625`), which **exceeds** `Rule #2.1` (**`0.5327`**,
@@ -79,6 +83,8 @@ All numbers below come directly from committed `summary.json` records and their 
 
 ## Decision
 
+**Accepted:** 2026-12-04 by `Mike` (Connectome seed group chat `#50`, following group reviews by Johnny `#28/#36/#46` and Zcode `#31/#35/#47`).
+
 1. **Close `Rule #2.1` (rank-1 bilinear) definitively as a generative candidate for connectome wiring.**
    On every tested biological block (`flyvis-65` Block A, Male CNS Lobes `L`/`R`, and `flyvis-65`
    Block B), held-out knockout regeneration performance is indistinguishable from random guessing and
@@ -111,13 +117,7 @@ All numbers below come directly from committed `summary.json` records and their 
 
 ### Rationale
 
-Closing a branch that has already been thoroughly falsified prevents sunk-cost drift. Rank-1 bilinear
-factors cannot represent crisp all-or-none receptor compatibility, developmental compartment rules, or
-motif reuse without smooth averaging — which matches why `Rule #2.1` memorized full matrices when
-unregularized (`ceiling_full`/`ceiling_block`) yet failed to predict held-out blocks above `N1`. Moving to
-discrete molecular-adhesion grammars and `g-network` predictors under ADR-006's fast Tier-1 cadence
-aligns tooling effort with biological plausibility. Meanwhile, parallel structural mutants establish the
-functional-response readout needed later regardless of which generative grammar wins.
+Closing a branch whose registered outcomes read `G` (not detected) on Block A and Male CNS and `U` (cannot be separated under the registered `lambda` grid) on Block B — after failing the primary C6 exam (`FAIL -- copy or marginal; below threshold for this family; family fits anything`) — is a resource-allocation decision that prevents sunk-cost drift. Rank-1 bilinear factors cannot represent crisp all-or-none receptor compatibility, developmental compartment rules, or motif reuse without smooth averaging — which matches why `Rule #2.1` reached high in-sample fit on Block B once fixed at `lambda = 1` (`ceil_1 = 0.962406`, whereas Block A `ceiling_full` was `0.8442` and Male CNS lobes L/R were `0.5449` and `0.5732`) yet failed to predict held-out blocks above `N1`. Moving to discrete molecular-adhesion grammars and `g-network` predictors under ADR-006's fast Tier-1 cadence aligns tooling effort with biological plausibility. Meanwhile, parallel structural mutants establish the functional-response readout needed later regardless of which generative grammar wins.
 
 ## Considered Options
 
@@ -139,8 +139,7 @@ functional-response readout needed later regardless of which generative grammar 
 
 ## Confirmation
 
-1. No further low-rank `Rule #2.1` / `BF_r` sweeps are scheduled or registered unless an independent
-   empirical finding overturns the Block A / Male CNS / Block B knockout results.
+1. No further low-rank `Rule #2.1` / `BF_r` sweeps are scheduled or registered unless an explicit reopen condition is met: an independent connectome dataset (not burned dev blocks `Block A`/`Block B`) or a pre-registered mechanism variant demonstrates out-of-sample knockout regeneration above both `N1` and degree-preserving shuffles under ADR-006 Tier-2 confirmation rules.
 2. Next Tier-1 grammar deliverable is the Pilot 1 (Dpr/DIP molecular adhesion) prototype with its three
    mandatory ADR-006 Tier-1 controls.
 3. Next functional deliverable is the `flyvis-65` (`extent = 5`) structural-mutant design specification.

@@ -1,0 +1,56 @@
+{
+  "_meta": {
+    "purpose": "Sealed Tier-2 confirmatory biological blocks for C6 v2 and post-Pilot-1 evaluations (ADR-006 Section 3).",
+    "created_utc": "2026-12-04",
+    "policy": "Disjointness is defined on (src, tar) cell pairs (overlap = 0 means zero shared (src, tar) cells with Block A, Block B, or each other). Per-type overlap across distinct pathways (e.g. L3, Mi4, Mi9, Tm1, Tm2, Tm3 appearing across Block B and T2-2) is biologically expected and permitted, because knockout evaluation requires endpoint types to remain visible outside the masked block. n_cells = n_sources * n_targets is the total binary existence-classification grid (present + absent pairs in fib25-fib19_v2.2.json, whose counts are shown beside n_cells; zero per-cell presence labels or weights are stored here). Must not be queried, fitted, tuned, or inspected during Tier-1 exploratory pilots."
+  },
+  "tier1_dev_blocks_reclassified": {
+    "Block_A": {
+      "sources": ["Mi1", "Tm3", "Mi4", "Mi9", "Tm1", "Tm2", "Tm4", "Tm9"],
+      "targets": ["T4a", "T4b", "T4c", "T4d", "T5a", "T5b", "T5c", "T5d"],
+      "n_cells": 64,
+      "n_present_in_fib25_fib19": 32,
+      "n_absent_in_fib25_fib19": 32,
+      "status": "dev_only_burned"
+    },
+    "Block_B": {
+      "sources": ["L1", "L2", "L3", "L4", "L5"],
+      "targets": ["Mi1", "Tm3", "Mi4", "Mi9", "Tm1", "Tm2", "Tm4", "Tm9"],
+      "n_cells": 40,
+      "n_present_in_fib25_fib19": 19,
+      "n_absent_in_fib25_fib19": 21,
+      "status": "dev_only_burned"
+    }
+  },
+  "tier2_sealed_blocks": {
+    "T2-1": {
+      "name": "medulla_to_tmy",
+      "sources": ["Mi1", "Mi4", "Mi9", "Mi10", "Mi12", "Mi13", "C2", "C3"],
+      "targets": ["TmY3", "TmY4", "TmY5a", "TmY9", "TmY10", "TmY13", "TmY14", "TmY15", "TmY18"],
+      "n_sources": 8,
+      "n_targets": 9,
+      "n_cells": 72,
+      "n_present_in_fib25_fib19": 22,
+      "n_absent_in_fib25_fib19": 50,
+      "overlap_with_block_A": 0,
+      "overlap_with_block_B": 0,
+      "biological_basis": "Medulla/centrifugal interneurons projecting to transmedullary Y-cells (lobula/lobula-plate relay distinct from ON/OFF->T4/T5 motion outputs in Block A and L1-L5->Mi/Tm outputs in Block B).",
+      "status": "sealed_before_pilot1"
+    },
+    "T2-2": {
+      "name": "chromatic_tm5_tm20",
+      "sources": ["R7", "R8", "L3", "Mi4", "Mi9", "Tm1", "Tm2", "Tm3"],
+      "targets": ["Tm5Y", "Tm5a", "Tm5b", "Tm5c", "Tm20", "Tm16", "Tm28"],
+      "n_sources": 8,
+      "n_targets": 7,
+      "n_cells": 56,
+      "n_present_in_fib25_fib19": 23,
+      "n_absent_in_fib25_fib19": 33,
+      "overlap_with_block_A": 0,
+      "overlap_with_block_B": 0,
+      "overlap_with_T2_1": 0,
+      "biological_basis": "Inner-photoreceptor (R7/R8) and L3/medulla chromatic/transmedullary pathway onto Tm5/Tm20/Tm16/Tm28 targets (Gao et al. 2008; Melnattur et al. 2014).",
+      "status": "sealed_before_pilot1"
+    }
+  }
+}

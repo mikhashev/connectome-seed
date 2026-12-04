@@ -1,4 +1,5 @@
 # Frozen from tools/.venv on 2026-09-20 (python 3.10.20). Record, not recipe: torch needs the cu128 index and datamate carries a local patch — see tools/night/README.md.
+# Updated 2026-12-04: added hypothesis==6.168.5 and sortedcontainers==2.4.0 for property-based tests. Note: pyarrow/psutil are intentionally omitted from tools/.venv (Python 3.10.20) because results/genome/c6/checks/male_cns_bank_builder.py hard-pins Python 3.13.14 + numpy 2.5.3 + pandas 3.0.6 + pyarrow 25.0.1 and runs via its documented isolated uv command (22 passed).
 antlr4-python3-runtime==4.9.3
 asttokens==3.0.2
 cachetools==7.1.8
@@ -28,6 +29,7 @@ googleapis-common-protos==1.75.3
 h5py==3.16.0
 httplib2==0.32.0
 hydra-core==1.3.6
+hypothesis==6.168.5
 idna==3.19
 iniconfig==2.3.0
 ipython==8.39.0
@@ -71,6 +73,7 @@ scikit-learn==1.7.2
 scipy==1.15.3
 setuptools==84.0.0
 six==1.17.0
+sortedcontainers==2.4.0
 stack-data==0.6.3
 sympy==1.14.0
 threadpoolctl==3.6.0

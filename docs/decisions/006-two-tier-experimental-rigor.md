@@ -1,7 +1,7 @@
 ---
 adr: 006
 title: "Adopt a two-tier experimental rigor policy separating exploratory pilots from confirmatory verdicts"
-status: proposed
+status: accepted
 date: 2026-12-04
 deciders: [Mike]
 consulted: [Zcode, Ark, Johnny, Anti]
@@ -10,7 +10,7 @@ depends_on: [ADR-004, ADR-005]
 related: [ADR-002, ADR-003, ADR-007]
 supersedes: []
 session: "Connectome seed group review (group-8d2f46fe0282), 2026-12-04"
-axis: methodology
+axis: honesty
 ---
 
 ## Context and Problem Statement
@@ -24,8 +24,8 @@ exploratory signal had been observed.
 That discipline successfully protected confirmatory claims against subtle defects (leakage,
 degenerate shuffles, state-check bugs, post-hoc threshold drift). However, when applied indiscriminately
 to speculative hypothesis generation, it created severe latency: across roughly 18 days of active
-development (`181` tracked `.md` files totaling `60,035` lines and `177` tracked `.py` files totaling
-`64,144` lines at `19840f4`), only a single mathematical family (`Rule #2.1`, low-rank bilinear
+development (`181` tracked `.md` files totaling `59,985` lines and `177` tracked `.py` files totaling
+`64,130` lines at `19840f4`), only a single mathematical family (`Rule #2.1`, low-rank bilinear
 factorization) was tested on connectome regeneration. Generating one exploratory test required
 disproportionate overhead, stalling scientific iteration.
 
@@ -42,6 +42,8 @@ disproportionate overhead, stalling scientific iteration.
   for aimless metrics without a clear question.
 
 ## Decision
+
+**Accepted:** 2026-12-04 by `Mike` (Connectome seed group chat `#50`, following group reviews by Johnny `#28/#36/#46` and Zcode `#31/#35/#47`).
 
 **Separate experimental work into two explicit tiers — Tier 1 (Exploratory Pilots) and Tier 2
 (Confirmatory / Publication-Grade) — with strict separation of budgets, review depth, and test blocks.**
@@ -87,11 +89,14 @@ disproportionate overhead, stalling scientific iteration.
 
 | block role | identifier / path | LF sha256 (16-hex prefix) | biological basis & status |
 |---|---|---|---|
-| `Tier-1 dev (reclassified, burned)` | `flyvis-65 Block A` (`results/genome/c6/checks/knockout_regrow/summary.json`) | `1337c57728bb54ed` | ON/OFF bipolar → T4/T5 motion pathway (64 cells); touched over 18 days of Rule #2.1 runs — now dev-only. |
-| `Tier-1 dev (reclassified, burned)` | `flyvis-65 Block B` (`results/genome/c6/checks/knockout_regrow_block_b/summary.json`) | `a43e0319bf040d42` | Second public flyvis-65 block (40 cells); touched in Rule #2.1 and `block_b_ceil1` — now dev-only. |
+| `Tier-1 dev (reclassified, burned)` | `flyvis-65 Block A` (`results/genome/c6/checks/knockout_regrow/summary.json`) | `1337c57728bb54ed` | ON/OFF bipolar → T4/T5 motion pathway (`32` present / `64` total cells); touched over 18 days of Rule #2.1 runs — now dev-only. |
+| `Tier-1 dev (reclassified, burned)` | `flyvis-65 Block B` (`results/genome/c6/checks/knockout_regrow_block_b/summary.json`) | `a43e0319bf040d42` | Second public flyvis-65 block (`19` present / `40` total cells); touched in Rule #2.1 and `block_b_ceil1` — now dev-only. |
 | `Historical confirmatory (unsealed)` | `Male CNS Block A, Lobe L` (`male_cns_L_blockA.sealed.csv`) | `eb611f6805484c4f` | Unsealed on 2026-09-27 (`results/genome/c6/checks/knockout_regrow_male_cns/summary.json`); cannot serve as a fresh sealed block. |
 | `Historical confirmatory (unsealed)` | `Male CNS Block A, Lobe R` (`male_cns_R_blockA.sealed.csv`) | `c53a44670b784f7a` | Unsealed on 2026-09-27 (`results/genome/c6/checks/knockout_regrow_male_cns/summary.json`); cannot serve as a fresh sealed block. |
-| `Tier-2 sealed (required before Pilot 1 real-bank run)` | `TBD — at least 2 disjoint biological blocks` | `TBD (pinned before Pilot 1)` | Must be named biologically before seeing data and pinned here with full LF sha256 before Pilot 1 runs on real data. |
+| `Tier-2 sealed (T2-1: medulla_to_tmy)` | `results/genome/tier2_blocks_registry.json#T2-1` (`{Mi1,Mi4,Mi9,Mi10,Mi12,Mi13,C2,C3} x {TmY3,TmY4,TmY5a,TmY9,TmY10,TmY13,TmY14,TmY15,TmY18}`, `22` present / `72` total cells) | `2cacb36d2a2056c0` (per-block canonical JSON) | Medulla/centrifugal interneurons projecting to lobula/LP transmedullary Y-cells; disjoint `(src, tar)` pair set from Block A/B (`0` pair overlap) and pinned before Pilot 1. |
+| `Tier-2 sealed (T2-2: chromatic_tm5_tm20)` | `results/genome/tier2_blocks_registry.json#T2-2` (`{R7,R8,L3,Mi4,Mi9,Tm1,Tm2,Tm3} x {Tm5Y,Tm5a,Tm5b,Tm5c,Tm20,Tm16,Tm28}`, `23` present / `56` total cells) | `20ad5cfd46dceeaa` (per-block canonical JSON) | Inner-photoreceptor (R7/R8) and L3/medulla chromatic/transmedullary pathway; disjoint `(src, tar)` pair set from Block A/B/T2-1 (`0` pair overlap) and pinned before Pilot 1. |
+
+*Registry integrity, provenance, and sealing scope:* `results/genome/tier2_blocks_registry.json` whole-file LF sha256 = `fc9f925b274a2533df1fbd6c4400af488b8c0573b6191cba7be0895ed543718b` (per-block hashes above are canonical JSON `sort_keys=True, separators=(',', ':')` over each entry under `tier2_sealed_blocks`; full selection rule, prior knowledge seen, and citation audit in `docs/notes/2026-12-04-tier2-blocks-provenance.md`). Here `n_cells = n_sources * n_targets` is the full binary existence-classification grid (present + absent pairs in `fib25-fib19_v2.2.json`). **Disjoint** strictly means **`(src, tar)` cell-pair disjointness**: per-type overlap across pathways (`6` shared types between `T2-2` and full `Block B`: `L3, Mi4, Mi9, Tm1, Tm2, Tm3`; plus medulla sources in `T2-1`) is biologically expected and required so endpoint degrees remain observable under knockout (`results/genome/tier2_blocks_registry.json`, `_meta.policy`). Because `results/genome/bank/type_pairs.csv` is tracked in git on `flyvis-65` (unlike the external Male CNS files), Tier-2 sealing here is **procedural and code-enforced**: Tier-1 training masks MUST exclude **both** dev and sealed Tier-2 cells (`mask_train = all - dev - T2-1 - T2-2`), verified programmatically on both training and evaluation cell sets (`assert_not_sealed_tier2`).
 
 **Falsifier:** If no fresh sealed Tier-2 rows appear in the table above before Pilot 1 evaluates any
 real connectome block, Tier-2 promotion is blocked by definition.
@@ -104,8 +109,10 @@ successor benchmark (`C6 v2`) introduced alongside Tier-2 grammar evaluations wi
 1. **Formatted-source description length:** charge `lzma` compression over canonically formatted AST/source
    (e.g., normalized formatting) rather than raw whitespace-compressed source bytes, preventing
    code-golfing from distorting Minimum Description Length (`DL`) comparisons.
-2. **Decoupled penalty / regularization scale:** avoid tying fit regularization (`lambda`) to arbitrary
-   byte counts of unformatted source.
+2. **Block-scaled regularization grid:** scale fit regularization (`lambda`) to the block size and residual
+   magnitude rather than reusing an unscaled fixed `lambda` grid on small blocks (the mechanism behind Block B's
+   `lambda = 100` collapse documented in `results/genome/c6/harness.py:535` and
+   `docs/plans/2026-09-28-block-b-fit-diagnostic.md:169-171`).
 3. **Partitioned biological blocks:** explicitly separate **Tier-1 dev blocks** (for rapid rule design
    and ablation) from **sealed Tier-2 blocks** chosen on anatomical/developmental criteria before
    any rule is evaluated on them.
