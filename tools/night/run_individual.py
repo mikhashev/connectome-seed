@@ -67,6 +67,13 @@ import numpy as np
 import torch
 
 HERE = Path(__file__).resolve().parent
+if str(HERE) not in sys.path:
+    sys.path.insert(0, str(HERE))
+from night_checks import (  # noqa: E402
+    finalize_exit_status,
+    guarded_eval_no_mutation,
+    record_resolved_connectome,
+)
 
 
 def parse_args():
@@ -361,6 +368,15 @@ def main():
     config = ts.prepare_config(args)
     rec["resolved_config_yaml"] = OmegaConf.to_yaml(args, resolve=True)
     rec["solver_config"] = config
+    resolved_conn, resolved_sha = record_resolved_connectome(
+        rec, args, Path(flyvis.__file__).resolve().parent / "connectome", flyvis.root_dir, sha256_of
+    )
+    log.info(
+        "resolved connectome %s sha256 %s extent=%s",
+        resolved_conn,
+        resolved_sha,
+        rec["connectome_extent_resolved"],
+    )
     log.info("Resolved config:\n%s", rec["resolved_config_yaml"])
 
     network_dir = results_dir / "flow" / a.id
@@ -565,8 +581,14 @@ def main():
 
     def test_wrapped(dataloader, subdir="validation", track_loss=False, t_pre=0.25):
         t = time.perf_counter()
-        r = orig_test(dataloader, subdir=subdir, track_loss=track_loss, t_pre=t_pre)
         if track_loss and subdir == "validation" and dataloader is task.val_data:
+            g = guarded_eval_no_mutation(
+                lambda: orig_test(dataloader, subdir=subdir, track_loss=track_loss, t_pre=t_pre),
+                dict(net.named_parameters()),
+                restore=True,
+                raise_on_mutation=False,
+            )
+            r = g["value"]
             # flyvis's own held-out pass inside checkpoint(): solver.py:427-429. Reused, no second pass.
             rec["checkpoint_metrics"].append({
                 "iteration": int(solver.iteration), "val_loss": float(r),
@@ -574,9 +596,15 @@ def main():
                 "wall_s_since_start": ((time.perf_counter() - state["train_start"])
                                        if state["train_start"] else None),
                 "test_wall_s": time.perf_counter() - t,
+                "eval_idempotence_guard": {
+                    "mutated_in_place": g["mutated_in_place"],
+                    "mutated_keys": g["mutated_keys"],
+                    "restored": g["restored"],
+                },
                 **({"resume_count": rec["resume_count"]} if a.resume else {}),
             })
-        return r
+            return r
+        return orig_test(dataloader, subdir=subdir, track_loss=track_loss, t_pre=t_pre)
 
     solver.test = test_wrapped
 
@@ -614,7 +642,13 @@ def main():
         solver.scheduler = _NoopScheduler()  # test() calls self.scheduler(self.iteration) (solver.py:504)
         try:
             with torch.no_grad():  # test() is already @torch.no_grad(); belt and braces
-                val = float(solver.test(dataloader=task.val_data, subdir="validation", track_loss=False))
+                g_rung = guarded_eval_no_mutation(
+                    lambda: float(solver.test(dataloader=task.val_data, subdir="validation", track_loss=False)),
+                    dict(net.named_parameters()),
+                    restore=True,
+                    raise_on_mutation=False,
+                )
+                val = g_rung["value"]
         finally:
             solver.scheduler = sch
             rng_restore(rng)
@@ -638,6 +672,11 @@ def main():
              "nvidia_smi_memory_used_MiB": nvidia_smi_used_mib(),
              "hook_wall_s": time.perf_counter() - t,
              "solver_iteration_at_hook": int(solver.iteration),
+             "eval_idempotence_guard": {
+                 "mutated_in_place": g_rung["mutated_in_place"],
+                 "mutated_keys": g_rung["mutated_keys"],
+                 "restored": g_rung["restored"],
+             },
              "checks": checks}
         if a.resume:
             m["resume_count"] = rec["resume_count"]
