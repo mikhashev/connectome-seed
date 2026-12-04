@@ -69,7 +69,9 @@ def test_build_tier1_masks_excludes_all_sealed_tier2_on_real_65x65_grid():
     type_names, Y = M.load_flyvis_bank_grid()
     assert len(type_names) == 65
     assert Y.shape == (65, 65)
-    assert int(Y.sum()) == 605
+    assert int(Y.sum()) == 604
+    idx = {n: i for i, n in enumerate(type_names)}
+    assert Y[idx["Lawf1"], idx["Lawf1"]] == 0.0
 
     sealed = M.sealed_tier2_cell_set()
     assert len(sealed) == 72 + 56

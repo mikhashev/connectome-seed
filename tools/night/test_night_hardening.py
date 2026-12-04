@@ -382,7 +382,24 @@ def test_item16_collect_eval_params_covers_decoder_params_and_buffers():
     assert any(k.startswith("decoder.flow.param.") for k in params)
     assert any(k.startswith("decoder.flow.buffer.") and "running_mean" in k for k in params)
 
-    clamp_keys = expected_clamp_param_keys(solver.network)
+    dec[1]._filter_to_hex = True
+    clamp_keys = expected_clamp_param_keys(solver.network, solver.decoder)
+    assert "decoder.flow.param.1.weight" in clamp_keys
+
+    def mutates_hex_conv_only():
+        dec[1].weight.data.mul_(0.5)
+        return 0.25
+
+    g_hex = guarded_eval_no_mutation(
+        mutates_hex_conv_only,
+        params,
+        restore=True,
+        raise_on_mutation=False,
+        expected_clamp_keys=clamp_keys,
+    )
+    assert g_hex["expected_clamp_mutated_keys"] == ["decoder.flow.param.1.weight"]
+    assert g_hex["unexpected_mutated_keys"] == []
+    assert finalize_exit_status({"rung_metrics": [{"iteration": 1000, "eval_idempotence_guard": g_hex}], "errors": []}) == "ok"
 
     def mutates_decoder_buf():
         dec[0].running_mean.add_(1.0)

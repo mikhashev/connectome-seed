@@ -27,8 +27,8 @@ def finalize_exit_status(rec, normal_exit="ok"):
     return normal_exit
 
 
-def expected_clamp_param_keys(net):
-    """Return sorted parameter names governed by flyvis clamp_config / symmetry_config."""
+def expected_clamp_param_keys(net, decoder=None):
+    """Return sorted parameter names governed by flyvis clamp_config, symmetry_config, or Conv2dHexSpace mask."""
     keys = set()
     for attr in ("clamp_config", "symmetry_config"):
         cfg = getattr(net, attr, None)
@@ -38,6 +38,12 @@ def expected_clamp_param_keys(net):
         for name, spec in items:
             if spec is not None and spec != [] and spec != ():
                 keys.add(str(name))
+    if decoder is not None and hasattr(decoder, "items"):
+        for task_name, dec in decoder.items():
+            for mod_name, mod in dec.named_modules():
+                if getattr(mod, "_filter_to_hex", False) and getattr(mod, "weight", None) is not None:
+                    prefix = f"{mod_name}." if mod_name else ""
+                    keys.add(f"decoder.{task_name}.param.{prefix}weight")
     return sorted(keys)
 
 

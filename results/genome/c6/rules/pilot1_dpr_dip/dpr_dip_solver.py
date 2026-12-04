@@ -61,6 +61,8 @@ def load_flyvis_bank_grid(bank_dir=None):
     Y = np.zeros((len(type_names), len(type_names)), dtype=np.float64)
     with open(bdir / "type_pairs.csv", encoding="utf-8") as fh:
         for r in csv.DictReader(line for line in fh if not line.startswith("#")):
+            if r.get("instantiated", "True") != "True":
+                continue
             Y[idx[r["src"]], idx[r["tar"]]] = 1.0
     return type_names, Y
 

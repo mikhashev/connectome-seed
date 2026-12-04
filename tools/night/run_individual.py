@@ -806,7 +806,9 @@ def _guarded_test_call(orig_test, solver, dataloader, subdir, track_loss, t_pre,
             _collect_eval_params(solver),
             restore=True,
             raise_on_mutation=False,
-            expected_clamp_keys=expected_clamp_param_keys(solver.network),
+            expected_clamp_keys=expected_clamp_param_keys(
+                solver.network, getattr(solver, "decoder", None)
+            ),
         )
         return g["value"], g
     return orig_test(dataloader, subdir=subdir, track_loss=track_loss, t_pre=t_pre), None
@@ -822,7 +824,7 @@ def _guarded_rung_eval(solver, task, net):
         _collect_eval_params(solver),
         restore=True,
         raise_on_mutation=False,
-        expected_clamp_keys=expected_clamp_param_keys(net),
+        expected_clamp_keys=expected_clamp_param_keys(net, getattr(solver, "decoder", None)),
     )
     return g["value"], g
 

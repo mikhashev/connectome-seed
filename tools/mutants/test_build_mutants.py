@@ -25,6 +25,8 @@ def test_generates_18_mutants_plus_wt_with_raw_and_lf_hashes_and_gitattributes(t
     assert manifest["n_mutants"] == 18
     assert manifest["n_total_genotypes"] == 19
     assert manifest["runner_hash_field"] == "sha256_raw"
+    assert manifest["target_extent"] == 5
+    assert all(e["extent"] == 5 for e in manifest["entries"])
     assert B.verify_manifest_integrity(manifest) is True
     assert ":" not in manifest["source_wt_path"]
     assert "Users" not in manifest["source_wt_path"]
@@ -161,6 +163,8 @@ def test_committed_manifest_integrity_and_portable_source_wt_path():
     manifest = json.loads(repo_manifest.read_text(encoding="utf-8"))
     assert manifest["n_mutants"] == 18
     assert manifest["n_total_genotypes"] == 19
+    assert manifest["target_extent"] == 5
+    assert all(e["extent"] == 5 for e in manifest["entries"])
     assert B.verify_manifest_integrity(manifest) is True
     assert ":" not in manifest["source_wt_path"]
     assert "Users" not in manifest["source_wt_path"]
