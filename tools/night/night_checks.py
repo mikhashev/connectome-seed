@@ -1,5 +1,10 @@
-"""Lightweight runtime/outcome checks for night training runs (hardening items #15 and #16)."""
+"""Lightweight runtime/outcome checks & host resource observability for night training runs."""
+import ctypes
 from pathlib import Path
+import shutil
+import sys
+import threading
+import time
 
 import numpy as np
 
@@ -167,3 +172,178 @@ def record_resolved_connectome(rec, args, package_connectome_dir, flyvis_root_di
         "connectome_file_resolved* record the actual Hydra-resolved connectome"
     )
     return resolved_path, resolved_sha
+
+
+_NVML_LOCK = threading.Lock()
+_NVML_STATE = {"loaded": False, "lib": None, "handle": None}
+_CPU_LOCK = threading.Lock()
+_CPU_PREV = None
+
+
+def _read_nvml_stats():
+    out = {
+        "vram_used_mib": None,
+        "vram_free_mib": None,
+        "vram_total_mib": None,
+        "gpu_util_pct": None,
+        "gpu_mem_util_pct": None,
+        "gpu_temp_c": None,
+        "gpu_power_w": None,
+    }
+    try:
+        with _NVML_LOCK:
+            if not _NVML_STATE["loaded"]:
+                _NVML_STATE["loaded"] = True
+                for name in ("nvml.dll", "libnvidia-ml.so.1"):
+                    try:
+                        lib = ctypes.CDLL(name)
+                        init = getattr(lib, "nvmlInit_v2", None) or getattr(lib, "nvmlInit", None)
+                        get_h = getattr(lib, "nvmlDeviceGetHandleByIndex_v2", None) or getattr(
+                            lib, "nvmlDeviceGetHandleByIndex", None
+                        )
+                        if init is not None and get_h is not None and init() == 0:
+                            h = ctypes.c_void_p()
+                            if get_h(ctypes.c_uint(0), ctypes.byref(h)) == 0:
+                                _NVML_STATE["lib"] = lib
+                                _NVML_STATE["handle"] = h
+                                break
+                    except Exception:
+                        continue
+            lib = _NVML_STATE["lib"]
+            h = _NVML_STATE["handle"]
+        if lib is None or h is None:
+            return out
+
+        class _Mem(ctypes.Structure):
+            _fields_ = [("total", ctypes.c_ulonglong), ("free", ctypes.c_ulonglong), ("used", ctypes.c_ulonglong)]
+
+        class _Util(ctypes.Structure):
+            _fields_ = [("gpu", ctypes.c_uint), ("memory", ctypes.c_uint)]
+
+        mem = _Mem()
+        if lib.nvmlDeviceGetMemoryInfo(h, ctypes.byref(mem)) == 0:
+            out["vram_total_mib"] = int(mem.total >> 20)
+            out["vram_free_mib"] = int(mem.free >> 20)
+            out["vram_used_mib"] = int(mem.used >> 20)
+        util = _Util()
+        if hasattr(lib, "nvmlDeviceGetUtilizationRates") and lib.nvmlDeviceGetUtilizationRates(h, ctypes.byref(util)) == 0:
+            out["gpu_util_pct"] = int(util.gpu)
+            out["gpu_mem_util_pct"] = int(util.memory)
+        temp = ctypes.c_uint()
+        if hasattr(lib, "nvmlDeviceGetTemperature") and lib.nvmlDeviceGetTemperature(h, ctypes.c_uint(0), ctypes.byref(temp)) == 0:
+            out["gpu_temp_c"] = int(temp.value)
+        mw = ctypes.c_uint()
+        if hasattr(lib, "nvmlDeviceGetPowerUsage") and lib.nvmlDeviceGetPowerUsage(h, ctypes.byref(mw)) == 0:
+            out["gpu_power_w"] = round(float(mw.value) / 1000.0, 1)
+    except Exception:
+        pass
+    return out
+
+
+def _read_win_ram_cpu_rss():
+    global _CPU_PREV
+    out = {"ram_total_mib": None, "ram_avail_mib": None, "ram_used_mib": None, "ram_used_pct": None, "process_rss_mib": None, "cpu_util_pct": None}
+    if sys.platform != "win32":
+        return out
+    try:
+        from ctypes import wintypes
+
+        class _MemStat(ctypes.Structure):
+            _fields_ = [
+                ("dwLength", wintypes.DWORD),
+                ("dwMemoryLoad", wintypes.DWORD),
+                ("ullTotalPhys", ctypes.c_uint64),
+                ("ullAvailPhys", ctypes.c_uint64),
+                ("ullTotalPageFile", ctypes.c_uint64),
+                ("ullAvailPageFile", ctypes.c_uint64),
+                ("ullTotalVirtual", ctypes.c_uint64),
+                ("ullAvailVirtual", ctypes.c_uint64),
+                ("ullAvailExtendedVirtual", ctypes.c_uint64),
+            ]
+
+        ms = _MemStat()
+        ms.dwLength = ctypes.sizeof(_MemStat)
+        if ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(ms)):
+            total = int(ms.ullTotalPhys >> 20)
+            avail = int(ms.ullAvailPhys >> 20)
+            out["ram_total_mib"] = total
+            out["ram_avail_mib"] = avail
+            out["ram_used_mib"] = total - avail
+            out["ram_used_pct"] = round(100.0 * (total - avail) / total, 1) if total > 0 else None
+    except Exception:
+        pass
+    try:
+        from ctypes import wintypes
+
+        class _Pmc(ctypes.Structure):
+            _fields_ = [
+                ("cb", wintypes.DWORD),
+                ("PageFaultCount", wintypes.DWORD),
+                ("PeakWorkingSetSize", ctypes.c_size_t),
+                ("WorkingSetSize", ctypes.c_size_t),
+                ("QuotaPeakPagedPoolUsage", ctypes.c_size_t),
+                ("QuotaPagedPoolUsage", ctypes.c_size_t),
+                ("QuotaPeakNonPagedPoolUsage", ctypes.c_size_t),
+                ("QuotaNonPagedPoolUsage", ctypes.c_size_t),
+                ("PagefileUsage", ctypes.c_size_t),
+                ("PeakPagefileUsage", ctypes.c_size_t),
+            ]
+
+        pmc = _Pmc()
+        pmc.cb = ctypes.sizeof(_Pmc)
+        k32 = ctypes.windll.kernel32
+        k32.GetCurrentProcess.restype = wintypes.HANDLE
+        hproc = k32.GetCurrentProcess()
+        fn = getattr(k32, "K32GetProcessMemoryInfo", None) or ctypes.WinDLL("psapi").GetProcessMemoryInfo
+        fn.argtypes = [wintypes.HANDLE, ctypes.POINTER(_Pmc), wintypes.DWORD]
+        if fn(hproc, ctypes.byref(pmc), pmc.cb):
+            out["process_rss_mib"] = round(float(pmc.WorkingSetSize) / (1024.0 * 1024.0), 1)
+    except Exception:
+        pass
+    try:
+        from ctypes import wintypes
+
+        idle_ft, kern_ft, user_ft = wintypes.FILETIME(), wintypes.FILETIME(), wintypes.FILETIME()
+        if ctypes.windll.kernel32.GetSystemTimes(ctypes.byref(idle_ft), ctypes.byref(kern_ft), ctypes.byref(user_ft)):
+            cur = tuple((f.dwHighDateTime << 32) | f.dwLowDateTime for f in (idle_ft, kern_ft, user_ft))
+            with _CPU_LOCK:
+                prev = _CPU_PREV
+                _CPU_PREV = cur
+            if prev is not None:
+                di = cur[0] - prev[0]
+                dt = (cur[1] - prev[1]) + (cur[2] - prev[2])
+                if dt > 0:
+                    out["cpu_util_pct"] = round(max(0.0, min(100.0, 100.0 * (dt - di) / dt)), 1)
+    except Exception:
+        pass
+    return out
+
+
+def read_host_resources(disk_path=None):
+    """Read-only, zero-subprocess snapshot of RAM, CPU %, RSS, disk headroom, and NVML GPU telemetry."""
+    snap = {"timestamp_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
+    snap.update(_read_win_ram_cpu_rss())
+    try:
+        du = shutil.disk_usage(Path(disk_path) if disk_path is not None else Path(__file__).resolve())
+        snap["disk_free_gib"] = round(float(du.free) / (2**30), 2)
+        snap["disk_total_gib"] = round(float(du.total) / (2**30), 2)
+    except Exception:
+        snap["disk_free_gib"] = None
+        snap["disk_total_gib"] = None
+    snap.update(_read_nvml_stats())
+    return snap
+
+
+def check_resource_headroom(snapshot, *, min_free_vram_mib=4096, min_free_ram_mib=4096, min_free_disk_gib=5.0):
+    """Verify minimum free VRAM, RAM, and disk headroom from a resource snapshot dict."""
+    reasons = []
+    vfree = snapshot.get("vram_free_mib")
+    if min_free_vram_mib > 0 and vfree is not None and vfree < min_free_vram_mib:
+        reasons.append(f"free VRAM {vfree} MiB < required {min_free_vram_mib} MiB")
+    rfree = snapshot.get("ram_avail_mib")
+    if min_free_ram_mib > 0 and rfree is not None and rfree < min_free_ram_mib:
+        reasons.append(f"free RAM {rfree} MiB < required {min_free_ram_mib} MiB")
+    dfree = snapshot.get("disk_free_gib")
+    if min_free_disk_gib > 0 and dfree is not None and dfree < min_free_disk_gib:
+        reasons.append(f"free disk {dfree} GiB < required {min_free_disk_gib} GiB")
+    return {"ok": len(reasons) == 0, "reasons": reasons, "snapshot": snapshot}

@@ -202,7 +202,7 @@ def _machine_state():
         state["other_python_processes"] = [line[:300] for line in out.stdout.strip().splitlines()]
     except Exception as e:  # noqa: BLE001
         state["other_python_processes"] = {"error": repr(e)}
-    return state
+    return _attach_host_resources(state)
 
 
 def scene_of(item_name: str) -> str:
@@ -829,9 +829,22 @@ def _guarded_rung_eval(solver, task, net):
     return g["value"], g
 
 
+def _attach_host_resources(state):
+    if str(HERE) not in sys.path:
+        sys.path.insert(0, str(HERE))
+    from night_checks import read_host_resources
+
+    state["host_resources"] = read_host_resources()
+    return state
+
+
 def _eval_guard_fields(guard_res, rec, include_resume):
     out = {}
     if guard_res is not None:
+        if str(HERE) not in sys.path:
+            sys.path.insert(0, str(HERE))
+        from night_checks import read_host_resources
+
         out["eval_idempotence_guard"] = {
             "mutated_in_place": guard_res["mutated_in_place"],
             "mutated_keys": guard_res["mutated_keys"],
@@ -839,6 +852,7 @@ def _eval_guard_fields(guard_res, rec, include_resume):
             "unexpected_mutated_keys": guard_res["unexpected_mutated_keys"],
             "restored": guard_res["restored"],
         }
+        out["host_resources"] = read_host_resources()
     if include_resume:
         out["resume_count"] = rec["resume_count"]
     return out

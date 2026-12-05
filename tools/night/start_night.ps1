@@ -31,10 +31,14 @@ Parameters
   -Override S      optional extra Hydra key=value strings (comma-separated string under powershell -File or string[] in PS)
   -FollowSeconds N stop following after N seconds (0 = follow until WAVE DONE / Ctrl+C / window closed)
   -MinFreeVramMiB N refuse launch if GPU free VRAM is below N MiB (default 4096; 0 skips VRAM check)
-  -SkipPreflight   skip pending-reboot and free-VRAM preflight checks
+  -MinFreeRamMiB N  refuse launch if host free RAM is below N MiB (default 4096; 0 skips RAM check)
+  -MinFreeDiskGiB N refuse launch if target drive free space is below N GiB (default 5; 0 skips disk check)
+  -SkipPreflight   skip pending-reboot and resource-headroom preflight checks
   -PreflightOnly   run preflight checks and exit without printing config or launching
   -PreflightRebootKeys K comma-separated registry/path list overriding default RebootRequired/RebootPending keys (testing)
   -MockFreeVramMiB N mock free VRAM MiB for preflight testing (< 0 queries nvidia-smi)
+  -MockFreeRamMiB N  mock free RAM MiB for preflight testing (< 0 queries Win32_OperatingSystem)
+  -MockFreeDiskGiB N mock free disk GiB for preflight testing (< 0 queries DriveInfo)
 
 Windows PowerShell 5.1 compatible (no &&, no ??, no ternary).
 #>
@@ -58,10 +62,14 @@ param(
     [string[]]$Override = @(),
     [int]$FollowSeconds = 0,
     [int]$MinFreeVramMiB = 4096,
+    [int]$MinFreeRamMiB = 4096,
+    [int]$MinFreeDiskGiB = 5,
     [switch]$SkipPreflight,
     [switch]$PreflightOnly,
     [string]$PreflightRebootKeys = "",
-    [int]$MockFreeVramMiB = -1
+    [int]$MockFreeVramMiB = -1,
+    [int]$MockFreeRamMiB = -1,
+    [int]$MockFreeDiskGiB = -1
 )
 
 $ErrorActionPreference = "Stop"
@@ -85,6 +93,7 @@ function Test-NightPreflight {
         }
     }
 
+    $freeVramStr = "skipped"
     if ($MinFreeVramMiB -gt 0) {
         $freeVals = @()
         if ($MockFreeVramMiB -ge 0) {
@@ -108,7 +117,44 @@ function Test-NightPreflight {
         if ($maxFree -lt $MinFreeVramMiB) {
             throw ("PREFLIGHT REFUSED (item #17): free VRAM " + $maxFree + " MiB < required " + $MinFreeVramMiB + " MiB")
         }
+        $freeVramStr = ($maxFree.ToString() + " MiB")
     }
+
+    $freeRamStr = "skipped"
+    if ($MinFreeRamMiB -gt 0) {
+        $freeRamMiB = 0
+        if ($MockFreeRamMiB -ge 0) {
+            $freeRamMiB = $MockFreeRamMiB
+        } else {
+            $osInfo = Get-CimInstance Win32_OperatingSystem
+            $freeRamMiB = [int]([Math]::Floor($osInfo.FreePhysicalMemory / 1024.0))
+        }
+        if ($freeRamMiB -lt $MinFreeRamMiB) {
+            throw ("PREFLIGHT REFUSED (resource headroom): free RAM " + $freeRamMiB + " MiB < required " + $MinFreeRamMiB + " MiB")
+        }
+        $freeRamStr = ($freeRamMiB.ToString() + " MiB")
+    }
+
+    $freeDiskStr = "skipped"
+    if ($MinFreeDiskGiB -gt 0) {
+        $freeDiskGiB = 0.0
+        if ($MockFreeDiskGiB -ge 0) {
+            $freeDiskGiB = [double]$MockFreeDiskGiB
+        } else {
+            $probeDir = $PSScriptRoot
+            if ($env:FLYVIS_ROOT_DIR -and (Test-Path -LiteralPath $env:FLYVIS_ROOT_DIR)) {
+                $probeDir = $env:FLYVIS_ROOT_DIR
+            }
+            $driveQual = Split-Path -Qualifier (Resolve-Path -LiteralPath $probeDir).Path
+            $driveInfo = [System.IO.DriveInfo]::new($driveQual)
+            $freeDiskGiB = [Math]::Round($driveInfo.AvailableFreeSpace / 1GB, 2)
+        }
+        if ($freeDiskGiB -lt $MinFreeDiskGiB) {
+            throw ("PREFLIGHT REFUSED (resource headroom): free disk " + $freeDiskGiB + " GiB < required " + $MinFreeDiskGiB + " GiB")
+        }
+        $freeDiskStr = ($freeDiskGiB.ToString() + " GiB")
+    }
+    Write-Output ("[preflight] resources OK: free_vram=" + $freeVramStr + ", free_ram=" + $freeRamStr + ", free_disk=" + $freeDiskStr)
 }
 
 if ($PreflightOnly) {

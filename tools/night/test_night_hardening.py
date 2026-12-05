@@ -13,9 +13,11 @@ if str(NIGHT_DIR) not in sys.path:
     sys.path.insert(0, str(NIGHT_DIR))
 
 from night_checks import (  # noqa: E402
+    check_resource_headroom,
     expected_clamp_param_keys,
     finalize_exit_status,
     guarded_eval_no_mutation,
+    read_host_resources,
     record_resolved_connectome,
     resolve_connectome_file,
     verify_evaluator_idempotence,
@@ -416,3 +418,82 @@ def test_item16_collect_eval_params_covers_decoder_params_and_buffers():
     assert g["expected_clamp_mutated_keys"] == []
     assert any("running_mean" in k for k in g["unexpected_mutated_keys"])
     assert finalize_exit_status({"rung_metrics": [{"iteration": 1000, "eval_idempotence_guard": g}], "errors": []}) == "eval_mutated"
+
+
+def test_host_resource_snapshot_and_headroom_checks():
+    _ = read_host_resources()
+    snap = read_host_resources()
+    assert snap["timestamp_utc"].endswith("Z")
+    assert snap["disk_free_gib"] is not None and snap["disk_free_gib"] > 0
+    if sys.platform == "win32":
+        assert snap["ram_total_mib"] > 0 and snap["ram_avail_mib"] > 0
+        assert snap["process_rss_mib"] > 0
+        assert snap["cpu_util_pct"] is None or (0.0 <= snap["cpu_util_pct"] <= 100.0)
+
+    ok_res = check_resource_headroom(
+        {"vram_free_mib": 16000, "ram_avail_mib": 16000, "disk_free_gib": 50.0},
+        min_free_vram_mib=4096,
+        min_free_ram_mib=4096,
+        min_free_disk_gib=5.0,
+    )
+    assert ok_res["ok"] is True and ok_res["reasons"] == []
+
+    bad_res = check_resource_headroom(
+        {"vram_free_mib": 512, "ram_avail_mib": 1024, "disk_free_gib": 1.2},
+        min_free_vram_mib=4096,
+        min_free_ram_mib=4096,
+        min_free_disk_gib=5.0,
+    )
+    assert bad_res["ok"] is False
+    assert len(bad_res["reasons"]) == 3
+
+
+def test_start_night_preflight_ram_and_disk_headroom():
+    r_ok = _run_preflight(
+        "-PreflightRebootKeys",
+        r"HKCU:\Software\NonExistentConnectomeSeedTestKey_XYZ",
+        "-MockFreeVramMiB",
+        "8192",
+        "-MockFreeRamMiB",
+        "8192",
+        "-MockFreeDiskGiB",
+        "20",
+    )
+    assert r_ok.returncode == 0, r_ok.stderr + r_ok.stdout
+    assert "resources OK:" in r_ok.stdout
+
+    r_low_ram = _run_preflight(
+        "-PreflightRebootKeys",
+        r"HKCU:\Software\NonExistentConnectomeSeedTestKey_XYZ",
+        "-MockFreeVramMiB",
+        "8192",
+        "-MockFreeRamMiB",
+        "512",
+        "-MinFreeRamMiB",
+        "4096",
+        "-MockFreeDiskGiB",
+        "20",
+    )
+    assert r_low_ram.returncode != 0
+    assert "free RAM 512 MiB" in (r_low_ram.stdout + "\n" + r_low_ram.stderr)
+
+    r_low_disk = _run_preflight(
+        "-PreflightRebootKeys",
+        r"HKCU:\Software\NonExistentConnectomeSeedTestKey_XYZ",
+        "-MockFreeVramMiB",
+        "8192",
+        "-MockFreeRamMiB",
+        "8192",
+        "-MockFreeDiskGiB",
+        "1",
+        "-MinFreeDiskGiB",
+        "5",
+    )
+    assert r_low_disk.returncode != 0
+    assert "free disk 1 GiB" in (r_low_disk.stdout + "\n" + r_low_disk.stderr)
+
+
+def test_run_individual_wires_host_resources_helper():
+    src = (NIGHT_DIR / "run_individual.py").read_text(encoding="utf-8")
+    assert "_attach_host_resources(" in src
+    assert "read_host_resources(" in src
