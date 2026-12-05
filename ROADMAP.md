@@ -5,7 +5,7 @@ lands on (`docs/decisions/`) and the tasks it consists of (`backlog.md`). Dates 
 local day; chat timestamps quoted anywhere in this repository are UTC (this machine is
 UTC+07).
 
-**Last updated 2026-12-04** (`ADR-006` and `ADR-007` accepted by Mike `#50`; Pilot 1 Dpr/DIP Tier-1 solver and mass-monotonic `extent = 5` structural-mutant generator prepared and verified). Before that, 2026-09-28, session close (the knock out and regrow bullet of the ADR-005
+**Last updated 2026-12-05** (`ADR-006` and `ADR-007` landed in `5a2aa72`, followed by Pilot 1 Dpr/DIP Tier-1 solver, hardening #16, and mass-monotonic `extent = 5` structural-mutant generator in `2cc4c6c..2b9885b`; Pilot 1 closed as Tier-1 `FAIL` in `c5093f5`; `5a2aa72` predated the `2cc4c6c` code additions, recorded here without rewriting git history). Before that, 2026-09-28, session close (the knock out and regrow bullet of the ADR-005
 paragraph: block A, the male CNS arm and block B run and blind-reviewed; retrospective:
 [docs/retrospectives/2026-09-28-session-close.md](docs/retrospectives/2026-09-28-session-close.md)).
 Before that, 2026-09-25, session close (the ADR-005 paragraph of the grammar track: the

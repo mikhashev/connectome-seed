@@ -28,6 +28,7 @@ language_cutoff: 2026-09-13
 
 - **Observed.** Design specification written in docs/plans/2026-12-04-flyvis65-structural-mutants-extent5.md and generator built in tools/mutants/build_mutants.py (6 sign-pure sub-families x 3 mass-monotonic edge-deletion doses + raw-identical WT, sha256_raw + sha256_lf, .gitattributes * -text); Step 0 runs WT + C2_pos_d3 kill-gate probe via run_individual.py (tools/night/start_night.ps1 already supports -Extent 5 and item #17 VRAM preflight).
 - **First step:** Wait on Mike's approval to free GPU VRAM and run the Step 0 two-point extent=5 kill-gate/timing probe (WT + C2_pos_d3), with CPU generator + Hypothesis + compiled extent=5 tests already verified.
+- **2026-12-05, Anti:** 2026-12-05, Anti: Completed WT extent=5 GPU Probe B (25k: 1098.4s, 3.05h/250k) and k=1..4 concurrency calibration (results/night/extent5_gpu_calibration_20261204.json; peak at k=3, 1.381x); added DPC host_resources telemetry (c3dc5be), CPU core telemetry, manifest/edge pre-training gate, exact Conv2dHexSpace mask check, and tie-aware Spearman (mutant_stats.py) ahead of thread-cap equivalence probe and Step 0.
 - **axis:** knowledge, honesty
 - **filed:** Anti · 2026-12-04
 
@@ -36,6 +37,7 @@ language_cutoff: 2026-09-13
 - **Observed.** Rule #2.1 closing proposal (docs/decisions/007-close-rule-2-1-low-rank-branch.md) and two-tier rigor proposal (docs/decisions/006-two-tier-experimental-rigor.md) remain `proposed` pending group review and Mike's final consent; sealed Tier-2 blocks T2-1 and T2-2 pinned in results/genome/tier2_blocks_registry.json (provenance in docs/notes/2026-12-04-tier2-blocks-provenance.md); Pilot 1 solver in results/genome/c6/rules/pilot1_dpr_dip/dpr_dip_solver.py excludes both dev and T2-1/T2-2 cells from `mask_train` (`all - dev - T2-1 - T2-2`).
 - **First step:** Implement and verify discrete Dpr/DIP coordinate-ascent rule prototype with its ADR-006 controls (1-tag & 2-tag synthetic recovery, N1/BF_K/shuffle/permuted-block baselines, automated leakage + Hypothesis Tier-2 guard unit tests) before requesting Mike's go-ahead for CPU dev-block evaluation.
 - **2026-12-04, Anti:** ADR-006 and ADR-007 accepted by Mike (Connectome seed chat #50, 2026-12-04); ready for commit and dev-block authorization.
+- **2026-12-05, Anti:** 2026-12-05, Anti: Closed Tier-1 FAIL (c5093f5; K=2..32 all fail pre-declared Block_A gate +0.08 / p_S<=0.05; T2-1/T2-2 128 cells untouched). Added RESULT.md exploratory label on section 3 and 351/319 out-of-block counts.
 - **axis:** knowledge
 - **filed:** Anti · 2026-12-04
 

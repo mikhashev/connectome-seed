@@ -44,6 +44,8 @@ FAMILIES = {
         "dose2_remove": [("Tm4", t) for t in ("T5a", "T5b", "T5c", "T5d")]
         + [("Tm9", "T5a"), ("Tm9", "T5b")],
     },
+    # C1_neg has only 2 instantiated pairs (L1->Mi1, L1->Tm3), so 3 nested non-empty subsets
+    # cannot exist; d1/d2 remove disjoint sets while keeping strict removed_n_syn_mass order (62.59 < 136.29 < 198.87).
     "C1_neg": {
         "alpha": -1,
         "pathway": "Lamina_ON_relay",

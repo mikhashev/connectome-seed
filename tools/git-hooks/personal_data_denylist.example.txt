@@ -1,0 +1,5 @@
+# Private personal-data denylist template for tools/git-hooks/private_data_check.py
+# Copy locally to .claude/gates/personal_data_denylist.txt (untracked/gitignored)
+# or point DPC_COMMIT_DENYLIST to an external file outside the repository.
+# One case-insensitive literal per line; lines beginning with '#' are ignored.
+# Do NOT commit real names, usernames, hostnames, or local filesystem identifiers here.

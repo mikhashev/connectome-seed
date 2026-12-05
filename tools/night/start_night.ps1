@@ -28,6 +28,11 @@ Parameters
                    follow the network extent by itself
   -ConnectomeFile P optional path to a connectome JSON passed via --override network.connectome.file=<P>
                    (verified to exist unless -PreflightOnly or -FollowOnly is set)
+  -Manifest P      optional path to mutant manifest.json (verified before launch and passed via --manifest)
+  -MutantId M      optional expected mutant_id inside -Manifest (passed via --mutant-id)
+  -ExpectConnectomeSha256 H optional expected sha256_raw of resolved connectome JSON
+  -AllowUnverifiedConnectome opt out of required -MutantId/-ExpectConnectomeSha256 on ad-hoc dry tests
+  -TorchThreads N  optional positive integer capping torch/OMP/MKL threads per run (passed via --torch-threads)
   -Override S      optional extra Hydra key=value strings (comma-separated string under powershell -File or string[] in PS)
   -FollowSeconds N stop following after N seconds (0 = follow until WAVE DONE / Ctrl+C / window closed)
   -MinFreeVramMiB N refuse launch if GPU free VRAM is below N MiB (default 4096; 0 skips VRAM check)
@@ -59,6 +64,11 @@ param(
     [int]$ProgressEvery = 100,
     [int]$Extent = 15,
     [string]$ConnectomeFile = "",
+    [string]$Manifest = "",
+    [string]$MutantId = "",
+    [string]$ExpectConnectomeSha256 = "",
+    [switch]$AllowUnverifiedConnectome,
+    [int]$TorchThreads = 0,
     [string[]]$Override = @(),
     [int]$FollowSeconds = 0,
     [int]$MinFreeVramMiB = 4096,
@@ -238,6 +248,80 @@ if ($ConnectomeFile -ne "") {
     }
     $launchArgs += @("--override", ("network.connectome.file=" + $resolvedConnectomeFile))
 }
+$resolvedManifest = ""
+if ($Manifest -ne "") {
+    if (-not ($PreflightOnly -or $FollowOnly)) {
+        if (-not (Test-Path -LiteralPath $Manifest -PathType Leaf)) {
+            Write-Error ("Manifest not found: " + $Manifest)
+            exit 1
+        }
+        $resolvedManifest = (Resolve-Path -LiteralPath $Manifest).Path
+    } else {
+        $resolvedManifest = $Manifest
+    }
+    $launchArgs += @("--manifest", $resolvedManifest)
+} elseif ($MutantId -ne "" -and $resolvedConnectomeFile -ne "" -and (-not ($PreflightOnly -or $FollowOnly))) {
+    $autoManifest = Join-Path (Split-Path -Parent $resolvedConnectomeFile) "manifest.json"
+    if (Test-Path -LiteralPath $autoManifest -PathType Leaf) {
+        $resolvedManifest = (Resolve-Path -LiteralPath $autoManifest).Path
+        $launchArgs += @("--manifest", $resolvedManifest)
+    }
+}
+if ($MutantId -ne "") {
+    $launchArgs += @("--mutant-id", $MutantId)
+}
+if ($ExpectConnectomeSha256 -ne "") {
+    $launchArgs += @("--expect-connectome-sha256", $ExpectConnectomeSha256)
+}
+if ($AllowUnverifiedConnectome) {
+    $launchArgs += "--allow-unverified-connectome"
+}
+if (($Extent -ne 15 -or $ConnectomeFile -ne "") -and (-not ($PreflightOnly -or $FollowOnly))) {
+    if ($MutantId -eq "" -and $ExpectConnectomeSha256 -eq "" -and (-not $AllowUnverifiedConnectome)) {
+        Write-Error "Extent != 15 or ConnectomeFile requires -MutantId (including WT) or -ExpectConnectomeSha256 (or -AllowUnverifiedConnectome for ad-hoc dry tests)"
+        exit 1
+    }
+}
+if ($TorchThreads -gt 0) {
+    $env:OMP_NUM_THREADS = "$TorchThreads"
+    $env:MKL_NUM_THREADS = "$TorchThreads"
+    $launchArgs += @("--torch-threads", "$TorchThreads")
+}
+if (($resolvedManifest -ne "" -or $ExpectConnectomeSha256 -ne "") -and (-not ($PreflightOnly -or $FollowOnly))) {
+    if ($resolvedConnectomeFile -eq "") {
+        Write-Error "ConnectomeFile must be provided when -Manifest or -ExpectConnectomeSha256 is set"
+        exit 1
+    }
+    $env:_SN_NIGHT_DIR = $night
+    $env:_SN_CONN_FILE = $resolvedConnectomeFile
+    $env:_SN_MANIFEST = $resolvedManifest
+    $env:_SN_MUTANT_ID = $MutantId
+    $env:_SN_EXPECT_SHA = $ExpectConnectomeSha256
+    $verifyCode = @'
+import hashlib, os, sys
+from pathlib import Path
+sys.path.insert(0, os.environ['_SN_NIGHT_DIR'])
+from night_checks import verify_connectome_against_manifest
+p = Path(os.environ['_SN_CONN_FILE'])
+sha = hashlib.sha256(p.read_bytes()).hexdigest()
+verify_connectome_against_manifest(
+    p, sha,
+    manifest_path=os.environ.get('_SN_MANIFEST') or None,
+    mutant_id=os.environ.get('_SN_MUTANT_ID') or None,
+    expected_sha256=os.environ.get('_SN_EXPECT_SHA') or None,
+)
+'@
+    try {
+        & $py -c $verifyCode
+        $verifyRc = $LASTEXITCODE
+    } finally {
+        Remove-Item Env:_SN_NIGHT_DIR, Env:_SN_CONN_FILE, Env:_SN_MANIFEST, Env:_SN_MUTANT_ID, Env:_SN_EXPECT_SHA -ErrorAction SilentlyContinue
+    }
+    if ($verifyRc -ne 0) {
+        Write-Error "Pre-launch connectome manifest/sha256 verification failed"
+        exit 1
+    }
+}
 $extraOverrides = @()
 foreach ($ov in $Override) {
     if ($ov -ne $null) {
@@ -290,6 +374,12 @@ if ($ReplicateTag -ne "") {
 }
 if ($ConnectomeFile -ne "") {
     Write-Output ("connectome_file : " + $resolvedConnectomeFile + "  (override network.connectome.file=" + $resolvedConnectomeFile + ")")
+}
+if ($resolvedManifest -ne "") {
+    Write-Output ("manifest        : " + $resolvedManifest + $(if ($MutantId -ne "") { "  (mutant_id=" + $MutantId + ")" } else { "" }))
+}
+if ($TorchThreads -gt 0) {
+    Write-Output ("torch_threads   : " + $TorchThreads + "  (OMP/MKL/torch thread cap)")
 }
 if ($extraOverrides.Count -gt 0) {
     Write-Output ("extra overrides : " + ($extraOverrides -join ", "))

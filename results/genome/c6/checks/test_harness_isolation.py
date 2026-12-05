@@ -72,3 +72,12 @@ def test_harness_isolation_restores_all_four_globals(tmp_path):
     )
     assert r.returncode == 0, r.stdout + r.stderr
     assert "2 passed" in r.stdout
+
+
+def test_male_cns_bank_builder_pyarrow_availability():
+    """Surface an explicit skip when pyarrow is missing so collection ignore is never silent."""
+    import importlib.util
+    import pytest
+
+    if importlib.util.find_spec("pyarrow") is None:
+        pytest.skip("test_male_cns_bank_builder.py skipped: pyarrow is not installed")

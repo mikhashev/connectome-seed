@@ -168,3 +168,44 @@ def test_committed_manifest_integrity_and_portable_source_wt_path():
     assert B.verify_manifest_integrity(manifest) is True
     assert ":" not in manifest["source_wt_path"]
     assert "Users" not in manifest["source_wt_path"]
+
+
+def test_exact_tied_spearman_permutation_matches_naive_enumeration_and_wave_summary():
+    import itertools
+    import mutant_stats as ms
+    from scipy.stats import spearmanr
+
+    # Verify exact partition p against brute-force enumeration on N=6 (3 doses x 2 reps -> 90 partitions)
+    doses6 = [0, 0, 1, 1, 2, 2]
+    vals6 = [1.0, 2.5, 2.0, 4.0, 5.0, 6.0]
+    res6 = ms.exact_tied_spearman_permutation_p(doses6, vals6)
+    obs6 = float(spearmanr(doses6, vals6).statistic)
+    distinct = set(itertools.permutations(doses6))
+    n_ge_brute = sum(1 for p in distinct if float(spearmanr(p, vals6).statistic) >= obs6 - 1e-12)
+    assert res6["exact"] is True
+    assert res6["n_permutations"] == len(distinct) == 90
+    assert res6["n_ge"] == n_ge_brute
+    assert abs(res6["p_one_sided"] - n_ge_brute / 90.0) < 1e-12
+
+    # Verify N=12 (4 tied doses x 3 replicates -> 369,600 exact distinct group partitions)
+    d12 = [0, 0, 0, 1, 1, 1, 2, 2, 2, 3, 3, 3]
+    v12 = [1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0, 11.0, 12.0]
+    res12 = ms.exact_tied_spearman_permutation_p(d12, v12)
+    assert res12["exact"] is True
+    assert res12["n_permutations"] == 369_600
+    assert res12["n_ge"] == 1
+    assert abs(res12["p_one_sided"] - 1.0 / 369_600.0) < 1e-12
+
+    # Verify mutant_wave_spearman_summary counts passing families & handles MC pooled fallback
+    fam_doses = {f"F{i}": d12 for i in range(6)}
+    fam_vals = {
+        "F0": v12,
+        "F1": v12,
+        "F2": v12,
+        "F3": v12,
+        "F4": list(reversed(v12)),
+        "F5": list(reversed(v12)),
+    }
+    wave = ms.mutant_wave_spearman_summary(fam_doses, fam_vals, p_thresh=0.03)
+    assert wave["n_families_passed"] == 4
+    assert wave["pooled"]["rho"] > 0.0 and wave["pooled"]["exact"] is False

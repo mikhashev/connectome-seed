@@ -97,7 +97,7 @@ def parse_args():
                         "right after the rung hook of completed iteration K (K must be one of --rungs, K < --n-iters, "
                         "no --resume). --n-iters is NOT changed, so the lr schedule (flyvis solver.py:995, stepwise "
                         "over task.n_iters) and the epoch count stay the night runs'. Default None: no effect.")
-    return p.parse_args()
+    return _parse_args_with_extras(p)
 
 
 class _StopAfterIter(Exception):
@@ -361,7 +361,7 @@ def main():
     config = ts.prepare_config(args)
     rec["resolved_config_yaml"] = OmegaConf.to_yaml(args, resolve=True)
     rec["solver_config"] = config
-    _record_and_log_resolved_connectome(rec, args, flyvis, sha256_of, log)
+    _record_and_log_resolved_connectome(rec, args, flyvis, sha256_of, log, a)
 
     network_dir = results_dir / "flow" / a.id
     rec["network_dir"] = str(network_dir)
@@ -406,7 +406,7 @@ def main():
         "decoder_trainable": sum(p.numel() for d in solver.decoder.values()
                                  for p in d.parameters() if p.requires_grad)}
     rec["bias_seed_in_network_config"] = int(net.config.node_config.bias.seed)
-    assert rec["bias_seed_in_network_config"] == a.seed, (rec["bias_seed_in_network_config"], a.seed)
+    _verify_post_init(rec, a, net)
 
     # ---------------- resume: restore the last checkpoint on disk ----------------
     if a.resume:
@@ -765,15 +765,43 @@ def _finalize_exit_status(rec, normal_exit="ok"):
     return finalize_exit_status(rec, normal_exit)
 
 
-def _record_and_log_resolved_connectome(rec, args, flyvis_mod, sha256_fn, logger):
+def _parse_args_with_extras(parser):
+    parser.add_argument("--manifest", default=None, help="optional path to mutant manifest.json for pre-training integrity gate")
+    parser.add_argument("--mutant-id", default=None, help="expected mutant_id in --manifest (e.g. WT, C2_pos_d3)")
+    parser.add_argument("--expect-connectome-sha256", default=None, help="expected sha256_raw of the resolved connectome JSON")
+    parser.add_argument("--torch-threads", type=int, default=None, help="optional torch/OpenMP intra-op thread cap")
+    parsed = parser.parse_args()
+    if getattr(parsed, "torch_threads", None) is not None and parsed.torch_threads > 0:
+        n = int(parsed.torch_threads)
+        os.environ["OMP_NUM_THREADS"] = str(n)
+        os.environ["MKL_NUM_THREADS"] = str(n)
+        torch.set_num_threads(n)
+        try:
+            torch.set_num_interop_threads(min(n, torch.get_num_interop_threads()))
+        except RuntimeError:
+            pass
+    return parsed
+
+
+def _record_and_log_resolved_connectome(rec, args, flyvis_mod, sha256_fn, logger, cli_args=None):
     if str(HERE) not in sys.path:
         sys.path.insert(0, str(HERE))
-    from night_checks import record_resolved_connectome
+    from night_checks import record_resolved_connectome, verify_connectome_against_manifest
 
     conn_dir = Path(flyvis_mod.__file__).resolve().parent / "connectome"
     resolved_conn, resolved_sha = record_resolved_connectome(
         rec, args, conn_dir, flyvis_mod.root_dir, sha256_fn
     )
+    if cli_args is not None:
+        entry = verify_connectome_against_manifest(
+            resolved_conn,
+            resolved_sha,
+            manifest_path=getattr(cli_args, "manifest", None),
+            mutant_id=getattr(cli_args, "mutant_id", None),
+            expected_sha256=getattr(cli_args, "expect_connectome_sha256", None),
+        )
+        if entry is not None:
+            rec["manifest_entry_verified"] = entry
     logger.info(
         "resolved connectome %s sha256 %s extent=%s",
         resolved_conn,
@@ -781,6 +809,20 @@ def _record_and_log_resolved_connectome(rec, args, flyvis_mod, sha256_fn, logger
         rec["connectome_extent_resolved"],
     )
     logger.info("Resolved config:\n%s", rec["resolved_config_yaml"])
+
+
+def _verify_post_init(rec, a, net):
+    assert rec["bias_seed_in_network_config"] == a.seed, (rec["bias_seed_in_network_config"], a.seed)
+    if str(HERE) not in sys.path:
+        sys.path.insert(0, str(HERE))
+    from night_checks import verify_compiled_network_edges
+
+    verify_compiled_network_edges(
+        rec,
+        rec["connectome_file_resolved"],
+        net,
+        manifest_entry=rec.get("manifest_entry_verified"),
+    )
 
 
 def _collect_eval_params(solver):
@@ -799,16 +841,16 @@ def _guarded_test_call(orig_test, solver, dataloader, subdir, track_loss, t_pre,
     if track_loss and subdir == "validation" and dataloader is val_data:
         if str(HERE) not in sys.path:
             sys.path.insert(0, str(HERE))
-        from night_checks import expected_clamp_param_keys, guarded_eval_no_mutation
+        from night_checks import expected_clamp_param_keys, expected_hex_masks, guarded_eval_no_mutation
 
+        decoder = getattr(solver, "decoder", None)
         g = guarded_eval_no_mutation(
             lambda: orig_test(dataloader, subdir=subdir, track_loss=track_loss, t_pre=t_pre),
             _collect_eval_params(solver),
             restore=True,
             raise_on_mutation=False,
-            expected_clamp_keys=expected_clamp_param_keys(
-                solver.network, getattr(solver, "decoder", None)
-            ),
+            expected_clamp_keys=expected_clamp_param_keys(solver.network, decoder),
+            expected_masks=expected_hex_masks(decoder),
         )
         return g["value"], g
     return orig_test(dataloader, subdir=subdir, track_loss=track_loss, t_pre=t_pre), None
@@ -817,14 +859,16 @@ def _guarded_test_call(orig_test, solver, dataloader, subdir, track_loss, t_pre,
 def _guarded_rung_eval(solver, task, net):
     if str(HERE) not in sys.path:
         sys.path.insert(0, str(HERE))
-    from night_checks import expected_clamp_param_keys, guarded_eval_no_mutation
+    from night_checks import expected_clamp_param_keys, expected_hex_masks, guarded_eval_no_mutation
 
+    decoder = getattr(solver, "decoder", None)
     g = guarded_eval_no_mutation(
         lambda: float(solver.test(dataloader=task.val_data, subdir="validation", track_loss=False)),
         _collect_eval_params(solver),
         restore=True,
         raise_on_mutation=False,
-        expected_clamp_keys=expected_clamp_param_keys(net, getattr(solver, "decoder", None)),
+        expected_clamp_keys=expected_clamp_param_keys(net, decoder),
+        expected_masks=expected_hex_masks(decoder),
     )
     return g["value"], g
 

@@ -86,6 +86,11 @@ def build_parser():
                         "progress log when --sequential, else each run's own <tag>_<id>.progress.log")
     p.add_argument("--override", action="append", default=[],
                    help="extra Hydra override KEY=VAL, repeatable; passed as --override to every run_individual.py")
+    p.add_argument("--manifest", default=None, help="passed to run_individual.py --manifest")
+    p.add_argument("--mutant-id", default=None, help="passed to run_individual.py --mutant-id")
+    p.add_argument("--expect-connectome-sha256", default=None, help="passed to run_individual.py --expect-connectome-sha256")
+    p.add_argument("--allow-unverified-connectome", action="store_true", help="opt out of required --mutant-id/--expect-connectome-sha256 on extent=5/custom connectome overrides")
+    p.add_argument("--torch-threads", type=int, default=None, help="passed to run_individual.py --torch-threads (also sets OMP/MKL env)")
     p.add_argument("--python", default=DEFAULT_PY)
     p.add_argument("--out-dir", default=str(HERE))
     p.add_argument("--dry", action="store_true")
@@ -95,6 +100,22 @@ def build_parser():
 
 def main():
     a = build_parser().parse_args()
+    if a.mutant_id and not a.manifest:
+        a.manifest = str(HERE.parents[1] / "results" / "genome" / "mutants" / "manifest.json")
+    has_custom_conn = any(
+        o.startswith("network.connectome.file=") or o == "network.connectome.extent=5"
+        for o in a.override
+    )
+    if has_custom_conn and not (a.mutant_id or a.expect_connectome_sha256 or a.allow_unverified_connectome):
+        print(
+            "refused: --override sets network.connectome.file or extent=5 without "
+            "--mutant-id (including WT) or --expect-connectome-sha256",
+            file=sys.stderr,
+        )
+        return 2
+    if a.torch_threads is not None and a.torch_threads > 0:
+        os.environ["OMP_NUM_THREADS"] = str(int(a.torch_threads))
+        os.environ["MKL_NUM_THREADS"] = str(int(a.torch_threads))
     out_dir = Path(a.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     script = str(HERE / "run_individual.py")
@@ -142,6 +163,14 @@ def main():
             j["cmd"] += ["--progress-file", run_progress_file]
         for o in a.override:
             j["cmd"] += ["--override", o]
+        if a.manifest:
+            j["cmd"] += ["--manifest", a.manifest]
+        if a.mutant_id:
+            j["cmd"] += ["--mutant-id", a.mutant_id]
+        if a.expect_connectome_sha256:
+            j["cmd"] += ["--expect-connectome-sha256", a.expect_connectome_sha256]
+        if a.torch_threads is not None and a.torch_threads > 0:
+            j["cmd"] += ["--torch-threads", str(int(a.torch_threads))]
         j["json"] = str(out_dir / f"{j['tag']}_{j['id'].replace('/', '-')}.json")
         j["stdout_log"] = str(out_dir / f"{j['tag']}_{j['id'].replace('/', '-')}.stdout.log")
 

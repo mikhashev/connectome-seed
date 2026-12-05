@@ -19,16 +19,8 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-
-try:
-    import pyarrow as pa
-    import pyarrow.feather as pf
-except ImportError:
-    try:
-        import pytest
-    except ImportError:
-        raise
-    pytest.skip("pyarrow not installed in this environment", allow_module_level=True)
+import pyarrow as pa
+import pyarrow.feather as pf
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import male_cns_bank_builder as B  # noqa: E402

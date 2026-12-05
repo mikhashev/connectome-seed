@@ -1,6 +1,6 @@
-# Pilot 1 Tier-1 Outcome: Discrete Dpr/DIP Lock-and-Key Adhesion (`FAIL`)
+# Pilot 1 Tier-1 Outcome: Discrete Dpr/DIP Lock-and-Key Adhesion (`FAIL`; Mechanism Diagnosis in §3 Exploratory, Post Hoc)
 
-**Decision:** Close `Pilot 1` as **Tier-1 `FAIL`** (`TIER1_PASS = False` across `K in {2, 4, 6, 8, 16, 32}`) under `ADR-006` and the pre-declared §6 gate (`docs/plans/2026-12-04-pilot1-dpr-dip-adhesion-tier1.md`). Sealed Tier-2 blocks **`T2-1` and `T2-2` (`128` cells) remained masked out and uninspected** throughout all fits and evaluations.
+**Decision:** Close `Pilot 1` as **Tier-1 `FAIL`** (`TIER1_PASS = False` across `K in {2, 4, 6, 8, 16, 32}`) under `ADR-006` and the pre-declared §6 gate (`docs/plans/2026-12-04-pilot1-dpr-dip-adhesion-tier1.md`). Sealed Tier-2 blocks **`T2-1` and `T2-2` (`128` cells) remained masked out and uninspected** throughout all fits and evaluations. Because exact min-K biclique cover needs `K = 2` (`Block_A`), `5` (`Block_B`), `5` (`T2-1`), and `6` (`T2-2`), `K = 8` already provided `1.3x–4.0x` headroom, ruling out capacity truncation. Note the `3`-cell rank quantum on `Block_A` (`32` present / `64` cells): passing `+0.08` requires moving at least `3` cell ranks (`3/32 = +0.0938`).
 
 - **Driver:** `results/genome/c6/rules/pilot1_dpr_dip/run_pilot1_tier1.py` (`total_wall_s = 275.72 s` CPU)
 - **Machine record:** `results/genome/c6/rules/pilot1_dpr_dip/tier1_results.json`
@@ -70,17 +70,19 @@ Whenever `AUC == N1` (`K32_mt1` on `Block_A`; `K2_mt1`, `K16_mt1`, `K32_mt1` on 
 
 ---
 
-## 3. Mechanism Diagnosis: Out-of-Block Transfer / Signal-Share Failure (NOT Representational Failure)
+## 3. Exploratory, Post-Hoc Hypothesis: Out-of-Block Edge Dominance / Signal-Share Dilution
 
-1. **Exact representability:** `Block_A` consists of two disjoint `4x4` bicliques (`{Mi1, Mi4, Mi9, Tm3} -> {T4a..d}` and `{Tm1, Tm2, Tm4, Tm9} -> {T5a..d}`), so `Dpr/DIP` at `K = 2, max_tags = 1` represents `Block_A` with `AUC = 1.0000`.
+*(Exploratory, post-hoc diagnostic only: run after the Tier-1 verdict on `1` block [`Block_A`], `1` configuration [`K = 8, mt = 2`], and `5` starts without a shuffle null on the reweighted fit; `+0.1299` AUC gain is `~1.8` H0 SE and is NOT a confirmatory mechanistic conclusion.)*
+
+1. **Exact representability:** `Block_A` consists of two disjoint `4x4` bicliques (`{Mi1, Mi4, Mi9, Tm3} -> {T4a..d}` and `{Tm1, Tm2, Tm4, Tm9} -> {T5a..d}`), so `Dpr/DIP` at `K = 2, max_tags = 1` represents `Block_A` with `AUC = 1.0000`. Note total instantiated edges incident to the `16` `Block_A` types = **`351`** (`32` inside `Block_A` + **`319` (`90.9%`) outside** `Block_A` in the `604`-edge bank).
 2. **Oracle-init unconstrained vs constrained (`Block_A`, `K = 8, mt = 2`, `5` restarts):**
    - Pinning the 16 `Block_A` types to the exact biclique partition on slots `0, 1` while fitting the remaining 49 types on `mask_train` yields best `train_obj = 1150.88` (`AUC_A = 0.6729`).
    - Initializing unconstrained coordinate descent at that exact biclique partition causes **`10 of 16` oracle types to move out of the partition** (`train_obj = 1145.13`, `AUC_A = 0.4893`), while unconstrained `fit_dpr_dip` reaches `train_obj = 1034.33` (`AUC_A = 0.5410`). Thus the `mask_train` BCE objective itself prefers an external grouping for those 16 types.
 3. **Signal-share reweighting (`Block_A`, `K = 8, mt = 2`, `Block_A` still masked out of `mask_train`):**
-   - In `mask_train` (`4,033` trainable cells), `1,698` cells (`287` real edges, `42.1%` of cells) are incident to the 16 `Block_A` types, while most of their edges sit outside `Block_A`.
+   - Here `mask_train = all - A - T2` (`4,033` trainable cells, including `Block_B`'s `40` cells / `19` edges, vs `all - A - B - T2 = 3,993` in §1), in which `1,698` cells (`287` real edges, `42.1%` of cells) are incident to the 16 `Block_A` types while `Block_A` itself remains masked.
    - Upweighting those incident training cells while holding `Block_A` masked gives (`AUC_N1` vs `AUC_DPR`):
      - Baseline `42.1%` weight share (`1.00x`, 5 random starts): `N1 = 0.5146`, `Dpr/DIP = 0.5078` (`-0.0068`)
      - `50%` weight share (`1.38x`): `N1 = 0.5146`, `Dpr/DIP = 0.4775` (`-0.0371`)
-     - **`80%` weight share (`5.50x`): `N1 = 0.5112`, `Dpr/DIP = 0.6411` (`+0.1299`)**.
+     - **`80%` weight share (`5.50x`): `N1 = 0.5112`, `Dpr/DIP = 0.6411` (`+0.1299`, exploratory `~1.8` H0 SE, no shuffle null)**.
 
-**Diagnosis:** Under whole-matrix masked BCE, held-out discrete adhesion transfer fails even with excess tag capacity because non-block edges of the held-out cell types dominate the training objective; positive transfer appears only when training cells incident to the target types are upweighted to `80%` (`5.5x`) of the training loss. Pilot 1 is closed cleanly without touching `T2-1`/`T2-2` or iterating `rev 1.7.3`, advancing directly to `Pilot 2` (`g-network` / `flyvis` mutants).
+**Exploratory summary:** Whole-matrix masked BCE appears dominated by the `319` (`90.9%`) out-of-block incident edges of `Block_A`'s `16` types; any causal claim would require fresh pre-registration on an unburned dev block. Pilot 1 is closed cleanly without touching `T2-1`/`T2-2` or iterating `rev 1.7.3`, advancing directly to `Pilot 2` (`g-network` / `flyvis` mutants).

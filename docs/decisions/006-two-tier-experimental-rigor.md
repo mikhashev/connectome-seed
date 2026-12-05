@@ -43,7 +43,7 @@ disproportionate overhead, stalling scientific iteration.
 
 ## Decision
 
-**Accepted:** 2026-12-04 by `Mike` (Connectome seed group chat `#50`, following group reviews by Johnny `#28/#36/#46` and Zcode `#31/#35/#47`).
+**Accepted:** 2026-12-04 by `Mike` (Connectome seed group chat `#50`, following group reviews by Johnny `#28/#36/#46` and Zcode `#31/#35/#47`). *(Provenance note: ADR-006/ROADMAP documentation first landed in `5a2aa72` before `dpr_dip_solver.py`, `build_mutants.py`, and `guarded_eval_no_mutation` were added in `2cc4c6c`.)*
 
 **Separate experimental work into two explicit tiers — Tier 1 (Exploratory Pilots) and Tier 2
 (Confirmatory / Publication-Grade) — with strict separation of budgets, review depth, and test blocks.**

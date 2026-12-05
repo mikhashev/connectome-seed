@@ -24,7 +24,6 @@ Nothing here imports torch. knockout_regrow (A's script, read-only) is imported 
 import gzip
 import hashlib
 import json
-import os
 import pathlib
 import re
 import subprocess
@@ -76,15 +75,10 @@ APPLIED_AHEAD = ("none: Ark's review of revision 1.3 (chat 12:09 UTC), points 1-
                  "and 5)")
 
 # Section 1.3 / D7: the two environments.
-TORCH_PY = pathlib.Path(
-    os.environ.get("CONNECTOME_TORCH_PY",
-                   str(ROOT.parent / "autoresearch-win-rtx" / ".venv" / "Scripts" / "python.exe"))
-)
+TORCH_PY = ROOT.parent / "autoresearch-win-rtx" / ".venv" / "Scripts" / "python.exe"
 CPU_PY = ROOT / "tools" / ".venv" / "Scripts" / "python.exe"
 # Section 7: private run folders.
-DATA_ROOT = pathlib.Path(
-    os.environ.get("CONNECTOME_SEED_DATA", str(ROOT.parent / "connectome-seed-data"))
-) / "gpu_instrument"
+DATA_ROOT = ROOT.parent / "connectome-seed-data" / "gpu_instrument"
 VALIDATION_DIR = HERE / "validation"                       # committed aggregates (section 7)
 
 # ------------------------------------------------------------------------------------------

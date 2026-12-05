@@ -65,10 +65,8 @@ All numbers below come directly from committed `RESULT.md` / `summary.json` reco
 
 3. **Block B on `flyvis-65` — Verdict `U` (failed fit at `λ = 100`, `ceiling_block = 0.7744 < 0.90`):**
    - On the actual **knockout** evaluation (which already selected `λ_ko = 1.0`), `N1` AUC **`0.5226`**
-     (`0.52255639`) **beats** `Rule #2.1` (**`0.5063`**, `0.50626566`, `p_P = 0.4795`).
-   - `BF_1..BF_4` knockout AUCs remain weak and indistinguishable from permutation nulls
-     (`0.5238..0.5664`, `p_P = 0.4040, 0.2704, 0.2698, 0.2442`, with `BF_1`/`BF_2` at `λ_ko = 1.0` and
-     `BF_3`/`BF_4` at `λ_ko = 3.0`).
+     (`0.52255639`) **beats** `Rule #2.1` (**`0.5063`**, `0.50626566`, `p_S = 0.69`, `p_P = 0.4795`).
+   - Across `BF_1..BF_4`, shuffle rank tests reached `p_S = 0.02, 0.01, 0.01, 0.01` with knockout AUCs above `N1` (`BF_1 = 0.5238` at `λ_ko = 1.0`, `BF_2 = 0.5589` at `λ_ko = 1.0`, `BF_3 = 0.5589` at `λ_ko = 3.0`, `BF_4 = 0.5664` at `λ_ko = 3.0`), yet all four failed the registered permutation threshold (`p_P = 0.4040, 0.2704, 0.2698, 0.2442`, far above the `0.0125`/`0.10` W/G cuts).
    - Source: `results/genome/c6/checks/knockout_regrow_block_b/summary.json`,
      `docs/notes/2026-09-28-knockout-regrow-block-b-blind-review.md`.
 

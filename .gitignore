@@ -56,3 +56,7 @@ results/night5/diagnostics/rowB/**/rowB_floor_steps_*.h5
 results/genome/mutants/*.json
 !results/genome/mutants/manifest.json
 !results/genome/mutants/.gitattributes
+
+# per-machine Claude Code / orbit wiring: ignore in tracked .gitignore so fresh clones skip it too
+.mcp.json
+.claude/

@@ -1,0 +1,162 @@
+{
+  "date": "2026-12-04",
+  "gpu": "NVIDIA RTX PRO 4500 Blackwell",
+  "torch": "2.9.1+cu128",
+  "cuda": "12.8",
+  "flyvis": "1.2.0",
+  "genotype": "WT (fib25-fib19_v2.2.json)",
+  "connectome_sha256_raw": "bfbb0766251ff09e22723d0ebbf7b14793e70b3ae8ad0eea64eac9d28223351a",
+  "extent": 5,
+  "boxfilter_extent": 5,
+  "determinism_requested": false,
+  "probe_b_25k_sequential": {
+    "id": "9970/010",
+    "tag": "probeB_wt25k",
+    "exit": "ok",
+    "errors": [],
+    "final_iteration": 24999,
+    "solver_init_s": 2.758,
+    "total_train_wall_s": 1098.44,
+    "iter_wall_median_1000_2000_s": 0.041388,
+    "iter_wall_median_all_s": 0.040925,
+    "extrapolated_250k_wall_h": 3.051,
+    "torch_max_memory_allocated_MiB": 197.88,
+    "nvidia_smi_memory_used_MiB_at_end": 913,
+    "rungs": [
+      {
+        "iteration": 1000,
+        "val_loss": 412.114306,
+        "unexpected_mutated_keys": [],
+        "expected_clamp_mutated_keys": [
+          "decoder.flow.param.base.0.weight",
+          "decoder.flow.param.decoder.0.weight"
+        ],
+        "checks_all_true": true
+      },
+      {
+        "iteration": 5000,
+        "val_loss": 412.329904,
+        "unexpected_mutated_keys": [],
+        "expected_clamp_mutated_keys": [
+          "decoder.flow.param.base.0.weight",
+          "decoder.flow.param.decoder.0.weight"
+        ],
+        "checks_all_true": true
+      },
+      {
+        "iteration": 25000,
+        "val_loss": 412.160494,
+        "unexpected_mutated_keys": [],
+        "expected_clamp_mutated_keys": [
+          "decoder.flow.param.base.0.weight",
+          "decoder.flow.param.decoder.0.weight"
+        ],
+        "checks_all_true": true
+      }
+    ]
+  },
+  "concurrency_scaling_1k": [
+    {
+      "k": 1,
+      "combined_wall_s": 53.283,
+      "max_total_train_wall_s": 43.91,
+      "max_iter_median_s": 0.039986,
+      "wall_speedup_1k": 1.0,
+      "asymptotic_250k_speedup": 1.0,
+      "efficiency_pct_per_worker": 100.0,
+      "est_run_250k_h_at_k": 3.051,
+      "est_step0_12_queue_h": 36.61,
+      "est_step0_12_batched_h": 36.61,
+      "est_step0_13_queue_h": 39.67,
+      "est_step0_13_batched_h": 39.67,
+      "est_wave_57_queue_h": 173.92,
+      "est_wave_57_batched_h": 173.92,
+      "gpu_util_steady_range_pct": [
+        3,
+        24
+      ],
+      "vram_used_mib_max": 913,
+      "gpu_temp_c_max": null,
+      "gpu_power_w_max": null,
+      "ram_used_mib_max": null,
+      "rss_mib_max": null
+    },
+    {
+      "k": 2,
+      "combined_wall_s": 76.09,
+      "max_total_train_wall_s": 67.382,
+      "max_iter_median_s": 0.063749,
+      "wall_speedup_1k": 1.4005,
+      "asymptotic_250k_speedup": 1.2545,
+      "efficiency_pct_per_worker": 62.7,
+      "est_run_250k_h_at_k": 4.865,
+      "est_step0_12_queue_h": 29.19,
+      "est_step0_12_batched_h": 29.19,
+      "est_step0_13_queue_h": 31.62,
+      "est_step0_13_batched_h": 34.05,
+      "est_wave_57_queue_h": 138.64,
+      "est_wave_57_batched_h": 141.07,
+      "gpu_util_steady_range_pct": [
+        26,
+        76
+      ],
+      "vram_used_mib_max": 1458,
+      "gpu_temp_c_max": null,
+      "gpu_power_w_max": null,
+      "ram_used_mib_max": null,
+      "rss_mib_max": null
+    },
+    {
+      "k": 3,
+      "combined_wall_s": 109.057,
+      "max_total_train_wall_s": 91.569,
+      "max_iter_median_s": 0.08687,
+      "wall_speedup_1k": 1.4657,
+      "asymptotic_250k_speedup": 1.3809,
+      "efficiency_pct_per_worker": 46.0,
+      "est_run_250k_h_at_k": 6.629,
+      "est_step0_12_queue_h": 26.52,
+      "est_step0_12_batched_h": 26.52,
+      "est_step0_13_queue_h": 28.72,
+      "est_step0_13_batched_h": 33.14,
+      "est_wave_57_queue_h": 125.95,
+      "est_wave_57_batched_h": 125.95,
+      "gpu_util_steady_range_pct": [
+        2,
+        80
+      ],
+      "vram_used_mib_max": 2007,
+      "gpu_temp_c_max": 50,
+      "gpu_power_w_max": 90.49,
+      "ram_used_mib_max": 26877,
+      "rss_mib_max": 1959.3
+    },
+    {
+      "k": 4,
+      "combined_wall_s": 132.397,
+      "max_total_train_wall_s": 121.787,
+      "max_iter_median_s": 0.117307,
+      "wall_speedup_1k": 1.6098,
+      "asymptotic_250k_speedup": 1.3635,
+      "efficiency_pct_per_worker": 34.1,
+      "est_run_250k_h_at_k": 8.951,
+      "est_step0_12_queue_h": 26.85,
+      "est_step0_12_batched_h": 26.85,
+      "est_step0_13_queue_h": 29.09,
+      "est_step0_13_batched_h": 35.81,
+      "est_wave_57_queue_h": 127.56,
+      "est_wave_57_batched_h": 134.27,
+      "gpu_util_steady_range_pct": [
+        1,
+        81
+      ],
+      "vram_used_mib_max": 2554,
+      "gpu_temp_c_max": 56,
+      "gpu_power_w_max": 97.0,
+      "ram_used_mib_max": 29095,
+      "rss_mib_max": 1991.4
+    }
+  ],
+  "recommended_concurrency_k": 3,
+  "recommended_concurrency_rationale": "k=3 maximizes asymptotic 250k throughput (1.3809x, 0.08687 s/iter per worker, exact 4 batches for 12-run Step 0 at ~26.5 h and 19 batches for 57-run wave at ~126.0 h), whereas k=4 drops to 1.3635x due to 99.6% CPU OpenMP thread contention prior to thread-cap tuning."
+}
