@@ -13,12 +13,42 @@ import load
 import metrics
 import model
 from grid import DEV_FOLDS, SEALED_FOLDS
-from rewire import rewire
+import rewire as rewire_host
 
 FLYWIRE_THRESHOLD = 5
 TABLES = ("no_dimorphic", "all")       # the first is read for the verdict
 DISTANCE_UNIT = 1e5                    # nm; only conditions the RICH slope
 COMPANION_LAMBDA = 1.0                 # Clarification: no inner fold for the lineage companion
+
+
+DEVICE = "cpu"
+
+
+def use_device(name):
+    """"cpu" or "cuda". The device holds for this process; on CUDA the pipeline runs inline."""
+    global DEVICE
+    if name not in ("cpu", "cuda"):
+        raise ValueError(name)
+    if name == "cuda":
+        import torch
+        if not torch.cuda.is_available():
+            raise RuntimeError("CUDA was asked for and is not available")
+    DEVICE = name
+
+
+def _heavy(name):
+    """The CPU function of model.py, or its counterpart in gpu.py."""
+    if DEVICE == "cuda":
+        import gpu
+        return getattr(gpu, name)
+    return getattr(model, name)
+
+
+def rewire(*args, **kwargs):
+    if DEVICE == "cuda":
+        import gpu
+        return gpu.rewire(*args, **kwargs)
+    return rewire_host.rewire(*args, **kwargs)
 
 
 class Runner:
@@ -58,12 +88,12 @@ def fit_floor(target, threshold, cell_fold, fold, upper=False):
     rows, cols = _rows_cols(inner)
     best, inner_ap = None, {}
     for lam in model.LAMBDAS:
-        params = model.fit_n1(y_fit, fit_on, lam)
+        params = _heavy("fit_n1")(y_fit, fit_on, lam)
         inner_ap[lam] = metrics.average_precision(model.n1_logit(params, rows, cols), y_inner)
         if best is None or inner_ap[lam] >= inner_ap[best]:
             best = lam
     y_train = target.dense(train) >= threshold
-    params = {lam: model.fit_n1(y_train, train, lam) for lam in model.LAMBDAS}
+    params = {lam: _heavy("fit_n1")(y_train, train, lam) for lam in model.LAMBDAS}
     return {"lambda": best, "params": params[best], "params_all": params, "inner_ap": inner_ap}
 
 
@@ -73,7 +103,7 @@ def fit_fold(target, threshold, source, cell_fold, fold):
     train = ~target.sealed & ~hidden_mask(cell_fold, fold) & (cell_fold >= 0)
     z = model.n1_logit(floor["params"], *_rows_cols(train))
     x = model.fusion_columns(z, source.cells(train))
-    beta = model.fit_logistic(x, target.cells(train) >= threshold)
+    beta = _heavy("fit_logistic")(x, target.cells(train) >= threshold)
     return {"floor": floor, "beta": beta}
 
 
@@ -114,7 +144,7 @@ def fit_rich(target, threshold, cell_fold, fold, centroids, nt, n_nt):
         return z, x, nt[rows] * n_nt + nt[cols]
 
     _, x, cat = design(train)
-    beta = model.fit_logistic(x, target.cells(train) >= threshold, cat=cat, n_cat=n_nt * n_nt,
+    beta = _heavy("fit_logistic")(x, target.cells(train) >= threshold, cat=cat, n_cat=n_nt * n_nt,
                               ridge=floor["lambda"])
     return {"floor": floor, "beta": beta, "design": design}
 
@@ -181,7 +211,7 @@ def _rewire_task(task):
     allowed = cell_fold >= 0
     allowed &= ~sealed
     type_lin = _load(folder, "type_lin") if block else None
-    rewired, moved = rewire(weights, allowed, threshold, np.random.default_rng(seed),
+    rewired, moved = rewire_host.rewire(weights, allowed, threshold, np.random.default_rng(seed),
                             type_lin=type_lin)
     source = load.Sealed(rewired, sealed)
     r = {table: [] for table in TABLES}
@@ -189,7 +219,7 @@ def _rewire_task(task):
         train = ~sealed & ~hidden_mask(cell_fold, f) & (cell_fold >= 0)
         hidden = hidden_mask(cell_fold, f)
         x = model.fusion_columns(_load(folder, f"z_train{f}"), source.cells(train))
-        beta = model.fit_logistic(x, _load(folder, f"y_train{f}"))
+        beta = _heavy("fit_logistic")(x, _load(folder, f"y_train{f}"))
         z = _load(folder, f"F{f}")
         score = model.logistic_logit(beta, model.fusion_columns(z, source.cells(hidden)))
         y = _load(folder, f"y{f}")
@@ -305,11 +335,19 @@ def run_direction(grid, target, threshold_t, source, threshold_s, shares, runner
             arrays.update(la=la, lb=lb, keep_all=d["keep"]["all"],
                           keep_no_dimorphic=d["keep"]["no_dimorphic"])
             _save(folder, **{f"{k}{f}": v for k, v in arrays.items()})
-            del d["z_train"], d["y_train"]
+            if DEVICE == "cpu":                      # the workers read them from the folder
+                del d["z_train"], d["y_train"]
 
         for arm, block in (("S", False), ("S_block", True))[:1 if verdict_only else 2]:
             seeds = [[seed, int(block), k] for k in range(n_rewire)]
-            runs = runner.map(_rewire_task, [(folder, threshold_s, s, block) for s in seeds])
+            if DEVICE == "cuda":
+                import gpu
+                runs = gpu.null_arm(folds, TABLES, source.dense((cell_fold >= 0) & ~source.sealed),
+                                    cell_fold, target.sealed, threshold_s, seeds,
+                                    grid.type_lin if block else None)
+            else:
+                runs = runner.map(_rewire_task,
+                                  [(folder, threshold_s, s, block) for s in seeds])
             moved = [r["moved_above"] for r in runs]
             # below the threshold there is no gate: an unmoved weak edge keeps true signal in S,
             # which raises R(S) and p_S, so it can only make ROOM harder to reach
@@ -329,7 +367,15 @@ def run_direction(grid, target, threshold_t, source, threshold_s, shares, runner
                                        np.random.default_rng([seed, 2]))
         chunks = [c for c in np.array_split(mult, max(1, runner.workers)) if len(c)]
         for t in TABLES:
-            draws = np.concatenate(runner.map(_bootstrap_task, [(folder, t, c) for c in chunks]))
+            if DEVICE == "cuda":
+                import gpu
+                draws = gpu.bootstrap_r([
+                    tuple(v[d["keep"][t]] for v in (d["y"], d["F"], d["C"],
+                                                    grid.type_lin[d["rows"]], grid.type_lin[d["cols"]]))
+                    for d in folds], mult)
+            else:
+                draws = np.concatenate(
+                    runner.map(_bootstrap_task, [(folder, t, c) for c in chunks]))
             lo, hi, dropped = metrics.interval(draws)
             log(f"{t}: bootstrap interval of R [{lo:.4f}, {hi:.4f}], {dropped} draws dropped")
             result["tables"][t].update(interval=[lo, hi], draws_dropped=dropped)
@@ -393,9 +439,9 @@ def companion(grid, target, threshold_t, source, threshold_s, log=print):
     for f in DEV_FOLDS:
         hidden = usable & (grid.unit_fold == f)
         train = usable & (grid.unit_fold != f)
-        params = model.fit_n1(density, train, COMPANION_LAMBDA)
+        params = _heavy("fit_n1")(density, train, COMPANION_LAMBDA)
         z = model.n1_logit(params, *_rows_cols(train))
-        beta = model.fit_logistic(model.fusion_columns(z, synapses.cells(train)), density[train])
+        beta = _heavy("fit_logistic")(model.fusion_columns(z, synapses.cells(train)), density[train])
         z_hidden = model.n1_logit(params, *_rows_cols(hidden))
         fused = model.logistic_logit(
             beta, model.fusion_columns(z_hidden, synapses.cells(hidden)))
@@ -414,7 +460,7 @@ def analyse(grid, flywire, male, *, n_rewire=metrics.N_REWIRINGS, n_boot=1000, s
     read and again after each reported arm, so a failure or a stop there loses no verdict; an arm
     that fails is recorded as {"error": ...}.
     """
-    runner = Runner(workers)
+    runner = Runner(1 if DEVICE == "cuda" else workers)
     tables = {"flywire": flywire.types(), "male": male.types()}
     cell_fold = grid.cell_fold
     cells = (cell_fold >= 0) & ~np.isin(cell_fold, SEALED_FOLDS)
@@ -424,7 +470,13 @@ def analyse(grid, flywire, male, *, n_rewire=metrics.N_REWIRINGS, n_boot=1000, s
     density = {a: float(np.mean(tables[a].cells(cells) >= threshold[a])) for a in tables}
     log(f"thresholds {threshold}; densities on unsealed scored cells {density}")
     record = {"grid": grid.counts(), "thresholds": threshold, "densities": density,
-              "n_rewire": n_rewire, "n_boot": n_boot, "seed": seed, "directions": {}}
+              "n_rewire": n_rewire, "n_boot": n_boot, "seed": seed, "device": DEVICE, "directions": {}}
+
+    def peak():
+        if DEVICE == "cuda":
+            import torch
+            record["gpu"] = {"torch": torch.__version__, "name": torch.cuda.get_device_name(),
+                             "peak_reserved_gb": torch.cuda.max_memory_reserved() / 2**30}
 
     pairs = (("flywire", "male"), ("male", "flywire"))
     shares = {}
@@ -450,6 +502,7 @@ def analyse(grid, flywire, male, *, n_rewire=metrics.N_REWIRINGS, n_boot=1000, s
         record["reading"] = read
         log(f"verdict (without dimorphic types): {read['no_dimorphic']}")
 
+    peak()
     if verdict_only:
         return record
     animals = {"flywire": flywire, "male": male}
@@ -460,6 +513,7 @@ def analyse(grid, flywire, male, *, n_rewire=metrics.N_REWIRINGS, n_boot=1000, s
         except (RuntimeError, ValueError) as error:
             record[name] = {"error": f"{type(error).__name__}: {error}"}
             log(f"reported arm {name} failed: {record[name]['error']}")
+        peak()
         if save:
             save(record)
 

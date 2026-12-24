@@ -37,7 +37,7 @@ def test_seal_and_rewiring_checks(tiny, monkeypatch):
     monkeypatch.setattr(load.Sealed, "_check", lambda *_: None)
     with pytest.raises(AssertionError, match="served"):
         checks.seal(grid, male)
-    monkeypatch.setattr(checks, "rewire", lambda w, *_: (w[::-1, ::-1], {}))
+    monkeypatch.setattr(P, "rewire", lambda w, *_: (w[::-1, ::-1], {}))
     with pytest.raises(AssertionError):
         checks.rewiring(grid, flywire.types(), 5, 0)
 

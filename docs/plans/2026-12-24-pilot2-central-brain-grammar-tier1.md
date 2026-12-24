@@ -188,7 +188,7 @@ degree-preserving rewirings, no verdict.
 
 ## 10. Budget and run
 
-ADR-006 Tier 1: `0.5-2` days of engineering. CPU only. The run estimate is measured on the synthetic
+ADR-006 Tier 1: `0.5-2` days of engineering. Runs on the GPU. The run estimate is measured on the synthetic
 animals (at most 28 workers, pinned to 14 of the 16 cores; 2 cores stay free) and given to Mike with the
 request to run; nothing runs on real data before his word. Output: a machine record with input hashes, and a `RESULT.md` read by §8 only.
 
@@ -232,3 +232,8 @@ million such cells per animal); a dev cell that lost one stays, with the rest of
 `13.5` million cells in FlyWire, `54,363` in the male). `RICH` is not fitted on cells whose reciprocal
 edge is hidden. Weak edges have no moved-share gate: unmoved ones raise `R(S)` and so only make ROOM
 harder; their share is printed.
+
+GPU (2026-12-24, before any §7 control): §10 said "CPU only"; Mike's standing rule is to compute on the
+GPU. The pipeline now runs there in float64. The CPU code stays as its check: on small tables both give
+the same rewired tables and the same `R`, intervals and `R(S)` to `1e-7`. The reference for `R*` stays
+on the CPU, on purpose, as a separate implementation. No rule or threshold changes.

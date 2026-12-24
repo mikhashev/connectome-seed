@@ -40,7 +40,7 @@ def test_real_command_on_fabricated_files(tiny, tmp_path, monkeypatch):
     monkeypatch.setattr(run, "limit_threads", lambda: None)
     out = tmp_path / "out"
     run.main(["real", "--allow-real-data", "--data-root", str(tmp_path), "--out", str(out),
-              "--workers", "1", "--skip-left-right"])
+              "--workers", "1", "--device", "cpu", "--skip-left-right"])
     text = (out / "record.json").read_text(encoding="utf-8")
     record = json.loads(text)
     assert record["grid"] == grid.counts() and "left_right" not in record

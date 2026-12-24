@@ -8,7 +8,6 @@ import numpy as np
 import load
 import pipeline as P
 from grid import SEALED_FOLDS
-from rewire import rewire
 
 
 def _bytes(fit):
@@ -67,10 +66,10 @@ def seal(grid, connections):
 
 
 def rewiring(grid, source, threshold, seed):
-    """Control 5: exact degrees in both weight classes; `rewire` itself enforces the 90 %."""
+    """Control 5: exact degrees in both weight classes; the rewiring itself enforces the 90 %."""
     allowed = (grid.cell_fold >= 0) & ~source.sealed
     before = source.dense(allowed)
-    after, moved = rewire(before, allowed, threshold, np.random.default_rng(seed))
+    after, moved = P.rewire(before, allowed, threshold, np.random.default_rng(seed))
     assert not after[~allowed].any(), "an edge landed outside the unsealed scored cells"
     for name, members in (("above", lambda w: w >= threshold),
                           ("below", lambda w: (w > 0) & (w < threshold))):

@@ -6,6 +6,9 @@
   real                the two connectomes; refuses without --allow-real-data
   vnc                 secondary arm, not implemented
 
+The pipeline runs on the GPU (gpu.py) unless --device cpu is given. The environment needs torch and
+pyarrow: uv run --no-project --python tools/.venv/Scripts/python.exe --with pyarrow python ...
+
 CPU budget (plan section 10): at most 28 workers, one BLAS thread each, the process and its
 children pinned to logical CPUs 0-27 and run below normal priority, so other programs go first.
 """
@@ -27,6 +30,7 @@ MAX_WORKERS = 28
 N_CPUS = 28
 DEFAULT_WORKERS = 14
 REFERENCE_PAIRS = 200        # plan section 7
+GPU_PAIRS = 4                # quarter-size pairs side by side on the one GPU
 BELOW_NORMAL = 0x4000        # Windows priority class
 THREAD_VARIABLES = ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS")
 
@@ -83,6 +87,8 @@ def parser():
     sub = top.add_subparsers(dest="command", required=True)
     common = argparse.ArgumentParser(add_help=False)
     common.add_argument("--workers", type=workers_count, default=DEFAULT_WORKERS)
+    common.add_argument("--device", choices=("cpu", "cuda"), default="cuda",
+                        help="cuda by default; `reference` always runs on the CPU")
     common.add_argument("--seed", type=int, default=0)
     common.add_argument("--data-root", type=Path, default=DEFAULT_DATA)
     common.add_argument("--out", type=Path, default=HERE / "output")
@@ -117,12 +123,13 @@ def _annotation_tables(data_root):
 
 
 def _synthetic(sizes, planted, seed, *, workers, rewirings, draws, with_left_right,
-               verdict_only=False, log=print):
+               verdict_only=False, log=print, device="cpu"):
     import numpy as np
     import grid
     import load
     import pipeline
     import synth
+    pipeline.use_device(device)
     pair = synth.make_pair(*sizes, planted, np.random.default_rng([seed, int(planted)]))
     g = grid.build_grid(pair["flywire"][0], pair["male"][0])
     flywire, male = (load.aggregate(g, *pair[a]) for a in ("flywire", "male"))
@@ -137,19 +144,21 @@ def _quiet(_):
 
 def _control_task(task):
     """One control pair in one process: the arms that the verdict reads."""
-    sizes, planted, seed = task
+    sizes, planted, seed, device = task
     return _synthetic(sizes, planted, seed, workers=1, rewirings=99, draws=1000,
-                      with_left_right=False, verdict_only=True, log=_quiet)
+                      with_left_right=False, verdict_only=True, log=_quiet, device=device)
 
 
 def _checks_task(task):
     """Controls 3 to 5 on one pair of the campaign's size, with the threshold fixed beforehand."""
-    sizes, seed = task
+    sizes, seed, device = task
     import numpy as np
     import checks
     import grid
     import load
+    import pipeline
     import synth
+    pipeline.use_device(device)
     pair = synth.make_pair(*sizes, True, np.random.default_rng([seed, 1]))
     g = grid.build_grid(pair["flywire"][0], pair["male"][0])
     flywire, male = (load.aggregate(g, *pair[a]) for a in ("flywire", "male"))
@@ -255,7 +264,8 @@ def main(argv=None):
     limit_threads()
     mask = pin()
     machine = {"workers": args.workers, "affinity_mask": hex(mask), "blas_threads_per_worker": 1,
-               "logical_cpus": os.cpu_count(), "command": args.command, "seed": args.seed}
+               "logical_cpus": os.cpu_count(), "command": args.command, "seed": args.seed,
+               "device": "cpu" if args.command == "reference" else args.device}
     watch_memory(machine)
     print(f"machine: {machine}")
     started = time.time()
@@ -266,7 +276,8 @@ def main(argv=None):
         fw, male, _ = _annotation_tables(args.data_root)
         sizes = synth.lineage_sizes(grid.build_grid(fw, male), 1 if args.full_size else 4)
         record = _synthetic(sizes, not args.absent, args.seed, workers=args.workers,
-                            rewirings=args.rewirings, draws=args.draws, with_left_right=True)
+                            rewirings=args.rewirings, draws=args.draws, with_left_right=True,
+                            device=args.device)
         record["machine"] = dict(machine, seconds=time.time() - started)
         _write(args.out, "synth_pair.json", record)
     elif args.command == "reference":
@@ -294,12 +305,13 @@ def main(argv=None):
         sizes = synth.lineage_sizes(grid.build_grid(fw, male))
         sign = signature(sizes, args.seed)
         r_star = read_r_star(args.out, sign)
-        parts = args.out / "parts"
+        parts = args.out / f"parts_{args.device}"
         # controls 3 to 5 first: they raise on a failure, before the 40 pairs
-        checked = _part_task((parts, "checks", sign, _checks_task, (sizes, args.seed)))
-        found = pipeline.Runner(args.workers).map(_part_task, [
+        checked = _part_task((parts, "checks", sign, _checks_task, (sizes, args.seed, args.device)))
+        side_by_side = min(args.workers, GPU_PAIRS) if args.device == "cuda" else args.workers
+        found = pipeline.Runner(side_by_side).map(_part_task, [
             (parts, f"{'planted' if p else 'absent'}_{k:02d}", sign, _control_task,
-             (sizes, p, args.seed + k)) for p in (True, False) for k in range(20)])
+             (sizes, p, args.seed + k, args.device)) for p in (True, False) for k in range(20)])
         runs = {True: found[:20], False: found[20:]}
         passed, counts = synth.check_controls(runs[True], runs[False], r_star)
         machine["seconds"] = time.time() - started
@@ -315,6 +327,7 @@ def main(argv=None):
         import grid
         import load
         import pipeline
+        pipeline.use_device(args.device)
         fw, male, files = _annotation_tables(args.data_root)
         for animal, (path, _) in load.WEIGHT_FILES.items():
             files[f"{animal}_weights"] = args.data_root / path
