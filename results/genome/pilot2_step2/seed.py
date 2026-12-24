@@ -45,6 +45,7 @@ class Recipe:
     absent_weight: float = 1.0         # weight of one drawn absent cell against one drawn edge
     cells_per_step: int = 100_000
     max_epochs: int = 40
+    patience: int = 10**6              # a fit stops after this many epochs without a better inner AP
     code_sd: float = 0.3               # spread of the lineage (or type) codes at the start
 
     def steps(self, n_cells):
@@ -204,6 +205,8 @@ def train(inp, jobs, recipe, inner=None, decays=DECAYS, epochs=None):
         inner = gpu._to(inner, torch.int64)
         truth = [gpu._to(np.asarray(j.y_inner, bool)) for j in jobs]
     best = [None] * k
+    last = np.zeros((k, d), int)       # epoch of the highest inner AP of each fit
+    top = np.full((k, d), -1.0)
     beta1, beta2, t = 0.9, 0.999, 0
 
     with _deterministic():
@@ -237,11 +240,17 @@ def train(inp, jobs, recipe, inner=None, decays=DECAYS, epochs=None):
             for j in range(k):
                 for e in range(d):
                     row = j * d + e
+                    if epoch - last[j, e] > recipe.patience:       # stopped, whoever trains beside
+                        continue
                     ap = float(gpu.Ranked(score[row].double(), truth[j]).ap())
+                    if ap > top[j, e]:
+                        top[j, e], last[j, e] = ap, epoch
                     if best[j] is None or (ap, decays[e]) > (best[j].inner_ap, best[j].decay):
                         # a copy: on the CPU .numpy() shares memory that the next step overwrites
                         best[j] = Fit({n: v[row].cpu().numpy().copy() for n, v in w.items()},
                                       decays[e], epoch, ap)
+            if (epoch - last >= recipe.patience).all():
+                break
     if inner is None:
         return [Fit({n: v[j].cpu().numpy().copy() for n, v in w.items()}, decays[0], epochs, None)
                 for j in range(k)]

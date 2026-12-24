@@ -123,3 +123,35 @@ def test_epoch_length_ignores_the_wiring(tiny_world):
         inp = net.inputs(animal.grid, "G", animal.positions)
         net.train(inp, [job, net.Job(job.edges[:half], job.absent, (1,))], QUICK,
                   decays=(1e-3,), epochs=1)
+
+
+def test_patience_stops_each_fit_by_itself(tiny_world, monkeypatch):
+    """Scripted inner APs: a late record of a stopped fit does not count, although its neighbour
+    keeps the batch running; without patience it does."""
+    from dataclasses import replace
+    (animal, _), _, _ = tiny_world
+    s, (job,) = fold_jobs(animal, [(1,)])
+    script = [[.5, .4, .4, .9, .9, .9, .9], [.1, .2, .3, .35, .36, .3, .3]]
+    calls = []
+
+    def score(w, inp, cells):
+        calls.append(0)
+        return torch.tensor([[row[len(calls) - 1]] for row in script])
+
+    class Ranked:
+        def __init__(self, score, y):
+            self.value = score[0]
+
+        def ap(self):
+            return self.value
+
+    monkeypatch.setattr(net, "_score", score)
+    monkeypatch.setattr(gpu, "Ranked", Ranked)
+    inp = net.inputs(animal.grid, "G", animal.positions)
+    got = {}
+    for patience in (2, 100):
+        calls.clear()
+        fit, = net.train(inp, [job], replace(QUICK, max_epochs=7, patience=patience),
+                         inner=lin.flat(s.inner), decays=(1e-4, 1e-3))
+        got[patience] = (fit.epoch, fit.decay, len(calls))
+    assert got == {2: (1, 1e-4, 7), 100: (4, 1e-4, 7)}

@@ -1,5 +1,6 @@
 """CLI of Pilot 2 Step 2.
 
+  tune        recipes compared on synthetic worlds: mean Q / Q* of G alone (tuning.py)
   world       one synthetic world: tuning of the recipe and the noise, and timing
   controls    section 8: leakage, seal, and five worlds of each of the six kinds
   real        sections 5 to 7 on the two connectomes; refuses without --allow-real-data
@@ -44,6 +45,8 @@ def parser():
     one.add_argument("--starts", type=int, default=5)
     one.add_argument("--rewirings", type=int, default=19)
     one.add_argument("--draws", type=int, default=1000)
+    tune = sub.add_parser("tune", parents=[common])
+    tune.add_argument("--variants", nargs="+", required=True, help="names in tuning.VARIANTS")
     sub.add_parser("controls", parents=[common])
     real = sub.add_parser("real", parents=[common])
     real.add_argument("--allow-real-data", action="store_true",
@@ -140,7 +143,7 @@ def main(argv=None):
     args = parser().parse_args(argv)
     if args.command == "real" and not args.allow_real_data:
         raise SystemExit("REFUSED: real connection data needs --allow-real-data")
-    if args.command != "world" and not SETTLED:
+    if args.command in ("controls", "real") and not SETTLED:
         raise SystemExit("REFUSED: the recipe and the noise levels are not fixed in the plan yet")
     if args.command == "world" and args.seed < TUNING_SEEDS:
         raise SystemExit(f"REFUSED: seeds below {TUNING_SEEDS} belong to the controls")
@@ -164,6 +167,10 @@ def main(argv=None):
         save(one_world(g, centroids, args.kind, args.seed, net.Recipe(**args.recipe),
                        args.divisor, args.noise, args.only_true, full=args.full, starts=args.starts,
                        rewirings=args.rewirings, n_boot=args.draws))
+    elif args.command == "tune":
+        import tuning
+        g, centroids, _, _ = labels(args.data_root)
+        save(tuning.compare(g, centroids, args.variants, args.out))
     elif args.command == "controls":
         _controls(args, save)
     else:
