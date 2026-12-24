@@ -21,7 +21,8 @@ on Mike's word (Connectome seed chat #75). Each step started only after the one 
 | strong edges moved by `S`, lowest over all 40 pairs | `0.922` | at least `0.90` |
 
 - Absent pairs: `R` lies between `-0.0005` and `0.0002`; the highest upper end is `0.0005`.
-- Weak edges have no gate (post-freeze note in the plan); at least `0.912` moved in the rewiring test.
+- Weak edges have no gate (post-freeze note in the plan). At least `0.912` of them moved in the rewiring
+  test; the lowest share over all 40 pairs is `0.8995` (planted, seed 15, male to FlyWire).
 
 Full-size pair: ROOM. It measures time and memory and is not one of the controls.
 
