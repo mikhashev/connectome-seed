@@ -240,3 +240,5 @@ on the CPU, on purpose, as a separate implementation. No rule or threshold chang
 
 Controls (2026-12-24, code `a6e1f61`, seed 0, no weight read): all controls of §7 passed; records in
 [results/genome/pilot2_step1/controls/](../../results/genome/pilot2_step1/controls/README.md).
+
+Result (2026-12-24): **ROOM**, read by §8; [RESULT.md](../../results/genome/pilot2_step1/real/RESULT.md).

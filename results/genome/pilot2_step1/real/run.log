@@ -1,0 +1,82 @@
+machine: {'workers': 14, 'affinity_mask': '0xfffffff', 'blas_threads_per_worker': 1, 'logical_cpus': 32, 'command': 'real', 'seed': 0, 'device': 'cuda', 'free_memory_gb_start': 40.16159439086914, 'free_memory_gb_min': 40.16159439086914}
+thresholds {'flywire': 5, 'male': 9}; densities on unsealed scored cells {'flywire': 0.009755619642315718, 'male': 0.009471422776794127}
+== mask check flywire_to_male
+fold 0: 1598285 hidden cells, share with a source weight 0.03437
+fold 1: 1719414 hidden cells, share with a source weight 0.03103
+fold 2: 1691185 hidden cells, share with a source weight 0.03531
+fold 3: 1714865 hidden cells, share with a source weight 0.03576
+fold 4: 1704972 hidden cells, share with a source weight 0.03339
+fold 5: 1695355 hidden cells, share with a source weight 0.03094
+fold 6: 1699772 hidden cells, share with a source weight 0.03872
+fold 7: 1649207 hidden cells, share with a source weight 0.03262
+== mask check male_to_flywire
+fold 0: 1598285 hidden cells, share with a source weight 0.04226
+fold 1: 1719414 hidden cells, share with a source weight 0.03824
+fold 2: 1691185 hidden cells, share with a source weight 0.04394
+fold 3: 1714865 hidden cells, share with a source weight 0.04388
+fold 4: 1704972 hidden cells, share with a source weight 0.04185
+fold 5: 1695355 hidden cells, share with a source weight 0.03829
+fold 6: 1699772 hidden cells, share with a source weight 0.04856
+fold 7: 1649207 hidden cells, share with a source weight 0.03982
+== flywire_to_male
+fold 0: lambda 1.0, AP of F at each lambda {0.1: 0.024454591597569176, 1.0: 0.024455955703119064, 10.0: 0.024402848960519686}
+fold 1: lambda 0.1, AP of F at each lambda {0.1: 0.02657209465768821, 1.0: 0.02657876459787469, 10.0: 0.02654397382387361}
+fold 2: lambda 0.1, AP of F at each lambda {0.1: 0.03249458384199523, 1.0: 0.03249768041044423, 10.0: 0.03238765188813694}
+fold 3: lambda 0.1, AP of F at each lambda {0.1: 0.03250636416604492, 1.0: 0.03251204524803713, 10.0: 0.03238545791849545}
+fold 4: lambda 0.1, AP of F at each lambda {0.1: 0.025731249079089913, 1.0: 0.025723505241248137, 10.0: 0.025589512533984823}
+fold 5: lambda 0.1, AP of F at each lambda {0.1: 0.023148012872038312, 1.0: 0.023135910000981738, 10.0: 0.02297470587975017}
+fold 6: lambda 1.0, AP of F at each lambda {0.1: 0.03938516852118961, 1.0: 0.03936235822993739, 10.0: 0.039049136400305405}
+fold 7: lambda 10.0, AP of F at each lambda {0.1: 0.028432294954999448, 1.0: 0.028441244163576306, 10.0: 0.028411150489623546}
+S: share of edges moved, above threshold 0.9715 .. 0.9735, below at least 0.9549
+S_block: share of edges moved, above threshold 0.5047 .. 0.5113, below at least 0.6286
+no_dimorphic: bootstrap interval of R [0.6925, 0.7389], 0 draws dropped
+all: bootstrap interval of R [0.6890, 0.7344], 0 draws dropped
+== male_to_flywire
+fold 0: lambda 1.0, AP of F at each lambda {0.1: 0.026835823954303145, 1.0: 0.02684322258116388, 10.0: 0.026828439163323465}
+fold 1: lambda 1.0, AP of F at each lambda {0.1: 0.02878326078393216, 1.0: 0.028787824331973282, 10.0: 0.028738159819898038}
+fold 2: lambda 0.1, AP of F at each lambda {0.1: 0.03447482558951421, 1.0: 0.03448403892472372, 10.0: 0.03445115649314694}
+fold 3: lambda 1.0, AP of F at each lambda {0.1: 0.03695148685396103, 1.0: 0.036964436292835884, 10.0: 0.03688254991001878}
+fold 4: lambda 0.1, AP of F at each lambda {0.1: 0.027696495230166998, 1.0: 0.027698342399646615, 10.0: 0.02762936918330854}
+fold 5: lambda 0.1, AP of F at each lambda {0.1: 0.026899857649350198, 1.0: 0.026887680584508255, 10.0: 0.02673541656921077}
+fold 6: lambda 1.0, AP of F at each lambda {0.1: 0.03890075641107118, 1.0: 0.038888985780829284, 10.0: 0.038682051772290865}
+fold 7: lambda 10.0, AP of F at each lambda {0.1: 0.029255408156447983, 1.0: 0.029255048006402884, 10.0: 0.02914591777592182}
+S: share of edges moved, above threshold 0.9731 .. 0.9752, below at least 0.9427
+S_block: share of edges moved, above threshold 0.4864 .. 0.4913, below at least 0.5875
+no_dimorphic: bootstrap interval of R [0.6999, 0.7448], 0 draws dropped
+all: bootstrap interval of R [0.6949, 0.7411], 0 draws dropped
+verdict (without dimorphic types): {'verdict': 'ROOM', 'conditions': []}
+lineage companion: 157 of 168 hemilineages named in both animals
+lineage companion: 157 of 168 hemilineages named in both animals
+fold 0: 1598285 hidden cells, share with a source weight 0.02317
+fold 1: 1719414 hidden cells, share with a source weight 0.02117
+fold 2: 1691185 hidden cells, share with a source weight 0.02397
+fold 3: 1714865 hidden cells, share with a source weight 0.02440
+fold 4: 1704972 hidden cells, share with a source weight 0.02232
+fold 5: 1695355 hidden cells, share with a source weight 0.02048
+fold 6: 1699772 hidden cells, share with a source weight 0.02631
+fold 7: 1649207 hidden cells, share with a source weight 0.02223
+fold 0: 1598285 hidden cells, share with a source weight 0.02404
+fold 1: 1719414 hidden cells, share with a source weight 0.02202
+fold 2: 1691185 hidden cells, share with a source weight 0.02499
+fold 3: 1714865 hidden cells, share with a source weight 0.02522
+fold 4: 1704972 hidden cells, share with a source weight 0.02344
+fold 5: 1695355 hidden cells, share with a source weight 0.02138
+fold 6: 1699772 hidden cells, share with a source weight 0.02680
+fold 7: 1649207 hidden cells, share with a source weight 0.02289
+fold 0: 1598285 hidden cells, share with a source weight 0.02925
+fold 1: 1719414 hidden cells, share with a source weight 0.02648
+fold 2: 1691185 hidden cells, share with a source weight 0.03028
+fold 3: 1714865 hidden cells, share with a source weight 0.03024
+fold 4: 1704972 hidden cells, share with a source weight 0.02851
+fold 5: 1695355 hidden cells, share with a source weight 0.02584
+fold 6: 1699772 hidden cells, share with a source weight 0.03322
+fold 7: 1649207 hidden cells, share with a source weight 0.02755
+fold 0: 1598285 hidden cells, share with a source weight 0.02985
+fold 1: 1719414 hidden cells, share with a source weight 0.02716
+fold 2: 1691185 hidden cells, share with a source weight 0.03138
+fold 3: 1714865 hidden cells, share with a source weight 0.03131
+fold 4: 1704972 hidden cells, share with a source weight 0.02967
+fold 5: 1695355 hidden cells, share with a source weight 0.02662
+fold 6: 1699772 hidden cells, share with a source weight 0.03451
+fold 7: 1649207 hidden cells, share with a source weight 0.02835
+done in 820 s; output folder: real

@@ -472,7 +472,10 @@ with developmental annotation, so a low held-out score cannot be told apart from
   (link 4 of [docs/WORKFLOW.md](docs/WORKFLOW.md)), reviewed and frozen 2026-12-24.
 - **Controls:** the code passed all synthetic controls of the plan on 2026-12-24
   ([records](results/genome/pilot2_step1/controls/README.md)). They say nothing about the real animals.
-- **Next:** the run on real data, only when Mike gives the word.
+- **Step 1 result, 2026-12-24: `ROOM`** ([RESULT.md](results/genome/pilot2_step1/real/RESULT.md)). `AP` rises
+  from `0.03` (connection counts of each type) to `0.75` when the other animal's wiring is known; `R` is
+  `0.717` and `0.723`. The ceiling is label-conditional: part of the type names come from wiring.
+- **Next:** the pre-registration of Step 2. Not done in Step 1: the VNC arm (secondary, no verdict).
 
 ## Phase 3 — The article (NOT STARTED)
 
