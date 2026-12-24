@@ -4,7 +4,7 @@ labels can generate wiring it was never shown.
 
 # Pilot 2, Step 2: a developmental seed for the central brain (Tier 1)
 
-**Status:** DRAFT, revision 2, after one review round (Anti, Zcode; §12). Not frozen. No code written, nothing fitted, no connection
+**Status:** DRAFT, revision 3. Anti and Zcode reviewed it and have no objection to a freeze (§12). Not frozen. No code written, nothing fitted, no connection
 weight read for it.
 **Depends on:** `ADR-005`, `ADR-006`, `ADR-007`, `ADR-008`; grid, folds, masks, seal, edge rule and metric of the
 [Step 1 plan](2026-12-24-pilot2-central-brain-grammar-tier1.md), §4 to §6, unchanged unless stated here.
@@ -67,7 +67,7 @@ One small network, the same for every pair of types: a "g-network" (Shuvaev et a
 | `G`: `0.158` learned, `0.140` labels | `0.30` |
 | `N1` on the `4,112` scored types; on all `5,593` types, as fitted | `0.26`; `0.36` |
 | ideal list of the edges on the dev cells | `1.04` to `1.07` |
-| `CODE` (§5), `68,033` numbers | `2.18` |
+| `CODE` (§5), `67,425` numbers | `2.16` |
 
 **What it cannot do, by construction:** inside a group of one hemilineage and transmitter `G` tells types apart only
 by soma position, and §2 shows that position barely does so. This form can show a rule between hemilineages, with
@@ -83,12 +83,12 @@ does, never how A and B wire to each other. It trains on the unsealed scored cel
 |---|---|---|
 | `F` | `N1`, as in Step 1 | verdict |
 | `G` | the seed, alone | verdict |
-| `GEO` | `RICH` of Step 1 without the reciprocal edge, which is hidden here: logistic on the `N1` logit, folded soma distance and transmitter pair, ridge equal to the chosen `lambda` of `N1` | verdict |
+| `GEO` | `RICH` of Step 1 without the reciprocal edge, which is hidden here: logistic on the `N1` logit, the same quantised folded soma distance as `G` and transmitter pair, ridge equal to the chosen `lambda` of `N1` | verdict |
 | `S` | the same on the animal's edges rewired, degrees kept; `19` rewirings, one start each | verdict |
 | `LIN+NT` | `G` without any soma input | label of the result, §7 |
 | `LIN`, `POS+NT` | `G` with hemilineage only; `G` without hemilineage | reported: what transmitter, position and lineage each add |
 | `N1+G` | logistic fusion, fitted on the inner fold | reported: is a missing degree what holds `G` back? |
-| `CODE` | `G` with 16 learned numbers per **type** instead of the labels | reported: what the visible wiring of one animal allows without a developmental rule. Larger than the edge list, so not a seed. It is not a low-rank bilinear model and is not swept, so `ADR-007` stands |
+| `CODE` | the network of `G` with 16 learned numbers per **type** (8 as source, 8 as target) as its only input: no label, no position, no distance | reported: what the visible wiring of one animal allows without a developmental rule. Larger than the edge list, so not a seed. It is not a low-rank bilinear model and is not swept, so `ADR-007` stands |
 | `RICH`, `RICH+G` | under the one-direction mask of Step 1, folded somas | reported, owed by Step 1 §9 |
 
 **Primary quantity:** `Q = AP(G) - AP(F)` per animal, reported also as `Q / R` with `R` of the direction whose
@@ -137,7 +137,7 @@ each. `Q*` is the `Q` of the true rule itself, scored against its own noisy draw
 | planted, near the bar | the same, `Q*` about `0.10` | NO SEED in 0 of 5; `Q / Q*` printed |
 | lineages only | a density per ordered hemilineage pair, from a network that reads hemilineage alone | label *with position* in 0 of 5 |
 | degrees only | `N1` | NO SEED in 5 of 5 |
-| distance and transmitter | `GEO` | SEED in 0 of 5; `AP(G) <= AP(GEO)` and `AP(GEO) > AP(F)` in 5 of 5 |
+| distance and transmitter | `GEO` | SEED in 0 of 5; `AP(GEO) > AP(F)` in 5 of 5; `AP(G) <= AP(GEO)` in at least 4 of 5, and the interval of `AP(G) - AP(GEO)` above `0` in none |
 
 - **Leakage:** emptying, filling or inverting the hidden fold leaves every learned number, the chosen decay and the
   stopping epoch bitwise unchanged; the same change in a visible fold does not. For every fitted arm: `G`, `GEO`,
@@ -186,4 +186,5 @@ three `Q*` levels. Both are set on synthetic animals only and written here befor
 |---|---|
 | Anti | median instead of the lowest start in `p_S`; no ensemble; `Q(S)` defined; `LIN+NT` as the bar for the label; `POS+NT`; lineage-only world; stricter distance world; leakage test on every arm; real quantisation; `GEO` spelled out; sizes of `N1` and `CODE`; male soma count; origin of the transmitter label |
 | Zcode | types are not separable by soma inside a group, so the label no longer says "type-level" and its two readings are fixed in advance; planted worlds at three noise levels, one near the bar |
+| Anti, Zcode, on revision 2 | input of `CODE` named and its size corrected; one quantised distance for `G` and `GEO`; one world with a small chance excess of `G` over `GEO` no longer fails the control |
 | CC | the two soma measurements repeated with separate code; NO SEED on the distance world is not required, because an interval may straddle zero there |
