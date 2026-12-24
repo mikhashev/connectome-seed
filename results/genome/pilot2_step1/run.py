@@ -15,6 +15,7 @@ import hashlib
 import json
 import os
 import sys
+import threading
 import time
 from pathlib import Path
 
@@ -25,6 +26,7 @@ DEFAULT_DATA = REPO_ROOT.parent / "connectome-seed-data"
 MAX_WORKERS = 28
 N_CPUS = 28
 DEFAULT_WORKERS = 14
+REFERENCE_PAIRS = 200        # plan section 7
 BELOW_NORMAL = 0x4000        # Windows priority class
 THREAD_VARIABLES = ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS")
 
@@ -90,7 +92,7 @@ def parser():
     one.add_argument("--rewirings", type=int, default=99)
     one.add_argument("--draws", type=int, default=1000)
     ref = sub.add_parser("reference", parents=[common])
-    ref.add_argument("--pairs", type=int, default=200)
+    ref.add_argument("--pairs", type=int, default=REFERENCE_PAIRS)
     sub.add_parser("controls", parents=[common])
     real = sub.add_parser("real", parents=[common])
     real.add_argument("--allow-real-data", action="store_true",
@@ -157,7 +159,71 @@ def _checks_task(task):
 
 def _write(folder, name, record):
     folder.mkdir(parents=True, exist_ok=True)
-    (folder / name).write_text(json.dumps(record, indent=1) + "\n", encoding="utf-8")
+    partial = folder / f"{name}.tmp"
+    partial.write_text(json.dumps(record, indent=1) + "\n", encoding="utf-8")
+    partial.replace(folder / name)                # a stop in mid-write leaves no half file
+
+
+def signature(sizes, seed):
+    """What a saved part depends on: the code (tests aside), the synthetic sizes and the seed."""
+    digest = hashlib.sha256(json.dumps([sizes, seed]).encode())
+    for path in sorted(HERE.glob("*.py")):
+        if not path.name.startswith(("test_", "conftest")):
+            digest.update(path.name.encode() + path.read_bytes().replace(b"\r\n", b"\n"))
+    return digest.hexdigest()
+
+
+def _part_task(job):
+    """Run one task and save it at once; a part already saved with this signature is reused."""
+    folder, name, sign, func, task = job
+    path = folder / f"{name}.json"
+    if path.exists():
+        part = json.loads(path.read_text(encoding="utf-8"))
+        if part["signature"] != sign:
+            raise RuntimeError(f"{path.name} was made by other code, sizes or seed; "
+                               "use an empty output folder")
+        return part["result"]
+    started = time.time()
+    result = func(task)
+    _write(folder, path.name, {"signature": sign, "seconds": time.time() - started,
+                               "result": result})
+    return json.loads(path.read_text(encoding="utf-8"))["result"]
+
+
+def free_memory_gb():
+    """Free physical memory (Windows; None elsewhere)."""
+    if os.name != "nt":
+        return None
+
+    class Status(ctypes.Structure):
+        _fields_ = [("length", ctypes.c_ulong), ("load", ctypes.c_ulong)] + [
+            (n, ctypes.c_ulonglong) for n in ("total", "free", "f1", "f2", "f3", "f4", "f5")]
+
+    status = Status(length=ctypes.sizeof(Status))
+    ctypes.WinDLL("kernel32").GlobalMemoryStatusEx(ctypes.byref(status))
+    return status.free / 2**30
+
+
+def watch_memory(machine, every=2.0):
+    """Keep the machine's lowest free memory in the record; it includes other programs."""
+    machine["free_memory_gb_start"] = machine["free_memory_gb_min"] = free_memory_gb()
+
+    def loop():
+        while True:
+            time.sleep(every)
+            machine["free_memory_gb_min"] = min(machine["free_memory_gb_min"], free_memory_gb())
+
+    if machine["free_memory_gb_start"] is not None:
+        threading.Thread(target=loop, daemon=True).start()
+
+
+def read_r_star(folder, sign):
+    """R* for the controls: only from the registered number of pairs, same code, sizes and seed."""
+    record = json.loads((folder / "r_star.json").read_text(encoding="utf-8"))
+    if len(record["pairs"]) != REFERENCE_PAIRS or record["signature"] != sign:
+        raise SystemExit(f"REFUSED: r_star.json has {len(record['pairs'])} pairs "
+                         f"({REFERENCE_PAIRS} required) or comes from other code, sizes or seed")
+    return record["r_star"]
 
 
 def _result_markdown(record):
@@ -190,6 +256,7 @@ def main(argv=None):
     mask = pin()
     machine = {"workers": args.workers, "affinity_mask": hex(mask), "blas_threads_per_worker": 1,
                "logical_cpus": os.cpu_count(), "command": args.command, "seed": args.seed}
+    watch_memory(machine)
     print(f"machine: {machine}")
     started = time.time()
 
@@ -210,22 +277,29 @@ def main(argv=None):
         import synth
         fw, male, _ = _annotation_tables(args.data_root)
         sizes = synth.lineage_sizes(grid.build_grid(fw, male))
-        found = pipeline.Runner(args.workers).map(
-            reference.one_pair, [(*sizes, args.seed, k) for k in range(args.pairs)])
+        sign = signature(sizes, args.seed)
+        found = pipeline.Runner(args.workers).map(_part_task, [
+            (args.out / "parts", f"reference_{k:03d}", sign, reference.one_pair,
+             (*sizes, args.seed, k)) for k in range(args.pairs)])
         r_star = {d: float(np.mean([r[d] for r in found])) for d in found[0]}
         machine["seconds"] = time.time() - started
-        _write(args.out, "r_star.json", {"r_star": r_star, "pairs": found, "machine": machine})
+        _write(args.out, "r_star.json", {"r_star": r_star, "signature": sign, "pairs": found,
+                                         "machine": machine})
         print(f"R* {r_star}")
     elif args.command == "controls":
         import grid
         import pipeline
         import synth
-        r_star = json.loads((args.out / "r_star.json").read_text(encoding="utf-8"))["r_star"]
         fw, male, _ = _annotation_tables(args.data_root)
         sizes = synth.lineage_sizes(grid.build_grid(fw, male))
-        checked = _checks_task((sizes, args.seed))       # raises on a failure, before the 40 pairs
-        found = pipeline.Runner(args.workers).map(
-            _control_task, [(sizes, p, args.seed + k) for p in (True, False) for k in range(20)])
+        sign = signature(sizes, args.seed)
+        r_star = read_r_star(args.out, sign)
+        parts = args.out / "parts"
+        # controls 3 to 5 first: they raise on a failure, before the 40 pairs
+        checked = _part_task((parts, "checks", sign, _checks_task, (sizes, args.seed)))
+        found = pipeline.Runner(args.workers).map(_part_task, [
+            (parts, f"{'planted' if p else 'absent'}_{k:02d}", sign, _control_task,
+             (sizes, p, args.seed + k)) for p in (True, False) for k in range(20)])
         runs = {True: found[:20], False: found[20:]}
         passed, counts = synth.check_controls(runs[True], runs[False], r_star)
         machine["seconds"] = time.time() - started

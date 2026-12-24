@@ -8,7 +8,7 @@ batches: each round pairs every edge of a group at most once, and conflicting pr
 import numpy as np
 
 MIN_MOVED = 0.90
-ROUNDS = 20
+ROUNDS = 50         # mixing effort only; the gate above is the plan's and does not move with it
 
 
 class RewireError(RuntimeError):

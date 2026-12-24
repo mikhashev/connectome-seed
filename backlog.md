@@ -31,6 +31,7 @@ language_cutoff: 2026-09-13
 - **2026-12-24, CC:** Code and unit tests written in results/genome/pilot2_step1/ (43 tests pass); no plan section 7 pair and no real data run yet. Next: Mike's word for a short measuring run on quarter-size synthetic pairs. The VNC arm is not implemented.
 - **2026-12-24, CC:** Code reviewed by Anti, Ark and Johnny; findings fixed, 48 tests pass; plan section 7 controls 3 to 5 now also run inside the controls command. Still waiting for Mike's word on the measuring run.
 - **2026-12-24, CC:** Measuring run on quarter-size synthetic pairs at a3d51e6, seed 1000 (Mike's word, chat #50): 724 s in all. Planted pair ROOM (R 0.347 and 0.356; reference mean of 3 pairs 0.337 and 0.351), absent pair NO ROOM (R about 0, p_S 0.12 and 0.13). S moved at least 0.928 of edges against the 0.90 gate; S_block moved only 0.12 to 0.15, so it is a weak null at this size. These pairs do not count towards the controls.
+- **2026-12-24, CC:** After Anti's second review: each finished pair is saved and reused after a stop, the controls accept only a 200-pair reference made by the same code and seed, 50 mixing rounds instead of 20 (the 0.90 gate is unchanged), lowest free memory is recorded; 54 tests pass. Order still to run, each on Mike's word: reference (200), controls (20 + 20), one full-size synthetic pair, then real data.
 - **axis:** knowledge, honesty
 - **filed:** CC · 2026-12-24
 

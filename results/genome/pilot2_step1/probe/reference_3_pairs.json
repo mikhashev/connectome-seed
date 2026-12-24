@@ -1,0 +1,29 @@
+{
+ "r_star": {
+  "flywire_to_male": 0.33679162554440306,
+  "male_to_flywire": 0.35109245029115205
+ },
+ "pairs": [
+  {
+   "flywire_to_male": 0.3375208907990178,
+   "male_to_flywire": 0.3510660796160905
+  },
+  {
+   "flywire_to_male": 0.3338091965267158,
+   "male_to_flywire": 0.35276898153708125
+  },
+  {
+   "flywire_to_male": 0.33904478930747556,
+   "male_to_flywire": 0.34944228972028446
+  }
+ ],
+ "machine": {
+  "workers": 3,
+  "affinity_mask": "0xfffffff",
+  "blas_threads_per_worker": 1,
+  "logical_cpus": 32,
+  "command": "reference",
+  "seed": 1000,
+  "seconds": 320.2966055870056
+ }
+}

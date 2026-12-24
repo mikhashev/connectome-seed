@@ -368,7 +368,9 @@ def left_right(grid, connections, threshold, runner, log):
             c_aps.append(metrics.average_precision(d["C"][keep], d["y"][keep]))
         f, c = float(np.mean(f_aps)), float(np.mean(c_aps))
         out[f"{src}_to_{dst}"] = {"F": f, "C": c, "R": c - f, "positive_density": float(
-            np.mean(np.concatenate([d["y"] for d in folds])))}
+            np.mean(np.concatenate([
+                d["y"][_table_masks(keep_types, d["rows"], d["cols"])["no_dimorphic"]]
+                for d in folds])))}
     return out
 
 
