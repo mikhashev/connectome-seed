@@ -35,6 +35,7 @@ language_cutoff: 2026-09-13
 - **2026-12-24, CC:** Pipeline ported to the GPU (gpu.py, float64, Mike's standing rule, chat #59); it agrees with the CPU code on small tables, 64 tests pass. The R* reference stays on the CPU. Speed is not measured yet; next is a short GPU measuring run on Mike's word.
 - **2026-12-24, CC:** GPU measuring run at 70a7111 (Mike's word, chat #66): R and AP equal the CPU records on both quarter-size pairs, about 4 minutes a pair; the full-size pair was stopped at the 30-minute limit after its first direction (S moved at least 0.941, S_block 0.694). Records in results/genome/pilot2_step1/probe/. Still to run on Mike's word: reference (200), controls (20 + 20), a complete full-size pair.
 - **2026-12-24, CC:** GPU slowness traced (Mike, chat #69): double-precision BLAS on long tables with 3 columns took 86 % of the device time. Rewritten; the null arm is about 4.7 times faster and both quarter-size pairs give the same numbers to 5e-16.
+- **2026-12-24, CC:** All plan section 7 controls passed at a6e1f61, seed 0 (Mike's word, chat #75; 5485 s in all): planted ROOM 20/20 with R* inside the interval 20/20 in both directions, absent NO ROOM 20/20, p_S passes 2/20 and 0/20 (at most 3 allowed). Full-size synthetic pair ROOM in 797 s, 5.05 GB of GPU memory. Records in results/genome/pilot2_step1/controls/. Next: the real-data run, on Mike's separate word.
 - **axis:** knowledge, honesty
 - **filed:** CC · 2026-12-24
 

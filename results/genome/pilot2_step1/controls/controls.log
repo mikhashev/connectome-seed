@@ -1,0 +1,2 @@
+machine: {'workers': 14, 'affinity_mask': '0xfffffff', 'blas_threads_per_worker': 1, 'logical_cpus': 32, 'command': 'controls', 'seed': 0, 'device': 'cuda', 'free_memory_gb_start': 39.12595748901367, 'free_memory_gb_min': 39.12595748901367}
+done in 1031 s; output folder: controls

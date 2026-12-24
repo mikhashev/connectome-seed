@@ -237,3 +237,6 @@ GPU (2026-12-24, before any §7 control): §10 said "CPU only"; Mike's standing 
 GPU. The pipeline now runs there in float64. The CPU code stays as its check: on small tables both give
 the same rewired tables and the same `R`, intervals and `R(S)` to `1e-7`. The reference for `R*` stays
 on the CPU, on purpose, as a separate implementation. No rule or threshold changes.
+
+Controls (2026-12-24, code `a6e1f61`, seed 0, no weight read): all controls of §7 passed; records in
+[results/genome/pilot2_step1/controls/](../../results/genome/pilot2_step1/controls/README.md).

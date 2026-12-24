@@ -1,0 +1,3 @@
+machine: {'workers': 28, 'affinity_mask': '0xfffffff', 'blas_threads_per_worker': 1, 'logical_cpus': 32, 'command': 'reference', 'seed': 0, 'device': 'cpu', 'free_memory_gb_start': 39.920066833496094, 'free_memory_gb_min': 39.920066833496094}
+R* {'flywire_to_male': 0.3351357718777333, 'male_to_flywire': 0.349276574533513}
+done in 3656 s; output folder: controls

@@ -1,0 +1,821 @@
+{
+ "r_star": {
+  "flywire_to_male": 0.3351357718777333,
+  "male_to_flywire": 0.349276574533513
+ },
+ "signature": "47981d5098194340acf8d3979569060445670b6c6547bb577509fdbca3397d74",
+ "pairs": [
+  {
+   "flywire_to_male": 0.33428782708398275,
+   "male_to_flywire": 0.3614066605367035
+  },
+  {
+   "flywire_to_male": 0.3359514710652813,
+   "male_to_flywire": 0.354326659136054
+  },
+  {
+   "flywire_to_male": 0.3310943783137166,
+   "male_to_flywire": 0.3463311334971755
+  },
+  {
+   "flywire_to_male": 0.32443435759873246,
+   "male_to_flywire": 0.3578484775077414
+  },
+  {
+   "flywire_to_male": 0.3315177348280184,
+   "male_to_flywire": 0.35055913235997355
+  },
+  {
+   "flywire_to_male": 0.34286969519269567,
+   "male_to_flywire": 0.35407438853568696
+  },
+  {
+   "flywire_to_male": 0.3355737415489988,
+   "male_to_flywire": 0.34492891264919856
+  },
+  {
+   "flywire_to_male": 0.3392180884547803,
+   "male_to_flywire": 0.3512394570377604
+  },
+  {
+   "flywire_to_male": 0.34372168814938464,
+   "male_to_flywire": 0.3508868425788518
+  },
+  {
+   "flywire_to_male": 0.34171261216052606,
+   "male_to_flywire": 0.34832838831727164
+  },
+  {
+   "flywire_to_male": 0.32045691168738005,
+   "male_to_flywire": 0.34353149406138084
+  },
+  {
+   "flywire_to_male": 0.33904185961545386,
+   "male_to_flywire": 0.3483351103183552
+  },
+  {
+   "flywire_to_male": 0.33655644456379885,
+   "male_to_flywire": 0.34223759707548695
+  },
+  {
+   "flywire_to_male": 0.3326500309573983,
+   "male_to_flywire": 0.3511456794011088
+  },
+  {
+   "flywire_to_male": 0.3375298686720771,
+   "male_to_flywire": 0.35027149152331805
+  },
+  {
+   "flywire_to_male": 0.34258585519924417,
+   "male_to_flywire": 0.3495476930493874
+  },
+  {
+   "flywire_to_male": 0.32622600465176615,
+   "male_to_flywire": 0.3530888350768171
+  },
+  {
+   "flywire_to_male": 0.3400262606732261,
+   "male_to_flywire": 0.35536556212259995
+  },
+  {
+   "flywire_to_male": 0.32707909320045575,
+   "male_to_flywire": 0.345005726397335
+  },
+  {
+   "flywire_to_male": 0.3341548988230658,
+   "male_to_flywire": 0.34672795176766447
+  },
+  {
+   "flywire_to_male": 0.3373037813659523,
+   "male_to_flywire": 0.35009041625165377
+  },
+  {
+   "flywire_to_male": 0.3356925093094756,
+   "male_to_flywire": 0.34956551166683025
+  },
+  {
+   "flywire_to_male": 0.3453917261909207,
+   "male_to_flywire": 0.3586620211737026
+  },
+  {
+   "flywire_to_male": 0.3301128701135651,
+   "male_to_flywire": 0.3461901697121018
+  },
+  {
+   "flywire_to_male": 0.34070095432880343,
+   "male_to_flywire": 0.35322918641704026
+  },
+  {
+   "flywire_to_male": 0.32962154281716216,
+   "male_to_flywire": 0.3461969163407467
+  },
+  {
+   "flywire_to_male": 0.33730357724157467,
+   "male_to_flywire": 0.3537494116612805
+  },
+  {
+   "flywire_to_male": 0.3486173570933574,
+   "male_to_flywire": 0.3599098496121145
+  },
+  {
+   "flywire_to_male": 0.34158517768322805,
+   "male_to_flywire": 0.3602049064850831
+  },
+  {
+   "flywire_to_male": 0.33619385558016024,
+   "male_to_flywire": 0.35018329317338304
+  },
+  {
+   "flywire_to_male": 0.333429714310163,
+   "male_to_flywire": 0.3521912153180166
+  },
+  {
+   "flywire_to_male": 0.338243336004475,
+   "male_to_flywire": 0.3512199683400843
+  },
+  {
+   "flywire_to_male": 0.3412512264507349,
+   "male_to_flywire": 0.35919398877282227
+  },
+  {
+   "flywire_to_male": 0.3364489902913888,
+   "male_to_flywire": 0.3410649903092913
+  },
+  {
+   "flywire_to_male": 0.3418867756294962,
+   "male_to_flywire": 0.3580293060361151
+  },
+  {
+   "flywire_to_male": 0.3291629096276145,
+   "male_to_flywire": 0.3501377147960838
+  },
+  {
+   "flywire_to_male": 0.3277658088237161,
+   "male_to_flywire": 0.34490960804283577
+  },
+  {
+   "flywire_to_male": 0.3230697406454861,
+   "male_to_flywire": 0.344050794069794
+  },
+  {
+   "flywire_to_male": 0.34160344515029734,
+   "male_to_flywire": 0.35447009120660444
+  },
+  {
+   "flywire_to_male": 0.33570563664341485,
+   "male_to_flywire": 0.34763820716274263
+  },
+  {
+   "flywire_to_male": 0.33719783566332034,
+   "male_to_flywire": 0.3472978451660772
+  },
+  {
+   "flywire_to_male": 0.3327025994440642,
+   "male_to_flywire": 0.3476447490391227
+  },
+  {
+   "flywire_to_male": 0.32893411283576424,
+   "male_to_flywire": 0.3423680302573232
+  },
+  {
+   "flywire_to_male": 0.3425257308591631,
+   "male_to_flywire": 0.3518913490563301
+  },
+  {
+   "flywire_to_male": 0.3361464442346776,
+   "male_to_flywire": 0.35300292361624175
+  },
+  {
+   "flywire_to_male": 0.3320070093544353,
+   "male_to_flywire": 0.35130323424739596
+  },
+  {
+   "flywire_to_male": 0.3426549370804607,
+   "male_to_flywire": 0.3569293490559349
+  },
+  {
+   "flywire_to_male": 0.34161188350940863,
+   "male_to_flywire": 0.3521642000171894
+  },
+  {
+   "flywire_to_male": 0.3354094416696669,
+   "male_to_flywire": 0.3467068384161423
+  },
+  {
+   "flywire_to_male": 0.33441677583394525,
+   "male_to_flywire": 0.34448954262385045
+  },
+  {
+   "flywire_to_male": 0.3308083586920674,
+   "male_to_flywire": 0.34528590079942356
+  },
+  {
+   "flywire_to_male": 0.34176153755643257,
+   "male_to_flywire": 0.35681805483618195
+  },
+  {
+   "flywire_to_male": 0.34580228581326466,
+   "male_to_flywire": 0.35120710269295885
+  },
+  {
+   "flywire_to_male": 0.34823460723887684,
+   "male_to_flywire": 0.36308853997113405
+  },
+  {
+   "flywire_to_male": 0.3314996509814761,
+   "male_to_flywire": 0.3460845496215177
+  },
+  {
+   "flywire_to_male": 0.33463339681693116,
+   "male_to_flywire": 0.34886032846562454
+  },
+  {
+   "flywire_to_male": 0.33249444467502454,
+   "male_to_flywire": 0.3470041589074764
+  },
+  {
+   "flywire_to_male": 0.33038282265912544,
+   "male_to_flywire": 0.34346430704103
+  },
+  {
+   "flywire_to_male": 0.33100792653845584,
+   "male_to_flywire": 0.3493941343465211
+  },
+  {
+   "flywire_to_male": 0.33621812598019296,
+   "male_to_flywire": 0.3489375139803506
+  },
+  {
+   "flywire_to_male": 0.33477864968972476,
+   "male_to_flywire": 0.35035301343093506
+  },
+  {
+   "flywire_to_male": 0.3379136300547081,
+   "male_to_flywire": 0.34662469443463173
+  },
+  {
+   "flywire_to_male": 0.32539643040654026,
+   "male_to_flywire": 0.3473846836640406
+  },
+  {
+   "flywire_to_male": 0.3379422255197443,
+   "male_to_flywire": 0.34697734220189724
+  },
+  {
+   "flywire_to_male": 0.3308326138845483,
+   "male_to_flywire": 0.349157194851501
+  },
+  {
+   "flywire_to_male": 0.33542905354417885,
+   "male_to_flywire": 0.3495738921290662
+  },
+  {
+   "flywire_to_male": 0.32845031676378744,
+   "male_to_flywire": 0.3457495600523701
+  },
+  {
+   "flywire_to_male": 0.3341241615581514,
+   "male_to_flywire": 0.3541951327814444
+  },
+  {
+   "flywire_to_male": 0.3243542103592265,
+   "male_to_flywire": 0.3452396970789099
+  },
+  {
+   "flywire_to_male": 0.33699557922594797,
+   "male_to_flywire": 0.3486084250553628
+  },
+  {
+   "flywire_to_male": 0.3311673639663335,
+   "male_to_flywire": 0.35517917393064147
+  },
+  {
+   "flywire_to_male": 0.33587818538503567,
+   "male_to_flywire": 0.3443508101691938
+  },
+  {
+   "flywire_to_male": 0.317745955398829,
+   "male_to_flywire": 0.3371819698082045
+  },
+  {
+   "flywire_to_male": 0.33120197128486484,
+   "male_to_flywire": 0.35121670244652725
+  },
+  {
+   "flywire_to_male": 0.338329699710767,
+   "male_to_flywire": 0.35489937932612564
+  },
+  {
+   "flywire_to_male": 0.34144417552014783,
+   "male_to_flywire": 0.3539533863146025
+  },
+  {
+   "flywire_to_male": 0.3380281156642646,
+   "male_to_flywire": 0.3510845775841084
+  },
+  {
+   "flywire_to_male": 0.3411197577109911,
+   "male_to_flywire": 0.3576132811939374
+  },
+  {
+   "flywire_to_male": 0.33817367022529704,
+   "male_to_flywire": 0.3516039225194688
+  },
+  {
+   "flywire_to_male": 0.3293389544976324,
+   "male_to_flywire": 0.3464790850892908
+  },
+  {
+   "flywire_to_male": 0.326133467222377,
+   "male_to_flywire": 0.3432281936526064
+  },
+  {
+   "flywire_to_male": 0.3426391090126347,
+   "male_to_flywire": 0.35667446808923664
+  },
+  {
+   "flywire_to_male": 0.34212493989169157,
+   "male_to_flywire": 0.34861272765130913
+  },
+  {
+   "flywire_to_male": 0.335834331313384,
+   "male_to_flywire": 0.3504568704639698
+  },
+  {
+   "flywire_to_male": 0.3360374621735376,
+   "male_to_flywire": 0.3492407334773381
+  },
+  {
+   "flywire_to_male": 0.3299237947976562,
+   "male_to_flywire": 0.3468634467188462
+  },
+  {
+   "flywire_to_male": 0.3270498137132598,
+   "male_to_flywire": 0.34378216545757245
+  },
+  {
+   "flywire_to_male": 0.33165915052483835,
+   "male_to_flywire": 0.3549390792604341
+  },
+  {
+   "flywire_to_male": 0.34049230871429365,
+   "male_to_flywire": 0.34793657381231724
+  },
+  {
+   "flywire_to_male": 0.3282683659604285,
+   "male_to_flywire": 0.34751800797760346
+  },
+  {
+   "flywire_to_male": 0.3417170392724247,
+   "male_to_flywire": 0.3517922407715263
+  },
+  {
+   "flywire_to_male": 0.3393115148319119,
+   "male_to_flywire": 0.3574527884578687
+  },
+  {
+   "flywire_to_male": 0.3292198738599189,
+   "male_to_flywire": 0.34276327513381377
+  },
+  {
+   "flywire_to_male": 0.33324246873193014,
+   "male_to_flywire": 0.343947348468784
+  },
+  {
+   "flywire_to_male": 0.329203048383675,
+   "male_to_flywire": 0.3474117198873616
+  },
+  {
+   "flywire_to_male": 0.32694472387838,
+   "male_to_flywire": 0.34671841988865093
+  },
+  {
+   "flywire_to_male": 0.3368499538100949,
+   "male_to_flywire": 0.3458028528658409
+  },
+  {
+   "flywire_to_male": 0.3361967895323652,
+   "male_to_flywire": 0.34333866601325186
+  },
+  {
+   "flywire_to_male": 0.3355956322741894,
+   "male_to_flywire": 0.3415215159849244
+  },
+  {
+   "flywire_to_male": 0.33447020497193763,
+   "male_to_flywire": 0.35061531816701574
+  },
+  {
+   "flywire_to_male": 0.34136623376606895,
+   "male_to_flywire": 0.35635842303220244
+  },
+  {
+   "flywire_to_male": 0.33318995342295565,
+   "male_to_flywire": 0.3424500116952035
+  },
+  {
+   "flywire_to_male": 0.33630624845104423,
+   "male_to_flywire": 0.3532765298674214
+  },
+  {
+   "flywire_to_male": 0.3364179777519598,
+   "male_to_flywire": 0.3454468100360998
+  },
+  {
+   "flywire_to_male": 0.33433427999461984,
+   "male_to_flywire": 0.3544046254999022
+  },
+  {
+   "flywire_to_male": 0.33068476417828013,
+   "male_to_flywire": 0.3412960534265749
+  },
+  {
+   "flywire_to_male": 0.34244727050835133,
+   "male_to_flywire": 0.35021722154201695
+  },
+  {
+   "flywire_to_male": 0.33541458214689873,
+   "male_to_flywire": 0.35334517794288633
+  },
+  {
+   "flywire_to_male": 0.33893909761225843,
+   "male_to_flywire": 0.3501037183353434
+  },
+  {
+   "flywire_to_male": 0.3350301362145759,
+   "male_to_flywire": 0.34589830512500186
+  },
+  {
+   "flywire_to_male": 0.33336875453662285,
+   "male_to_flywire": 0.34238597820726163
+  },
+  {
+   "flywire_to_male": 0.34062475870739656,
+   "male_to_flywire": 0.35620770503212806
+  },
+  {
+   "flywire_to_male": 0.3424728239478187,
+   "male_to_flywire": 0.3479972282859538
+  },
+  {
+   "flywire_to_male": 0.3451372532097101,
+   "male_to_flywire": 0.3552365294484638
+  },
+  {
+   "flywire_to_male": 0.33803479412058435,
+   "male_to_flywire": 0.3449496793593579
+  },
+  {
+   "flywire_to_male": 0.3419990170475241,
+   "male_to_flywire": 0.3543050577681578
+  },
+  {
+   "flywire_to_male": 0.3463768587065742,
+   "male_to_flywire": 0.35433709409031594
+  },
+  {
+   "flywire_to_male": 0.3377381697371853,
+   "male_to_flywire": 0.34315546805882524
+  },
+  {
+   "flywire_to_male": 0.3437477846863569,
+   "male_to_flywire": 0.3450339848681605
+  },
+  {
+   "flywire_to_male": 0.3383992426432888,
+   "male_to_flywire": 0.35314264173211174
+  },
+  {
+   "flywire_to_male": 0.32697601139995774,
+   "male_to_flywire": 0.34716772742190427
+  },
+  {
+   "flywire_to_male": 0.3202358020854771,
+   "male_to_flywire": 0.3413916524508859
+  },
+  {
+   "flywire_to_male": 0.3238590099531414,
+   "male_to_flywire": 0.3439561845578605
+  },
+  {
+   "flywire_to_male": 0.32928828205176786,
+   "male_to_flywire": 0.35184182005668824
+  },
+  {
+   "flywire_to_male": 0.33254287204713645,
+   "male_to_flywire": 0.3445754190679404
+  },
+  {
+   "flywire_to_male": 0.3277349974079281,
+   "male_to_flywire": 0.34326934578931045
+  },
+  {
+   "flywire_to_male": 0.33603783568882956,
+   "male_to_flywire": 0.3511915971685879
+  },
+  {
+   "flywire_to_male": 0.3275886994862312,
+   "male_to_flywire": 0.3376561974383375
+  },
+  {
+   "flywire_to_male": 0.3367619246733421,
+   "male_to_flywire": 0.3491986306004944
+  },
+  {
+   "flywire_to_male": 0.3418121510346799,
+   "male_to_flywire": 0.34965740261300426
+  },
+  {
+   "flywire_to_male": 0.3286508013664914,
+   "male_to_flywire": 0.3451030465003185
+  },
+  {
+   "flywire_to_male": 0.3343680432380378,
+   "male_to_flywire": 0.34911973687507103
+  },
+  {
+   "flywire_to_male": 0.33900866767779014,
+   "male_to_flywire": 0.350518116602752
+  },
+  {
+   "flywire_to_male": 0.3394966908732512,
+   "male_to_flywire": 0.3497923801360503
+  },
+  {
+   "flywire_to_male": 0.3356138643866399,
+   "male_to_flywire": 0.34960900710264065
+  },
+  {
+   "flywire_to_male": 0.3260588009075841,
+   "male_to_flywire": 0.3490440307174508
+  },
+  {
+   "flywire_to_male": 0.33094048740888204,
+   "male_to_flywire": 0.35004286702986054
+  },
+  {
+   "flywire_to_male": 0.3345807026856685,
+   "male_to_flywire": 0.35001767065292066
+  },
+  {
+   "flywire_to_male": 0.3301721531732348,
+   "male_to_flywire": 0.34570556657745766
+  },
+  {
+   "flywire_to_male": 0.33640972134397956,
+   "male_to_flywire": 0.3512998254442539
+  },
+  {
+   "flywire_to_male": 0.32634369203136576,
+   "male_to_flywire": 0.3390195411079212
+  },
+  {
+   "flywire_to_male": 0.33266417345089727,
+   "male_to_flywire": 0.3512568792274192
+  },
+  {
+   "flywire_to_male": 0.32981359434580604,
+   "male_to_flywire": 0.3403484207037517
+  },
+  {
+   "flywire_to_male": 0.3343493015095102,
+   "male_to_flywire": 0.3524897107465275
+  },
+  {
+   "flywire_to_male": 0.3312515456861481,
+   "male_to_flywire": 0.33772918018299053
+  },
+  {
+   "flywire_to_male": 0.3370153234519272,
+   "male_to_flywire": 0.35548414456472555
+  },
+  {
+   "flywire_to_male": 0.34074005944054386,
+   "male_to_flywire": 0.3515278131157615
+  },
+  {
+   "flywire_to_male": 0.3307127013298745,
+   "male_to_flywire": 0.3494424266541878
+  },
+  {
+   "flywire_to_male": 0.3371336090666515,
+   "male_to_flywire": 0.3524224475370793
+  },
+  {
+   "flywire_to_male": 0.33631822903410813,
+   "male_to_flywire": 0.3521306432119943
+  },
+  {
+   "flywire_to_male": 0.33465625838760404,
+   "male_to_flywire": 0.3417369223225867
+  },
+  {
+   "flywire_to_male": 0.3400772685338122,
+   "male_to_flywire": 0.35760011997860386
+  },
+  {
+   "flywire_to_male": 0.3294489896260301,
+   "male_to_flywire": 0.34223860970816855
+  },
+  {
+   "flywire_to_male": 0.33687374887152755,
+   "male_to_flywire": 0.3458004238590223
+  },
+  {
+   "flywire_to_male": 0.3261130455820914,
+   "male_to_flywire": 0.3393471360124981
+  },
+  {
+   "flywire_to_male": 0.3269714431642037,
+   "male_to_flywire": 0.34398822722160793
+  },
+  {
+   "flywire_to_male": 0.33454761504585734,
+   "male_to_flywire": 0.3459880624088417
+  },
+  {
+   "flywire_to_male": 0.3343645973203863,
+   "male_to_flywire": 0.3554884906302502
+  },
+  {
+   "flywire_to_male": 0.3335398045162456,
+   "male_to_flywire": 0.3553965872491167
+  },
+  {
+   "flywire_to_male": 0.3434949271674774,
+   "male_to_flywire": 0.3521555031241314
+  },
+  {
+   "flywire_to_male": 0.33926137800697476,
+   "male_to_flywire": 0.35498597014253896
+  },
+  {
+   "flywire_to_male": 0.3380295703015287,
+   "male_to_flywire": 0.3507379870124107
+  },
+  {
+   "flywire_to_male": 0.3279473379922142,
+   "male_to_flywire": 0.3382728086378996
+  },
+  {
+   "flywire_to_male": 0.33881175020104914,
+   "male_to_flywire": 0.35038127781659567
+  },
+  {
+   "flywire_to_male": 0.33696209902427526,
+   "male_to_flywire": 0.35058384875885895
+  },
+  {
+   "flywire_to_male": 0.3276538397146559,
+   "male_to_flywire": 0.3430326246771195
+  },
+  {
+   "flywire_to_male": 0.33503623118616993,
+   "male_to_flywire": 0.34989906750818633
+  },
+  {
+   "flywire_to_male": 0.3242188393891097,
+   "male_to_flywire": 0.3426547287828057
+  },
+  {
+   "flywire_to_male": 0.325256029646932,
+   "male_to_flywire": 0.3438000206477538
+  },
+  {
+   "flywire_to_male": 0.3315943378364762,
+   "male_to_flywire": 0.3446762205563864
+  },
+  {
+   "flywire_to_male": 0.3442073680290645,
+   "male_to_flywire": 0.35382234295560355
+  },
+  {
+   "flywire_to_male": 0.3292664490405008,
+   "male_to_flywire": 0.34825933799742564
+  },
+  {
+   "flywire_to_male": 0.33701941364668203,
+   "male_to_flywire": 0.35067187471928296
+  },
+  {
+   "flywire_to_male": 0.3321537817808387,
+   "male_to_flywire": 0.34697619082930914
+  },
+  {
+   "flywire_to_male": 0.344737628933637,
+   "male_to_flywire": 0.352178233641772
+  },
+  {
+   "flywire_to_male": 0.34100453093318805,
+   "male_to_flywire": 0.3537747235876093
+  },
+  {
+   "flywire_to_male": 0.33628054585965383,
+   "male_to_flywire": 0.3547801144538002
+  },
+  {
+   "flywire_to_male": 0.3274430529005655,
+   "male_to_flywire": 0.3491224204538369
+  },
+  {
+   "flywire_to_male": 0.3311314437798483,
+   "male_to_flywire": 0.3470493946355521
+  },
+  {
+   "flywire_to_male": 0.33037560942653077,
+   "male_to_flywire": 0.34575790854370114
+  },
+  {
+   "flywire_to_male": 0.31940266442625503,
+   "male_to_flywire": 0.33405489182413317
+  },
+  {
+   "flywire_to_male": 0.34255265349629244,
+   "male_to_flywire": 0.3547499937796049
+  },
+  {
+   "flywire_to_male": 0.3429644707765346,
+   "male_to_flywire": 0.35260751738821294
+  },
+  {
+   "flywire_to_male": 0.3341923611448936,
+   "male_to_flywire": 0.3484241795489139
+  },
+  {
+   "flywire_to_male": 0.3438816574505913,
+   "male_to_flywire": 0.35298682739304904
+  },
+  {
+   "flywire_to_male": 0.3448874782571275,
+   "male_to_flywire": 0.3591231427872981
+  },
+  {
+   "flywire_to_male": 0.331410292323305,
+   "male_to_flywire": 0.3478895152070045
+  },
+  {
+   "flywire_to_male": 0.3471476655204484,
+   "male_to_flywire": 0.35983829866367606
+  },
+  {
+   "flywire_to_male": 0.3393814151433618,
+   "male_to_flywire": 0.3552457960362535
+  },
+  {
+   "flywire_to_male": 0.3467447651276606,
+   "male_to_flywire": 0.35274554503228417
+  },
+  {
+   "flywire_to_male": 0.33816699774348513,
+   "male_to_flywire": 0.34778970887935207
+  },
+  {
+   "flywire_to_male": 0.33565789069662133,
+   "male_to_flywire": 0.3444397580730124
+  },
+  {
+   "flywire_to_male": 0.33789397526330045,
+   "male_to_flywire": 0.3545565994526804
+  },
+  {
+   "flywire_to_male": 0.3335165016207194,
+   "male_to_flywire": 0.3509393990563219
+  },
+  {
+   "flywire_to_male": 0.3382786834743843,
+   "male_to_flywire": 0.34180552230714456
+  },
+  {
+   "flywire_to_male": 0.34699640838628243,
+   "male_to_flywire": 0.36297922031289664
+  },
+  {
+   "flywire_to_male": 0.3308444960203175,
+   "male_to_flywire": 0.3479381647620061
+  },
+  {
+   "flywire_to_male": 0.3320795841333539,
+   "male_to_flywire": 0.33707872916078574
+  },
+  {
+   "flywire_to_male": 0.3353177682087355,
+   "male_to_flywire": 0.34448978888671544
+  },
+  {
+   "flywire_to_male": 0.3350595624415268,
+   "male_to_flywire": 0.35485770614988155
+  }
+ ],
+ "machine": {
+  "workers": 28,
+  "affinity_mask": "0xfffffff",
+  "blas_threads_per_worker": 1,
+  "logical_cpus": 32,
+  "command": "reference",
+  "seed": 0,
+  "device": "cpu",
+  "free_memory_gb_start": 39.920066833496094,
+  "free_memory_gb_min": 29.98120880126953,
+  "seconds": 3656.3714878559113
+ }
+}

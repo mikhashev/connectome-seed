@@ -470,7 +470,9 @@ with developmental annotation, so a low held-out score cannot be told apart from
 - **Step 2:** compact developmental seeds against those baselines.
 - **Pre-registration of Step 1:** [docs/plans/2026-12-24-pilot2-central-brain-grammar-tier1.md](docs/plans/2026-12-24-pilot2-central-brain-grammar-tier1.md)
   (link 4 of [docs/WORKFLOW.md](docs/WORKFLOW.md)), reviewed and frozen 2026-12-24.
-- **Next:** the code with its synthetic controls. No run on real data before Mike gives the word.
+- **Controls:** the code passed all synthetic controls of the plan on 2026-12-24
+  ([records](results/genome/pilot2_step1/controls/README.md)). They say nothing about the real animals.
+- **Next:** the run on real data, only when Mike gives the word.
 
 ## Phase 3 — The article (NOT STARTED)
 
