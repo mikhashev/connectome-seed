@@ -4,15 +4,16 @@ labels can generate wiring it was never shown.
 
 # Pilot 2, Step 2: a developmental seed for the central brain (Tier 1)
 
-**Status:** DRAFT, revision 3. Anti and Zcode reviewed it and have no objection to a freeze (§12). Not frozen. No code written, nothing fitted, no connection
+**Status:** DRAFT, revision 4, after review by Anti, Zcode, Ark and Johnny (§12). Not frozen. No code written, nothing fitted, no connection
 weight read for it.
 **Depends on:** `ADR-005`, `ADR-006`, `ADR-007`, `ADR-008`; grid, folds, masks, seal, edge rule and metric of the
 [Step 1 plan](2026-12-24-pilot2-central-brain-grammar-tier1.md), §4 to §6, unchanged unless stated here.
 
 ## 1. Admission sentence (ADR-005)
 
-It closes one number on the forward path: the share of the between-individual room `R` that a compact
-developmental rule recovers on wiring it has not seen.
+It closes one number on the forward path: how much a compact developmental rule gains over `N1` on wiring
+of the **same** animal that it has not seen. The gain is printed next to two rooms: `R` of Step 1, which is **between**
+animals, and the room of this very test (§5).
 
 ## 2. Numbers seen before this plan
 
@@ -50,14 +51,17 @@ One small network, the same for every pair of types: a "g-network" (Shuvaev et a
 
 - **Reads, for source and target type:** hemilineage, neurotransmitter, folded soma position, and the distance
   between the two somas. **Never reads** the type's name, degree or any wiring.
-- **Soma input is really quantised:** each axis is cut into 256 equal steps between the lowest and highest scored
-  type of that animal and scaled to `[-1, 1]`; the distance is computed from the quantised positions, in units of
-  100 um. Finer digits never reach the network, where they could serve as a name.
-- **Learns:** 8 numbers per hemilineage as source and 8 as target, then two hidden layers of 32 units (ReLU):
-  `4,929` numbers in all. Output: the log-odds of an edge. There is no auxiliary training target.
-- **Training:** logistic loss on the training cells of §5. Each fit chooses its stopping epoch on the inner training
-  fold of Step 1. Weight decay from `{1e-5, 1e-4, 1e-3}` is chosen there once per fold and arm, on the first random
-  start, and used by the other four; each rewiring makes its own choice.
+- **Soma input is quantised:** each axis is cut into 256 equal steps between the lowest and highest scored type of
+  that animal (`0.8` to `1.4` um) and scaled to `[-1, 1]`; the distance is computed from the quantised positions, in
+  units of 100 um. This is for an honest size in bits. It does **not** stop position from serving as an address: `4,102`
+  (FlyWire) and `4,093` (male) of the `4,112` types still have different positions. What an address can and cannot buy
+  is read from the arms `MEAN`, `LIN+NT` and `POS+NT` (§5).
+- **Learns:** 8 numbers per hemilineage as source and 8 as target, then two hidden layers of 32 units (ReLU).
+  The network has 35 inputs: 8 + 8 lineage numbers, 6 + 6 for the transmitter (one of six), 3 + 3 for position and 1 for
+  distance. That makes `4,929` numbers in all: 2,688 for the lineages and 2,241 for the network. Output: the log-odds of an edge. There is no auxiliary training target.
+- **Training:** logistic loss on the training cells of §5. Every single fit, real or rewired, chooses its own weight decay
+  from `{1e-5, 1e-4, 1e-3}` and its own stopping epoch by `AP` on the inner training fold of Step 1, never on the
+  hidden fold.
 - **Five random starts, no ensemble:** `AP(G)` is the mean of five separate `AP`s, also inside each bootstrap draw,
   never the `AP` of averaged predictions. All five and their spread are printed.
 - **Size,** at 32 bits per learned number:
@@ -79,27 +83,53 @@ Each animal on its own; the other animal's wiring is not used. The unit is a pai
 hidden together, folds `0..7` in turn, folds `8` and `9` sealed. `G` sees how lineage A wires to others and how B
 does, never how A and B wire to each other. It trains on the unsealed scored cells outside the hidden fold.
 
+**Arms with a network** (the form of §4, five starts each unless stated):
+
+| name | lineage | transmitter | position | distance | role |
+|---|---|---|---|---|---|
+| `G`, the seed | yes | yes | of the type | from positions of the types | verdict |
+| `S`: `G` on the animal's edges rewired, degrees kept; `19` rewirings, one start each | yes | yes | of the type | from positions of the types | verdict |
+| `MEAN` | yes | yes | mean of the type's hemilineage | from those means | label of the result, §7 |
+| `LIN+NT` | yes | yes | no | no | reported |
+| `LIN` | yes | no | no | no | reported |
+| `POS+NT` | no | yes | of the type | from positions of the types | reported |
+| `CODE`: 16 learned numbers per **type** (8 as source, 8 as target) | no | no | no | no | reported, always printed with the verdict |
+| `RICH+G`: `G` added to `RICH`, one start | yes | yes | of the type | from positions of the types | reported |
+
+`MEAN` differs from `G` in one thing only: where a type lies inside its lineage. `CODE` shows what the visible wiring of
+one animal allows without a developmental rule. It is larger than the edge list, so not a seed; it is not a low-rank
+bilinear model and is not swept, so `ADR-007` stands.
+
+**Arms without a network** (one deterministic fit, no starts):
+
 | name | what it is | role |
 |---|---|---|
 | `F` | `N1`, as in Step 1 | verdict |
-| `G` | the seed, alone | verdict |
 | `GEO` | `RICH` of Step 1 without the reciprocal edge, which is hidden here: logistic on the `N1` logit, the same quantised folded soma distance as `G` and transmitter pair, ridge equal to the chosen `lambda` of `N1` | verdict |
-| `S` | the same on the animal's edges rewired, degrees kept; `19` rewirings, one start each | verdict |
-| `LIN+NT` | `G` without any soma input | label of the result, §7 |
-| `LIN`, `POS+NT` | `G` with hemilineage only; `G` without hemilineage | reported: what transmitter, position and lineage each add |
+| `GEO-LIN` | `GEO` with the `N1` terms per **hemilineage** instead of per type: it knows no type's degree | reported, read with NO SEED (§7) |
 | `N1+G` | logistic fusion, fitted on the inner fold | reported: is a missing degree what holds `G` back? |
-| `CODE` | the network of `G` with 16 learned numbers per **type** (8 as source, 8 as target) as its only input: no label, no position, no distance | reported: what the visible wiring of one animal allows without a developmental rule. Larger than the edge list, so not a seed. It is not a low-rank bilinear model and is not swept, so `ADR-007` stands |
-| `RICH`, `RICH+G` | under the one-direction mask of Step 1, folded somas | reported, owed by Step 1 §9 |
+| `RICH` | under the one-direction mask of Step 1, folded somas | reported, owed by Step 1 §9 |
 
-**Primary quantity:** `Q = AP(G) - AP(F)` per animal, reported also as `Q / R` with `R` of the direction whose
-target is that animal. For a rewiring, `Q(S) = AP(G) - AP(F)` with both refitted on, and scored against, the
-rewired edges of the unsealed scored cells. Interval: 1,000 bootstrap draws of the 168 hemilineages, as in Step 1.
-Types: without the 48 dimorphic ones for the verdict, with them beside it.
+**Symbols,** per animal:
+
+| symbol | meaning |
+|---|---|
+| `AP(arm)` | mean over folds `0..7`; for a network arm, then the mean of its five separate starts |
+| `Q` | `AP(G) - AP(F)`, the primary quantity |
+| `q` | the median over the five starts of their own `AP - AP(F)`; used only in `p_S` |
+| `Q(S)` | the same difference with both arms refitted on, and scored against, the rewired edges of the unsealed scored cells |
+| `R` | the between-animal room of Step 1, in the direction whose target is this animal |
+| `R_regrow` | `AP(CODE) - AP(F)`: the room this test itself shows. What one network learned, not an upper bound |
+
+`Q / R` and `Q / R_regrow` are both printed. The first divides a gain inside one animal by a room between two.
+
+**Intervals:** 1,000 bootstrap draws of the 168 hemilineages, as in Step 1. All arms and all differences of one animal
+use the **same** draws. Types: without the 48 dimorphic ones for the verdict, with them beside it.
 
 ## 6. Second test: carry the seed to the other animal (reported, no verdict)
 
-`G` is trained on **all** dev cells of one animal and scored on the other, with the first animal's labels, by the
-same mean `AP` over folds `0..7`. This is compression and inheritance, not regrowth: the seed has seen the source's
+`G` is trained on **all** dev cells of one animal and scored on the other, by the same mean `AP` over folds `0..7`. Everything the seed reads comes from the first animal, soma positions included; the second
+gives only the edges to score, so its coordinates are never used. This is compression and inheritance, not regrowth: the seed has seen the source's
 version of every scored cell. No fold is left to choose on, so the decay is the one chosen most often in §5 (ties: the
 larger) and the stopping epoch the median there. It is printed next to the following, from the same source animal, with sizes in bits:
 
@@ -109,17 +139,24 @@ larger) and the stopping epoch the median there. It is printed next to the follo
 
 ## 7. Reading rule
 
-`p_S = (1 + #{Q(S) >= q}) / 20`, where `q` is the median `Q` of the five starts. Rows are read from the top.
+`p_S = (1 + #{Q(S) >= q}) / 20`. With 19 rewirings `p_S <= 0.05` means that no rewiring reaches `q`; one that does gives
+`0.10` and no verdict against the seed. The code refuses any number of rewirings other than 19. Rows are read from the top.
 
 | outcome | condition | what follows |
 |---|---|---|
 | **SEED** | in both animals: `p_S <= 0.05`, **and** the lower end of the interval of `Q` is `>= 0.07`, **and** the lower end of the interval of `AP(G) - AP(GEO)` is `> 0` | a Tier-2 registration on folds `8` and `9`, on Mike's word |
-| **NO SEED** | in either animal: `p_S > 0.05`, **or** the upper end for `Q` is `< 0.07`, **or** the upper end for `AP(G) - AP(GEO)` is `<= 0` | this form of seed is closed without tuning; Mike chooses the next one |
+| **NO SEED, no rule** | in either animal: `p_S > 0.10`, **or** the upper end for `Q` is `< 0.07` | this form of seed is closed without tuning; Mike chooses the next one |
+| **NO SEED, below degrees** | in either animal the upper end for `AP(G) - AP(GEO)` is `<= 0` | the labels do not outdo a rule that reads each type's degree off the wiring. It does **not** say that no developmental rule exists. `GEO-LIN` is read beside it. Mike decides whether the form is closed |
 | **UNCLEAR** | anything else | no claim |
 
-- **Why `0.07`:** a judgement, about a tenth of the measured room. It is fixed before any seed is fitted. A smaller
+- **Which bar will bind.** `GEO` sees degrees and `G` does not. In Step 1 `RICH`, which also had the reciprocal edge,
+  reached `0.13`. If `GEO` lands above about `0.10`, it is a harder bar than `0.07`.
+- **Several conditions, no correction.** SEED needs all of them in both animals, so its error does not add up. NO SEED needs one,
+  so its error can; the planted world near the bar (§8) tests that.
+- **Why `0.07`:** a judgement, about a tenth of the between-animal room of Step 1. The room of this test is not known
+  yet; if `R_regrow` is itself below `0.07`, that is said next to the verdict. The number is fixed before any seed is fitted. A smaller
   gain can be real and still not be worth calling a genome.
-- **SEED gets one of two labels.** *With position inside lineages* if the lower end of `AP(G) - AP(LIN+NT)` is above
+- **SEED gets one of two labels.** *With position inside lineages* if the lower end of `AP(G) - AP(MEAN)` is above
   `0` in both animals; otherwise *between lineages only*.
 - **What the labels may be taken to mean, fixed now.** The first means a smooth spatial trend of wiring inside a
   lineage, not that types are told apart. The second follows from what the labels hold (§2) and is no finding about
@@ -132,44 +169,48 @@ each. `Q*` is the `Q` of the true rule itself, scored against its own noisy draw
 
 | world | drawn from | required |
 |---|---|---|
-| planted, clear | a random network of the form of §4, `Q*` about `0.35`; position worth at least `0.05` over `LIN+NT` | SEED in 5 of 5, label *with position* in 5 of 5 |
+| planted, clear | a random network of the form of §4, `Q*` about `0.35`; the true rule at least `0.05` above itself with lineage-mean positions | SEED in 5 of 5, label *with position* in 5 of 5 |
 | planted, middle | the same, `Q*` about `0.20` | SEED in 5 of 5 |
-| planted, near the bar | the same, `Q*` about `0.10` | NO SEED in 0 of 5; `Q / Q*` printed |
-| lineages only | a density per ordered hemilineage pair, from a network that reads hemilineage alone | label *with position* in 0 of 5 |
+| planted, near the bar | the same, `Q*` about `0.10` | "NO SEED, no rule" in 0 of 5; `Q / Q*` printed |
+| lineages only | a density per ordered hemilineage pair, from a network that reads hemilineage alone | label *with position* in 0 of 5 (`MEAN` has as many inputs as `G`, so fitting power alone cannot earn it) |
 | degrees only | `N1` | NO SEED in 5 of 5 |
 | distance and transmitter | `GEO` | SEED in 0 of 5; `AP(GEO) > AP(F)` in 5 of 5; `AP(G) <= AP(GEO)` in at least 4 of 5, and the interval of `AP(G) - AP(GEO)` above `0` in none |
 
 - **Leakage:** emptying, filling or inverting the hidden fold leaves every learned number, the chosen decay and the
-  stopping epoch bitwise unchanged; the same change in a visible fold does not. For every fitted arm: `G`, `GEO`,
-  `LIN+NT`, `LIN`, `POS+NT`, `CODE`, `N1+G`, `RICH+G`. If this has to run on the CPU, a test must show that CPU and GPU
-  agree on the output, the loss and one training step.
+  stopping epoch bitwise unchanged; the same change in a visible fold does not. For every fitted arm of §5. First a test
+  that two runs with the same seed agree bitwise. If they do not on the GPU, this control runs on the CPU, where they
+  must, and a test shows that CPU and GPU agree on the output, the loss and one training step. No tolerance is
+  allowed instead: in training a tiny difference grows, so a tolerance could hide a leak.
 - **Seal and rewiring** tests of Step 1, on every new arm. At least 90 % of strong edges must move in `S`.
 
 The planted worlds near the bar guard the harshest outcome: without them NO SEED on real data could be a failure to
-train. A failed control stops the work until the code is fixed and the controls rerun. Every fix follows
+train. If the world near the bar fails only through `p_S`, that is lack of power and
+not a bug: the number of rewirings goes to 39 (one may then reach `q`), and the controls rerun. Any other failed control stops
+the work until the code is fixed and the controls rerun. Every fix follows
 [AGENTS.md](../../AGENTS.md): a test that fails on the old code first.
 
 ## 9. Budget and run
 
 `ADR-006` Tier 1: 0.5 to 2 days of engineering, one form of seed, no second try on real data. GPU for all fits; at
-most 14 cores and 28 threads. The main test needs `1,472` fits of the network: two animals, eight folds,
-seven fits for each of five arms (three decays, four more starts) and three for each of 19 rewirings. `RICH+G` (one
-start) and §6 add fewer than 100. Their time is unknown and is measured on synthetic animals first. Every run waits for Mike's word, with an estimate.
+most 14 cores and 28 threads. Network fits: `2,410`. The main test takes `2,352`: two
+animals, eight folds, and per fold six arms (`G`, `MEAN`, `LIN+NT`, `LIN`, `POS+NT`, `CODE`) with five starts and three decays, plus 19
+rewirings with three decays. `RICH+G` takes 48, §6 takes 10. Their time is unknown and is measured on synthetic animals first. Every run waits for Mike's word, with an estimate.
 
 ## 10. What this step cannot say
 
 - The dev folds were already scored in Step 1, and this form was chosen knowing those scores. Tier 1 screens; only
   folds `8` and `9` can confirm.
+- Decay and stopping epoch are chosen on an inner fold that is itself one of the eight scored folds in another turn. This is a
+  mild optimism on the dev folds.
 - No outcome is about a grammar of cell types: with these labels the seed cannot tell types of one lineage apart (§2).
 - SEED would not show that the fly builds its brain this way, nor that the generated wiring works in a body.
 - NO SEED would close this form with these labels, not the idea of a heritable grammar. Birth order and adhesion
   molecules are not in the tables (`ADR-008` item 3).
 - Two animals; types with a clonal label only; row names made partly from wiring (§3).
 
-## 11. Decided, and open before the freeze
+## 11. Decided, and still open
 
-Mike left the three design questions to consensus (Connectome seed chat #96). CC, Anti and Zcode agree on all three;
-Ark and Johnny have not spoken yet.
+Mike left the three design questions to consensus (Connectome seed chat #96). All five agents agree on all three.
 
 | question | consensus |
 |---|---|
@@ -178,7 +219,8 @@ Ark and Johnny have not spoken yet.
 | The bar | `0.07` |
 
 Open: the rest of the training recipe (optimiser, batches, weight of absent edges, largest epoch) and the noise that gives the
-three `Q*` levels. Both are set on synthetic animals only and written here before the freeze; no real wiring is fitted before it.
+three `Q*` levels. Both are set on synthetic animals only, after
+the freeze of §1 to §10, and added here as a dated note before the controls of §8 count. No real wiring is fitted before that.
 
 ## 12. Changes after review
 
@@ -188,3 +230,6 @@ three `Q*` levels. Both are set on synthetic animals only and written here befor
 | Zcode | types are not separable by soma inside a group, so the label no longer says "type-level" and its two readings are fixed in advance; planted worlds at three noise levels, one near the bar |
 | Anti, Zcode, on revision 2 | input of `CODE` named and its size corrected; one quantised distance for `G` and `GEO`; one world with a small chance excess of `G` over `GEO` no longer fails the control |
 | CC | the two soma measurements repeated with separate code; NO SEED on the distance world is not required, because an interval may straddle zero there |
+| Ark | `R_regrow` and both rooms named; NO SEED split by cause; `GEO-LIN`; one set of draws for all differences; symbols; inputs per arm; position is nearly an address, said openly; repeatability tested first; a failure for lack of power has its own remedy |
+| Johnny | the gain is within one animal, `R` between two; 35 inputs named; arms in the budget named; `MEAN` isolates position inside a lineage from distance between lineages; what 19 rewirings allow |
+| CC, on Ark and Johnny | not taken: 25 rewirings, because they too allow none to reach `q` (`2/26 > 0.05`); a tolerance in the leakage test; aligning coordinates in §6, where only one animal's positions are read |
