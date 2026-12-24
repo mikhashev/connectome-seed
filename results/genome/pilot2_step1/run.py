@@ -124,7 +124,7 @@ def _annotation_tables(data_root):
 
 
 def _synthetic(sizes, planted, seed, *, workers, rewirings, draws, with_left_right,
-               verdict_only=False, log=print, device="cpu"):
+               verdict_only=False, log=print, device="cpu", save=None):
     import numpy as np
     import grid
     import load
@@ -136,7 +136,7 @@ def _synthetic(sizes, planted, seed, *, workers, rewirings, draws, with_left_rig
     flywire, male = (load.aggregate(g, *pair[a]) for a in ("flywire", "male"))
     return pipeline.analyse(g, flywire, male, n_rewire=rewirings, n_boot=draws, seed=seed,
                             workers=workers, with_left_right=with_left_right,
-                            verdict_only=verdict_only, log=log)
+                            verdict_only=verdict_only, log=log, save=save)
 
 
 def _quiet(_):
@@ -276,11 +276,15 @@ def main(argv=None):
         import synth
         fw, male, _ = _annotation_tables(args.data_root)
         sizes = synth.lineage_sizes(grid.build_grid(fw, male), 1 if args.full_size else 4)
+
+        def save(record):                     # after the verdict and after each reported arm
+            record["machine"] = dict(machine, seconds=time.time() - started)
+            _write(args.out, "synth_pair.json", record)
+
         record = _synthetic(sizes, not args.absent, args.seed, workers=args.workers,
                             rewirings=args.rewirings, draws=args.draws, with_left_right=True,
-                            device=args.device)
-        record["machine"] = dict(machine, seconds=time.time() - started)
-        _write(args.out, "synth_pair.json", record)
+                            device=args.device, save=save)
+        save(record)
     elif args.command == "reference":
         import numpy as np
         import grid
@@ -309,6 +313,9 @@ def main(argv=None):
         parts = args.out / f"parts_{args.device}"
         # controls 3 to 5 first: they raise on a failure, before the 40 pairs
         checked = _part_task((parts, "checks", sign, _checks_task, (sizes, args.seed, args.device)))
+        if args.device == "cuda":
+            import gpu
+            gpu.release()
         side_by_side = min(args.workers, GPU_PAIRS) if args.device == "cuda" else args.workers
         found = pipeline.Runner(side_by_side).map(_part_task, [
             (parts, f"{'planted' if p else 'absent'}_{k:02d}", sign, _control_task,

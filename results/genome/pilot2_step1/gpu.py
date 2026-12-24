@@ -7,6 +7,9 @@ so `rewire` returns the identical table and every score agrees to solver toleran
 Only operations that repeat bit for bit on one device are used where the leakage control looks:
 sums over whole dimensions or slices, matrix products, and integer counts; no floating-point
 scatter or cumulative sum.
+
+Products with a few long columns are written as elementwise products and sums: the double-precision
+BLAS kernels are several times slower on such shapes (86 % of the device time before this change).
 """
 import numpy as np
 import torch
@@ -119,49 +122,54 @@ def _cg(matvec, rhs, diag, rtol, max_iter=1000):
 
 
 def fit_logistic(x, y, cat=None, n_cat=0, ridge=0.0, tol=model.GRAD_TOL):
-    """model.fit_logistic on the device; `x` and `y` may be arrays or device tensors."""
-    x = x if torch.is_tensor(x) else _to(x, F64)
+    """model.fit_logistic on the device; `x` is cells x columns, or a list of device columns."""
     y = y if torch.is_tensor(y) else _to(np.asarray(y), F64)
+    if not isinstance(x, list):
+        x = list(_to(np.asarray(x, dtype=float).T, F64))
     k = n_cat if cat is not None else 0
-    m = x.shape[1]
+    m = len(x)
     if k:                                    # sorted by category: its sums are sums of slices
         order = torch.argsort(_to(cat, torch.int64), stable=True)
-        x, y = x[order], y[order]
+        x, y = [v[order] for v in x], y[order]
         sizes = np.bincount(cat, minlength=k).tolist()
         code = torch.repeat_interleave(torch.arange(k, device=DEVICE),
                                        torch.tensor(sizes, device=DEVICE))
 
     def by_cat(v):
-        return torch.stack([part.sum(0) for part in torch.split(v, sizes)])
+        return torch.stack([part.sum() for part in torch.split(v, sizes)])
 
     def eta_of(w):
-        eta = x @ w[k:]
-        return eta + w[:k][code] if k else eta
+        eta = w[k] * x[0]
+        for a in range(1, m):
+            eta = torch.add(eta, x[a], alpha=w[k + a])
+        return eta + _to(w[:k])[code] if k else eta
 
     def loss(w):
         return float(_loss_terms(eta_of(w), y).sum()) + 0.5 * ridge * float(w[:k] @ w[:k])
 
-    w = torch.zeros(k + m, device=DEVICE, dtype=F64)
+    w = np.zeros(k + m)                      # the few parameters live on the host
     value = loss(w)
     for _ in range(model.MAX_NEWTON):
         p = torch.sigmoid(eta_of(w))
         r = p - y
-        grad = x.T @ r
-        if k:
-            grad = torch.cat([by_cat(r) + ridge * w[:k], grad])
-        worst = float(grad.abs().max())
-        if worst <= tol:
-            return w.cpu().numpy()
         h = p * (1.0 - p)
-        xh = x * h[:, None]
-        hess = torch.zeros((k + m, k + m), device=DEVICE, dtype=F64)
-        hess[k:, k:] = x.T @ xh
+        xh = [v * h for v in x]
+        upper = [(a, b) for a in range(m) for b in range(a, m)]
+        numbers = torch.stack([(v * r).sum() for v in x]
+                              + [(x[a] * xh[b]).sum() for a, b in upper]).cpu().numpy()
+        grad = numbers[:m]
+        hess = np.zeros((k + m, k + m))
+        for (a, b), v in zip(upper, numbers[m:]):
+            hess[k + a, k + b] = hess[k + b, k + a] = v
         if k:
-            hess[:k, :k] = torch.diag(by_cat(h) + ridge)
-            hess[:k, k:] = by_cat(xh)
-            hess[k:, :k] = hess[:k, k:].T
-        step = np.linalg.solve(hess.cpu().numpy(), grad.cpu().numpy())      # small; on the host
-        w, value = _backtrack(loss, w, -_to(step, F64), value)
+            grad = np.concatenate([by_cat(r).cpu().numpy() + ridge * w[:k], grad])
+            hess[:k, :k] = np.diag(by_cat(h).cpu().numpy() + ridge)
+            for a in range(m):
+                hess[:k, k + a] = hess[k + a, :k] = by_cat(xh[a]).cpu().numpy()
+        worst = np.abs(grad).max()
+        if worst <= tol:
+            return w
+        w, value = _backtrack(loss, w, -np.linalg.solve(hess, grad), value)
     raise model.NotConverged(f"logistic: max |gradient| {worst:.3g} > {tol}")
 
 
@@ -180,8 +188,11 @@ def _rewire(weights, allowed, threshold, rng, type_lin=None, rounds=None):
     if type_lin is not None:
         group = group + 2 * (type_lin[src] * (int(type_lin.max()) + 1) + type_lin[dst])
 
-    occupied = torch.zeros(n * n, dtype=torch.bool, device=DEVICE)
-    occupied[flat] = True
+    # Same proposals and same acceptances as rewire.rewire, but with fixed shapes: a rejected swap
+    # adds 0. Integer index_add is exact, whatever the order.
+    occupied = torch.zeros(n * n, dtype=torch.int8, device=DEVICE)
+    occupied[flat] = 1
+    wanted = torch.zeros(n * n, dtype=torch.int32, device=DEVICE)
     for _ in range(host.ROUNDS if rounds is None else rounds):
         order = torch.argsort(_to(rng.random(len(flat))), stable=True)
         order = order[torch.argsort(group[order], stable=True)]
@@ -189,22 +200,18 @@ def _rewire(weights, allowed, threshold, rng, type_lin=None, rounds=None):
         half = (len(order) - offset) // 2
         i = order[offset:offset + 2 * half:2]
         j = order[offset + 1:offset + 2 * half:2]
-        new_i = src[i] * n + dst[j]
-        new_j = src[j] * n + dst[i]
-        ok = ((group[i] == group[j]) & (src[i] != src[j]) & (dst[i] != dst[j])
-              & allowed[new_i] & allowed[new_j] & ~occupied[new_i] & ~occupied[new_j])
-        i, j, new_i, new_j = i[ok], j[ok], new_i[ok], new_j[ok]
-        _, inverse, counts = torch.unique(torch.cat([new_i, new_j]), return_inverse=True,
-                                          return_counts=True)
-        single = counts[inverse] == 1
-        ok = single[:len(i)] & single[len(i):]
-        i, j, new_i, new_j = i[ok], j[ok], new_i[ok], new_j[ok]
-        occupied[src[i] * n + dst[i]] = False
-        occupied[src[j] * n + dst[j]] = False
-        occupied[new_i] = True
-        occupied[new_j] = True
-        dst_i, dst_j = dst[i], dst[j]
-        dst[i], dst[j] = dst_j, dst_i
+        src_i, src_j, dst_i, dst_j = src[i] * n, src[j] * n, dst[i], dst[j]
+        new_i, new_j = src_i + dst_j, src_j + dst_i
+        ok = ((group[i] == group[j]) & (src_i != src_j) & (dst_i != dst_j)
+              & allowed[new_i] & allowed[new_j] & (occupied[new_i] == 0) & (occupied[new_j] == 0))
+        both, votes = torch.cat([new_i, new_j]), ok.int().repeat(2)
+        wanted.index_add_(0, both, votes)
+        ok = ok & (wanted[new_i] == 1) & (wanted[new_j] == 1)
+        wanted[both] = 0
+        change = ok.to(torch.int8)
+        occupied.index_add_(0, torch.cat([src_i + dst_i, src_j + dst_j]), -change.repeat(2))
+        occupied.index_add_(0, both, change.repeat(2))
+        dst[i], dst[j] = torch.where(ok, dst_j, dst_i), torch.where(ok, dst_i, dst_j)
 
     out = torch.zeros(n * n, dtype=weights.dtype, device=DEVICE)
     out[src * n + dst] = value
@@ -271,9 +278,8 @@ def null_arm(folds, tables, source, cell_fold, sealed, threshold, seeds, type_li
         carried = torch.log1p(rewired.to(F64))
         r = {t: [] for t in tables}
         for hidden, train, z, y, keep, floor, z_train, y_train in ready:
-            x = torch.stack([torch.ones_like(z_train), z_train, carried[train]], 1)
-            beta = fit_logistic(x, y_train.to(F64))
-            del x
+            beta = fit_logistic([torch.ones_like(z_train), z_train, carried[train]],
+                                y_train.to(F64))
             score = beta[0] + beta[1] * z + beta[2] * carried[hidden]
             for t, k in keep.items():
                 r[t].append(float(Ranked(score[k], y[k]).ap()) - floor[t])

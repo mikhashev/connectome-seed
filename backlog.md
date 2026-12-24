@@ -34,6 +34,7 @@ language_cutoff: 2026-09-13
 - **2026-12-24, CC:** After Anti's second review: each finished pair is saved and reused after a stop, the controls accept only a 200-pair reference made by the same code and seed, 50 mixing rounds instead of 20 (the 0.90 gate is unchanged), lowest free memory is recorded; 54 tests pass. Order still to run, each on Mike's word: reference (200), controls (20 + 20), one full-size synthetic pair, then real data.
 - **2026-12-24, CC:** Pipeline ported to the GPU (gpu.py, float64, Mike's standing rule, chat #59); it agrees with the CPU code on small tables, 64 tests pass. The R* reference stays on the CPU. Speed is not measured yet; next is a short GPU measuring run on Mike's word.
 - **2026-12-24, CC:** GPU measuring run at 70a7111 (Mike's word, chat #66): R and AP equal the CPU records on both quarter-size pairs, about 4 minutes a pair; the full-size pair was stopped at the 30-minute limit after its first direction (S moved at least 0.941, S_block 0.694). Records in results/genome/pilot2_step1/probe/. Still to run on Mike's word: reference (200), controls (20 + 20), a complete full-size pair.
+- **2026-12-24, CC:** GPU slowness traced (Mike, chat #69): double-precision BLAS on long tables with 3 columns took 86 % of the device time. Rewritten; the null arm is about 4.7 times faster and both quarter-size pairs give the same numbers to 5e-16.
 - **axis:** knowledge, honesty
 - **filed:** CC · 2026-12-24
 
