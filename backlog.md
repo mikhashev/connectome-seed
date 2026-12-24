@@ -24,6 +24,13 @@ language_cutoff: 2026-09-13
 
 
 
+### PILOT-2-STEP-1-CENTRAL-BRAIN-TRANSFER-CEILING-TIER-1: Tier-1 pre-model measurement of the room between the N1 floor and the between-individual transfer ceiling on the male-cns v1.0 and FlyWire v783 central brain (HIGH, open, 2026-12-24 — ADR-008, accepted by Mike (Connectome seed chat #15, 2026-12-24))
+
+- **Observed.** Pre-registration docs/plans/2026-12-24-pilot2-central-brain-grammar-tier1.md (revision 3) reviewed by Ark, Anti, Johnny and Zcode; no code exists, no connection weight read for it, folds 8 and 9 sealed.
+- **First step:** Write the loader with the seal, the F, C and S arms and the reading rule, with unit tests on tiny hand-made tables; then measure the cost of the synthetic controls of plan section 7 and ask Mike for that run.
+- **axis:** knowledge, honesty
+- **filed:** CC · 2026-12-24
+
 ### STRUCTURAL-MUTANTS-FLYVIS-65-EXTENT-5-PARALLEL-TRACK: 18 graduated hand-crafted structural mutants plus wild-type on flyvis-65 at extent=5 test functional separation across real wiring mutations in parallel with grammar pilots (HIGH, open, 2026-12-04 — Mike (#4 and #17, 2026-12-04) and Zcode (#6): decouple structural mutant measurements from Phase 3 pilots)
 
 - **Observed.** Design specification written in docs/plans/2026-12-04-flyvis65-structural-mutants-extent5.md and generator built in tools/mutants/build_mutants.py (6 sign-pure sub-families x 3 mass-monotonic edge-deletion doses + raw-identical WT, sha256_raw + sha256_lf, .gitattributes * -text); Step 0 runs WT + C2_pos_d3 kill-gate probe via run_individual.py (tools/night/start_night.ps1 already supports -Extent 5 and item #17 VRAM preflight).

@@ -245,3 +245,11 @@ in one sentence and adds nothing. No result value is carried here.
 | **natural fit-failure replication** (**RP1–RP6**) | The registered replication of the natural FF-sel collapse of rule #2.1 on 300 fresh permuted boards of block B's shape; its outcome is the list of labels RP1–RP6 that hold, beside hold/fail lines P1–P5. | the calibration's 99-board reference. | [replication registration](docs/plans/2026-09-29-natural-fit-failure-replication-registration.md) §0, §6, §7 |
 | **male CNS arm** | The animal control of block A: the same test on the Janelia male CNS bank, per optic lobe, read jointly with flyvis-65. | block B (a second block, same bank as A). | [male arm registration](docs/plans/2026-09-26-knockout-regrow-male-cns-arm-registration.md) §0, §4.2, §5 |
 | **GPU instrument** | A separate batched float64 PyTorch/CUDA re-implementation of the BF_r fits, used beside the pinned CPU harness in a hybrid synthetic step; not a rewrite of the CPU instrument. | the registered CPU path of block A and block B. | [GPU instrument registration](docs/plans/2026-09-26-gpu-instrument-registration.md) §0; [README](results/genome/c6/gpu_instrument/README.md) |
+
+## 12. Pilot 2, Step 1: transfer between two animals (added 2026-12-24)
+
+| Term | Meaning | Not to be confused with | Source |
+|---|---|---|---|
+| **AP** (average precision) | The sum over distinct score values, from high to low, of the gain in recall times the precision at that value; tied cells enter together, no interpolation. Its chance level is the edge density. | **AUC**, whose chance level is 0.5 | [Pilot 2 Step 1](docs/plans/2026-12-24-pilot2-central-brain-grammar-tier1.md) §6 |
+| **label-conditional ceiling** | How well one animal's wiring predicts another's, given type labels that were themselves matched partly by wiring. | a lower or an upper bound; **ceiling_block** and **cert**, which are about fitting one block | same, §3 |
+| **room `R`** | AP of the ceiling minus AP of the additive floor, on the same hidden cells. | **R1–R3** (reject criteria) | same, §6 |

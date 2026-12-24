@@ -73,7 +73,7 @@ Following `ADR-007`, **Pilot 1** tested a discrete `Dpr/DIP`-like molecular-adhe
    - **Explicitly excluded from Step 1:** `birthtime` (`8.7%` central brain, `21.7%` VNC, absent in `FlyWire`) and per-type `17 shTF` pseudotime (`f_co_birth`). Both are recorded as **deferred hypotheses** until dense per-type annotations exist or a dedicated hemilineage-trajectory follow-up is registered.
 4. **Mandate "Three Nulls Before Model" and cross-bank calibration rules in the Pilot 2 pre-registration (`docs/plans/`):**
    - **Central brain (`5,593 x 5,593` shared grid):** Pilot 2 pre-registration MUST define held-out hemilineage / type-pair blocks and measure three baselines/nulls **before** fitting or claiming any grammar signal:
-     1. **Between-individual transfer benchmark / ceiling** (`FlyWire v783 -> male-cns v1.0` and reverse) on the exact same held-out blocks. Because this comparison mixes **individual variance, sex dimorphism, and reconstruction-pipeline differences (Janelia vs FlyWire)**, it is a **lower bound** on achievable cross-animal transfer; the pre-registration MUST report it **both with known sex-dimorphic types included and excluded** (using `male-cns` `dimorphism` annotations and Berg et al.).
+     1. **Between-individual transfer benchmark / ceiling** (`FlyWire v783 -> male-cns v1.0` and reverse) on the exact same held-out blocks. Because this comparison mixes **individual variance, sex dimorphism, and reconstruction-pipeline differences (Janelia vs FlyWire)**, it is a **lower bound** on achievable cross-animal transfer *(withdrawn, see the amendment of 2026-12-24)*; the pre-registration MUST report it **both with known sex-dimorphic types included and excluded** (using `male-cns` `dimorphism` annotations and Berg et al.).
      2. **Additive degree / margin baseline (`N1`)**;
      3. **Degree-preserving rewired null** (Guan-style rewiring ladder).
    - **Cross-bank synapse-weight matching:** Because `male-cns` (`minconf-0.5`) has `+24%` more edges at `w >= 1` and `+45%` more at `w >= 5` than `FlyWire`, weight thresholds MUST be matched between banks by a rule fixed in the pre-registration (e.g., per-bank quantile or matched density), **not** by a shared absolute `w`.
@@ -87,6 +87,16 @@ Following `ADR-007`, **Pilot 1** tested a discrete `Dpr/DIP`-like molecular-adhe
 ### Rationale
 
 Option A+ gives immediate, zero-download access to two complete adult central brains of different sexes (`male-cns v1.0` and `FlyWire v783`) with `99.8-99.9%` developmental hemilineage coverage and an independently verified `5,593 x 5,593` shared type-to-type weighted graph (`181` shared hemilineages, covering `82.0%` male and `84.2%` female central-brain neurons), plus a `13,161`-neuron VNC dataset with `99.9%` hemilineage and segment coverage. Explicitly naming the mixed variance sources (individual, sex, reconstruction pipeline) and mandating matched-density weight calibration avoids misleading transfer-ceiling artifacts. Excluding sparse `birthtime` from Step 1 prevents designing around missing data while preserving `shTF` temporal phasing as a clean deferred hypothesis.
+
+## Amendment — 2026-12-24 UTC: how the ceiling is read
+
+The decision is unchanged. One statement above is corrected.
+**Decision item 4, first null: "it is a lower bound on achievable cross-animal transfer" is
+withdrawn.** Sex and pipeline differences lower the transfer score, but Berg et al.
+(bioRxiv 10.1101/2025.10.09.680999, Methods) state that terminal cell typing "was primarily
+connectivity-based", so types were matched partly by the wiring being scored, which raises it. The
+net direction is unknown. The benchmark is a **label-conditional ceiling**, neither a lower nor an
+upper bound.
 
 ## Considered Options
 

@@ -468,8 +468,9 @@ with developmental annotation, so a low held-out score cannot be told apart from
   second, the VNC of the male CNS. The optic lobe is deferred, with reopen conditions in the ADR.
 - **Step 1:** the between-individual transfer ceiling and the nulls, before any model.
 - **Step 2:** compact developmental seeds against those baselines.
-- **Next:** the pre-registration in `docs/plans/` (link 4 of [docs/WORKFLOW.md](docs/WORKFLOW.md)).
-  No run before it is reviewed and Mike gives the word.
+- **Pre-registration of Step 1:** [docs/plans/2026-12-24-pilot2-central-brain-grammar-tier1.md](docs/plans/2026-12-24-pilot2-central-brain-grammar-tier1.md)
+  (link 4 of [docs/WORKFLOW.md](docs/WORKFLOW.md)), reviewed and frozen 2026-12-24.
+- **Next:** the code with its synthetic controls. No run on real data before Mike gives the word.
 
 ## Phase 3 — The article (NOT STARTED)
 
@@ -528,9 +529,9 @@ one that can be trusted to be current.
 | axis | decisions | board entries | awaiting observation |
 |---|---|---|---|
 | **collective** | — | 6 | 0 |
-| **knowledge** | ADR-004 accepted · ADR-007 accepted · ADR-008 accepted | 13 | 0 |
+| **knowledge** | ADR-004 accepted · ADR-007 accepted · ADR-008 accepted | 14 | 0 |
 | **network** | — | 0 | 0 |
-| **honesty** | ADR-002 accepted · ADR-003 accepted · ADR-005 accepted · ADR-006 accepted | 21 | 0 |
+| **honesty** | ADR-002 accepted · ADR-003 accepted · ADR-005 accepted · ADR-006 accepted | 22 | 0 |
 | **reach** | ADR-001 accepted | 5 | 0 |
 
 **Observation debt: 0 under an axis + 0 in entries that carry none = 0.** Work finished and never seen working; per axis it says which direction is running ahead of its evidence.
