@@ -297,6 +297,8 @@ Chosen on synthetic worlds with seeds 100 and 101; no real wiring read, and the 
 
 - **Size looks like the reason, not the network.** `Q / Q*` of `G` alone in the middle and near worlds: `0.36` to `0.76` at half size (seeds 100, 101),
   `0.68` to `0.78` at full size (seed 100, a recipe of the first round). The draws differ between sizes, and there are few of them.
+- **A verdict at full size has not been seen yet.** One middle world (seed 102) was stopped by its time cap in the second animal, and
+  the finished first animal was not saved. That is corrected, with a test. Its times stand: 53 minutes for one animal, so nearly two hours for a world.
 - **Still open: the size of the control worlds.** §8 says a quarter. `controls` refuses to start until this is settled here.
 
 Records: [tuning](../../results/genome/pilot2_step2/tuning/).

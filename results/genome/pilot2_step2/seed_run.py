@@ -75,13 +75,15 @@ def labels(data_root):
     return g, {a: soma.folded(g, t) for a, t in neurons.items()}, neurons, files
 
 
-def one_world(g, centroids, kind, seed, recipe, divisor=4, noise=None, only_true=False, **options):
+def one_world(g, centroids, kind, seed, recipe, divisor=4, noise=None, only_true=False, save=None,
+              **options):
     import study
     import worlds
     animals, _, true = worlds.make_world(kind, g, centroids, seed, divisor, noise)
     if only_true:
         return {"true": true}
-    return dict(study.study(animals, recipe, seed=seed, **options), true=true)
+    keep = save and (lambda r: save(dict(r, true=true)))         # after each animal, not only at the end
+    return dict(study.study(animals, recipe, seed=seed, save=keep, **options), true=true)
 
 
 def _device(name):
@@ -167,8 +169,8 @@ def main(argv=None):
         import seed as net
         g, centroids, _, _ = labels(args.data_root)
         save(one_world(g, centroids, args.kind, args.seed, net.Recipe(**args.recipe),
-                       args.divisor, args.noise, args.only_true, full=args.full, starts=args.starts,
-                       rewirings=args.rewirings, n_boot=args.draws))
+                       args.divisor, args.noise, args.only_true, save, full=args.full,
+                       starts=args.starts, rewirings=args.rewirings, n_boot=args.draws))
     elif args.command == "tune":
         import tuning
         g, centroids, _, _ = labels(args.data_root)

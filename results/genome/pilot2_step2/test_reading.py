@@ -245,3 +245,25 @@ def test_recipe_is_the_one_the_fixed_rule_chose():
         assert len(v["worlds"]) == len(tuning.WORLDS)
     best = max(found, key=lambda name: found[name]["mean_share"])
     assert vars(net.Recipe()) == found[best]["recipe"]
+
+
+def test_a_stopped_world_keeps_the_animal_it_finished(monkeypatch, tmp_path):
+    """A full-size world was stopped in its second animal, and the first, 53 minutes, was lost."""
+    import json
+
+    def stopped(animals, recipe, *, save=None, **_):
+        if save:
+            save({"animals": {"flywire": "finished"}})
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(seed_run, "labels", lambda _: (None, None, None, None))
+    monkeypatch.setattr(seed_run.step1, "pin", lambda: 0)
+    monkeypatch.setattr(seed_run.step1, "limit_threads", lambda: None)
+    monkeypatch.setattr(seed_run.step1, "watch_memory", lambda _: None)
+    monkeypatch.setattr(gpu, "DEVICE", "cpu")
+    monkeypatch.setattr(worlds, "make_world", lambda *_: ([], None, {"flywire": "truth"}))
+    monkeypatch.setattr(study, "study", stopped)
+    with pytest.raises(KeyboardInterrupt):
+        seed_run.main(["world", "--kind", "middle", "--device", "cpu", "--out", str(tmp_path)])
+    kept = json.loads((tmp_path / "world.json").read_text())
+    assert kept["animals"] == {"flywire": "finished"} and kept["true"] == {"flywire": "truth"}
