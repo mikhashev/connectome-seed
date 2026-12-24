@@ -30,6 +30,7 @@ language_cutoff: 2026-09-13
 - **First step:** Write the loader with the seal, the F, C and S arms and the reading rule, with unit tests on tiny hand-made tables; then measure the cost of the synthetic controls of plan section 7 and ask Mike for that run.
 - **2026-12-24, CC:** Code and unit tests written in results/genome/pilot2_step1/ (43 tests pass); no plan section 7 pair and no real data run yet. Next: Mike's word for a short measuring run on quarter-size synthetic pairs. The VNC arm is not implemented.
 - **2026-12-24, CC:** Code reviewed by Anti, Ark and Johnny; findings fixed, 48 tests pass; plan section 7 controls 3 to 5 now also run inside the controls command. Still waiting for Mike's word on the measuring run.
+- **2026-12-24, CC:** Measuring run on quarter-size synthetic pairs at a3d51e6, seed 1000 (Mike's word, chat #50): 724 s in all. Planted pair ROOM (R 0.347 and 0.356; reference mean of 3 pairs 0.337 and 0.351), absent pair NO ROOM (R about 0, p_S 0.12 and 0.13). S moved at least 0.928 of edges against the 0.90 gate; S_block moved only 0.12 to 0.15, so it is a weak null at this size. These pairs do not count towards the controls.
 - **axis:** knowledge, honesty
 - **filed:** CC · 2026-12-24
 

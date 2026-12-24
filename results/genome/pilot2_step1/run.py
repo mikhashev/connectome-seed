@@ -7,7 +7,7 @@
   vnc                 secondary arm, not implemented
 
 CPU budget (plan section 10): at most 28 workers, one BLAS thread each, the process and its
-children pinned to logical CPUs 0-27.
+children pinned to logical CPUs 0-27 and run below normal priority, so other programs go first.
 """
 import argparse
 import ctypes
@@ -25,6 +25,7 @@ DEFAULT_DATA = REPO_ROOT.parent / "connectome-seed-data"
 MAX_WORKERS = 28
 N_CPUS = 28
 DEFAULT_WORKERS = 14
+BELOW_NORMAL = 0x4000        # Windows priority class
 THREAD_VARIABLES = ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS")
 
 
@@ -34,11 +35,15 @@ def limit_threads():
 
 
 def pin(n_cpus=N_CPUS):
-    """Pin this process (children inherit) to logical CPUs 0..n_cpus-1; return the mask in force."""
+    """Pin this process to logical CPUs 0..n_cpus-1 below normal priority; children inherit both.
+
+    Returns the mask in force.
+    """
     wanted = (1 << n_cpus) - 1
     if os.name != "nt":
         allowed = os.sched_getaffinity(0)
         os.sched_setaffinity(0, {c for c in allowed if c < n_cpus})
+        os.nice(5)
         return sum(1 << c for c in os.sched_getaffinity(0))
     from ctypes import wintypes
     k32 = ctypes.WinDLL("kernel32", use_last_error=True)
@@ -55,6 +60,9 @@ def pin(n_cpus=N_CPUS):
 
     read()
     if not k32.SetProcessAffinityMask(handle, wanted & system.value):
+        raise ctypes.WinError(ctypes.get_last_error())
+    k32.SetPriorityClass.argtypes = [wintypes.HANDLE, wintypes.DWORD]
+    if not k32.SetPriorityClass(handle, BELOW_NORMAL):
         raise ctypes.WinError(ctypes.get_last_error())
     read()
     return process.value

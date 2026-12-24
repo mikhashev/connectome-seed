@@ -164,9 +164,10 @@ if os.name == "nt":
     k.GetProcessAffinityMask.argtypes = [ctypes.c_void_p] * 3
     p, s = ctypes.c_size_t(), ctypes.c_size_t()
     k.GetProcessAffinityMask(k.GetCurrentProcess(), ctypes.byref(p), ctypes.byref(s))
-    print(p.value)
+    k.GetPriorityClass.argtypes = [ctypes.c_void_p]
+    print(p.value, k.GetPriorityClass(k.GetCurrentProcess()) == 0x4000)
 else:
-    print(sum(1 << c for c in os.sched_getaffinity(0)))
+    print(sum(1 << c for c in os.sched_getaffinity(0)), os.nice(0) > 0)
 '''
 for n in (run.N_CPUS, 2):
     mask = run.pin(n)
@@ -178,8 +179,9 @@ for n in (run.N_CPUS, 2):
 def test_affinity_is_applied_and_inherited():
     done = subprocess.run([sys.executable, "-c", CHILD, str(HERE)], capture_output=True,
                           text=True, check=True)
-    (all_mask, all_child), (two_mask, two_child) = (
-        [int(v) for v in line.split()] for line in done.stdout.splitlines())
+    rows = [line.split() for line in done.stdout.splitlines()]
+    assert [r[2] for r in rows] == ["True", "True"]            # the child runs below normal
+    (all_mask, all_child), (two_mask, two_child) = ([int(v) for v in r[:2]] for r in rows)
     assert all_mask == all_child == (1 << min(28, os.cpu_count())) - 1
     assert two_mask == two_child == 3
 
