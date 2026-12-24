@@ -189,7 +189,7 @@ degree-preserving rewirings, no verdict.
 ## 10. Budget and run
 
 ADR-006 Tier 1: `0.5-2` days of engineering. CPU only. The run estimate is measured on the synthetic
-animals (16 cores, 32 threads, at most 30 workers) and given to Mike with the
+animals (at most 28 workers, pinned to 14 of the 16 cores; 2 cores stay free) and given to Mike with the
 request to run; nothing runs on real data before his word. Output: a machine record with input hashes, and a `RESULT.md` read by §8 only.
 
 ## 11. What this step cannot say
@@ -215,3 +215,6 @@ Cross-check, revision 3:
 | Ark | region named for both densities; whole-grid counts marked descriptive; seal defined as connection data; lineage companion restricted to unsealed units; `RICH` not comparable with `F`; compound lineages declared |
 | Johnny | interval ends named per direction; `lambda` printed; rewiring grid named; both narrowings of the verdict stated in §11 |
 | Zcode | all annotation counts recomputed independently, no difference |
+
+After the freeze (2026-12-24, before any code ran): §10 CPU budget set by Mike to 14 cores and 28 threads,
+was 30 workers. Nothing in §4 to §8 changes.
