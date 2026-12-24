@@ -11,3 +11,19 @@ and checked that the pipeline answers; it does not count towards the controls of
 
 The reference ran beside the planted pair, and priority was lowered part-way through. Peak memory was not
 recorded.
+
+# GPU measuring run, 2026-12-24
+
+The same two pairs (seed 1000) and one planted pair of full size, code `70a7111`, one GPU process.
+
+| job | seconds | outcome |
+|---|---|---|
+| planted, quarter size, all arms | 245 | ROOM |
+| absent, quarter size, all arms | 242 | NO ROOM |
+| planted, full size | stopped at the agreed 30-minute limit | first direction complete, no verdict |
+
+- `AP(F)`, `R` and the chosen `lambda` equal the CPU records exactly; intervals differ by less than `1e-15`.
+- 50 mixing rounds against 20 changed little: at least `0.931` of strong edges moved, before `0.928`.
+- Full size, first direction: `S` moved at least `0.941`, `S_block` at least `0.694` (`0.13` to `0.15` at
+  quarter size).
+- GPU memory: peak `0.68` GB at quarter size; `5.2` GB seen once at full size, peak not recorded.

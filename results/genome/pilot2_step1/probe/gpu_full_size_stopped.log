@@ -1,0 +1,42 @@
+machine: {'workers': 14, 'affinity_mask': '0xfffffff', 'blas_threads_per_worker': 1, 'logical_cpus': 32, 'command': 'synth-pair', 'seed': 1000, 'device': 'cuda', 'free_memory_gb_start': 37.33876419067383, 'free_memory_gb_min': 37.33876419067383}
+thresholds {'flywire': 5, 'male': 8}; densities on unsealed scored cells {'flywire': 0.011164466293477681, 'male': 0.00989247031299091}
+== mask check flywire_to_male
+fold 0: 1779046 hidden cells, share with a source weight 0.03641
+fold 1: 1525384 hidden cells, share with a source weight 0.03653
+fold 2: 1687402 hidden cells, share with a source weight 0.03701
+fold 3: 1679884 hidden cells, share with a source weight 0.03669
+fold 4: 1706966 hidden cells, share with a source weight 0.03689
+fold 5: 1654863 hidden cells, share with a source weight 0.03722
+fold 6: 1727641 hidden cells, share with a source weight 0.03622
+fold 7: 1730995 hidden cells, share with a source weight 0.03697
+== mask check male_to_flywire
+fold 0: 1779046 hidden cells, share with a source weight 0.04501
+fold 1: 1525384 hidden cells, share with a source weight 0.04539
+fold 2: 1687402 hidden cells, share with a source weight 0.04603
+fold 3: 1679884 hidden cells, share with a source weight 0.04538
+fold 4: 1706966 hidden cells, share with a source weight 0.04568
+fold 5: 1654863 hidden cells, share with a source weight 0.04591
+fold 6: 1727641 hidden cells, share with a source weight 0.04482
+fold 7: 1730995 hidden cells, share with a source weight 0.04596
+== flywire_to_male
+fold 0: lambda 1.0, AP of F at each lambda {0.1: 0.08137015449580391, 1.0: 0.08145339877777488, 10.0: 0.08140540318433608}
+fold 1: lambda 1.0, AP of F at each lambda {0.1: 0.08390363778552277, 1.0: 0.08397630097969648, 10.0: 0.08389281457992227}
+fold 2: lambda 1.0, AP of F at each lambda {0.1: 0.0849513432209107, 1.0: 0.08503741193824042, 10.0: 0.08497876288502072}
+fold 3: lambda 10.0, AP of F at each lambda {0.1: 0.08256422904832969, 1.0: 0.0826418210948134, 10.0: 0.08259036329880784}
+fold 4: lambda 1.0, AP of F at each lambda {0.1: 0.0824552076717974, 1.0: 0.08254858964006517, 10.0: 0.08259384540341334}
+fold 5: lambda 1.0, AP of F at each lambda {0.1: 0.08472510953833738, 1.0: 0.08478844972685977, 10.0: 0.08460039926734017}
+fold 6: lambda 1.0, AP of F at each lambda {0.1: 0.08386069168287683, 1.0: 0.08392644941636641, 10.0: 0.08382778871605345}
+fold 7: lambda 1.0, AP of F at each lambda {0.1: 0.08258792302231627, 1.0: 0.08267742207137559, 10.0: 0.08269885249714366}
+S: share of edges moved, above threshold 0.9409 .. 0.9434, below at least 0.9334
+S_block: share of edges moved, above threshold 0.6939 .. 0.7073, below at least 0.7756
+no_dimorphic: bootstrap interval of R [0.3275, 0.3376], 0 draws dropped
+all: bootstrap interval of R [0.3275, 0.3373], 0 draws dropped
+== male_to_flywire
+fold 0: lambda 1.0, AP of F at each lambda {0.1: 0.08974680969933099, 1.0: 0.08982374019496818, 10.0: 0.08976962833431801}
+fold 1: lambda 1.0, AP of F at each lambda {0.1: 0.09072980960797604, 1.0: 0.09079517358592741, 10.0: 0.0907575475718906}
+fold 2: lambda 1.0, AP of F at each lambda {0.1: 0.09253903767815534, 1.0: 0.09262282211263315, 10.0: 0.0926348343122635}
+fold 3: lambda 1.0, AP of F at each lambda {0.1: 0.09058870658370986, 1.0: 0.09066154973700927, 10.0: 0.0906407797594905}
+fold 4: lambda 1.0, AP of F at each lambda {0.1: 0.08935280809082281, 1.0: 0.08941412669200227, 10.0: 0.08931501671917216}
+fold 5: lambda 1.0, AP of F at each lambda {0.1: 0.09283138720181429, 1.0: 0.09291036765433959, 10.0: 0.09289034932908731}
+fold 6: lambda 10.0, AP of F at each lambda {0.1: 0.0884187211722155, 1.0: 0.08848844211807802, 10.0: 0.08844186584039208}
+fold 7: lambda 1.0, AP of F at each lambda {0.1: 0.09043454604416717, 1.0: 0.09051402851857808, 10.0: 0.09055822458889505}
