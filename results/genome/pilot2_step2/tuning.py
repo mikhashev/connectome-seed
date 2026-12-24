@@ -25,6 +25,11 @@ VARIANTS = {
     "more absent": {**LONG, "absent_per_step": 4096},
     "small codes": {**LONG, "code_sd": 0.1},
     "large codes": {**LONG, "code_sd": 1.0},
+    # second round, named after the first was read: the settings that helped, together
+    "both": {**LONG, "absent_per_step": 4096, "code_sd": 0.1},
+    "both fast": {**LONG, "absent_per_step": 4096, "code_sd": 0.1, "lr": 1e-2},
+    "both fast big": {**LONG, "edges_per_step": 2048, "absent_per_step": 16384, "code_sd": 0.1,
+                      "lr": 1e-2},
 }
 
 
@@ -49,11 +54,11 @@ def gain(animal, recipe, seed):
             "inner_ap": float(np.mean(inner)), "seconds": time.time() - began}
 
 
-def compare(grid, centroids, names, folder, log=print):
+def compare(grid, centroids, names, chosen=None, divisor=4, log=print):
     recipes = {name: net.Recipe(**VARIANTS[name]) for name in names}
     out = {name: {"recipe": vars(r), "worlds": {}} for name, r in recipes.items()}
-    for kind, seed in WORLDS:
-        animals, _, true = worlds.make_world(kind, grid, centroids, seed)
+    for kind, seed in chosen or WORLDS:
+        animals, _, true = worlds.make_world(kind, grid, centroids, seed, divisor)
         for name, recipe in recipes.items():
             found = {}
             for a in animals:

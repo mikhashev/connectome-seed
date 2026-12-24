@@ -47,6 +47,8 @@ def parser():
     one.add_argument("--draws", type=int, default=1000)
     tune = sub.add_parser("tune", parents=[common])
     tune.add_argument("--variants", nargs="+", required=True, help="names in tuning.VARIANTS")
+    tune.add_argument("--worlds", nargs="+", help="kind:seed; default: all of tuning.WORLDS")
+    tune.add_argument("--divisor", type=int, default=4)
     sub.add_parser("controls", parents=[common])
     real = sub.add_parser("real", parents=[common])
     real.add_argument("--allow-real-data", action="store_true",
@@ -170,7 +172,10 @@ def main(argv=None):
     elif args.command == "tune":
         import tuning
         g, centroids, _, _ = labels(args.data_root)
-        save(tuning.compare(g, centroids, args.variants, args.out))
+        chosen = [(k, int(s)) for k, s in (w.split(":") for w in args.worlds or [])]
+        if any(s < TUNING_SEEDS for _, s in chosen):
+            raise SystemExit(f"REFUSED: seeds below {TUNING_SEEDS} belong to the controls")
+        save(tuning.compare(g, centroids, args.variants, chosen, args.divisor))
     elif args.command == "controls":
         _controls(args, save)
     else:
