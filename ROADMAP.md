@@ -5,7 +5,7 @@ lands on (`docs/decisions/`) and the tasks it consists of (`backlog.md`). Dates 
 local day; chat timestamps quoted anywhere in this repository are UTC (this machine is
 UTC+07).
 
-**Last updated 2026-12-05** (`ADR-006` and `ADR-007` landed in `5a2aa72`, followed by Pilot 1 Dpr/DIP Tier-1 solver, hardening #16, and mass-monotonic `extent = 5` structural-mutant generator in `2cc4c6c..2b9885b`; Pilot 1 closed as Tier-1 `FAIL` in `c5093f5`; `5a2aa72` predated the `2cc4c6c` code additions, recorded here without rewriting git history). Before that, 2026-09-28, session close (the knock out and regrow bullet of the ADR-005
+**Last updated 2026-12-24** (`ADR-008` accepted: Pilot 2 moves to the central brain and VNC; see the end of the grammar track). Before that, 2026-12-05 (`ADR-006` and `ADR-007` landed in `5a2aa72`, followed by Pilot 1 Dpr/DIP Tier-1 solver, hardening #16, and mass-monotonic `extent = 5` structural-mutant generator in `2cc4c6c..2b9885b`; Pilot 1 closed as Tier-1 `FAIL` in `c5093f5`; `5a2aa72` predated the `2cc4c6c` code additions, recorded here without rewriting git history). Before that, 2026-09-28, session close (the knock out and regrow bullet of the ADR-005
 paragraph: block A, the male CNS arm and block B run and blind-reviewed; retrospective:
 [docs/retrospectives/2026-09-28-session-close.md](docs/retrospectives/2026-09-28-session-close.md)).
 Before that, 2026-09-25, session close (the ADR-005 paragraph of the grammar track: the
@@ -459,6 +459,18 @@ list grows with every commit.
   - FlyWire-30 stays as provenance: on it the block's targets are cut off from the rest of the
     bank (14 of 64 cells inferable).
 
+**Pilot 2, the active step — [ADR-008](docs/decisions/008-pilot2-central-brain-and-vnc-grammar-substrate.md),
+accepted 2026-12-24.** Pilot 1 closed as Tier-1 `FAIL`
+([RESULT.md](results/genome/c6/rules/pilot1_dpr_dip/RESULT.md)). The gap in point 1 of the idea that
+is closed next: this project has not measured how well one animal's wiring predicts another's on a substrate
+with developmental annotation, so a low held-out score cannot be told apart from biological variance.
+- **Substrate:** the adult central brain, male CNS against FlyWire on their shared cell types;
+  second, the VNC of the male CNS. The optic lobe is deferred, with reopen conditions in the ADR.
+- **Step 1:** the between-individual transfer ceiling and the nulls, before any model.
+- **Step 2:** compact developmental seeds against those baselines.
+- **Next:** the pre-registration in `docs/plans/` (link 4 of [docs/WORKFLOW.md](docs/WORKFLOW.md)).
+  No run before it is reviewed and Mike gives the word.
+
 ## Phase 3 — The article (NOT STARTED)
 
 Written for `Documents/articles`, in English. Its size is set by Phase 2: with a result, an
@@ -516,7 +528,7 @@ one that can be trusted to be current.
 | axis | decisions | board entries | awaiting observation |
 |---|---|---|---|
 | **collective** | — | 6 | 0 |
-| **knowledge** | ADR-004 accepted · ADR-007 accepted | 13 | 0 |
+| **knowledge** | ADR-004 accepted · ADR-007 accepted · ADR-008 accepted | 13 | 0 |
 | **network** | — | 0 | 0 |
 | **honesty** | ADR-002 accepted · ADR-003 accepted · ADR-005 accepted · ADR-006 accepted | 21 | 0 |
 | **reach** | ADR-001 accepted | 5 | 0 |

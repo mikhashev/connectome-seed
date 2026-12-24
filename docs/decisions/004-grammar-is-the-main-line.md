@@ -140,6 +140,17 @@ life as its evaluation) stands on that answer.
 The rest of the 2026-09-20 pause stands: the perturbation ladder, new nights and the other paused
 board entries stay paused.
 
+## Amendment — 2026-12-24 UTC: the main line is staged by ADR-008
+
+[ADR-008](008-pilot2-central-brain-and-vnc-grammar-substrate.md) (accepted by Mike, 2026-12-24)
+stages the main line, point 1 of `idea.md`, on the adult central brain and VNC:
+
+- **Step 1** measures the between-individual transfer ceiling and the null floor.
+- **Step 2** tests compact developmental wiring seeds against those baselines.
+
+ADR-002 step A and the `flyvis-65` structural mutants (ADR-007 item 4) stay separate supporting
+lines. The priority of the grammar track is unchanged.
+
 ## Consequences
 
 - **Positive:** the road to the goal stops depending on any agent's memory of the chat; a

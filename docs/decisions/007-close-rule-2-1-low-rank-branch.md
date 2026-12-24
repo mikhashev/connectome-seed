@@ -106,6 +106,7 @@ All numbers below come directly from committed `RESULT.md` / `summary.json` reco
      layer/column specificity rules rather than dense smooth low-rank matrices.
    - **Pilot 2 — `g-network` Developmental Predictor on `flyvis`:** nonlinear developmental rule
      predicting connectivity from per-type feature codes, tested under Tier-1 dev blocks and nulls.
+     *(Superseded for Pilot 2 by ADR-008 (2026-12-05).)*
    - **Pilot 3 (last) — Hierarchical Modular Grammar:** multi-level module/motif decomposition evaluated
      on fresh Tier-1 dev blocks (never reusing Block A or Block B for tuning).
 4. **Decoupled Parallel Functional Track — Structural Mutants on `flyvis-65`:**
