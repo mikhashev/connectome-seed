@@ -253,3 +253,11 @@ in one sentence and adds nothing. No result value is carried here.
 | **AP** (average precision) | The sum over distinct score values, from high to low, of the gain in recall times the precision at that value; tied cells enter together, no interpolation. Its chance level is the edge density. | **AUC**, whose chance level is 0.5 | [Pilot 2 Step 1](docs/plans/2026-12-24-pilot2-central-brain-grammar-tier1.md) §6 |
 | **label-conditional ceiling** | How well one animal's wiring predicts another's, given type labels that were themselves matched partly by wiring. | a lower or an upper bound; **ceiling_block** and **cert**, which are about fitting one block | same, §3 |
 | **room `R`** | AP of the ceiling minus AP of the additive floor, on the same hidden cells. | **R1–R3** (reject criteria) | same, §6 |
+
+## 13. Pilot 2, Step 2: the developmental seed (added 2026-12-25)
+
+| Term | Meaning | Not to be confused with | Source |
+|---|---|---|---|
+| **seed `G`** | One small network that reads hemilineage, transmitter and soma position of two cell types and returns the log-odds of an edge. | a random-number seed; the **random starts** of a fit | [Pilot 2 Step 2](docs/plans/2026-12-24-pilot2-step2-developmental-seed-tier1.md) §4 |
+| **regrow** | Predict the wiring between two hemilineages after training without it, inside one animal. | **transfer** (Step 1), which reads another animal's wiring | same, §5 |
+| **`R_regrow`** | What a network with a learned code per type gains over `N1` in the regrow test. | **room `R`**, which is between two animals; an upper bound | same, §5 |

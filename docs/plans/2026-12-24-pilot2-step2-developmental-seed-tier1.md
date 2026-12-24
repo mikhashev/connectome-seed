@@ -4,8 +4,8 @@ labels can generate wiring it was never shown.
 
 # Pilot 2, Step 2: a developmental seed for the central brain (Tier 1)
 
-**Status:** DRAFT, revision 4, after review by Anti, Zcode, Ark and Johnny (§12). Not frozen. No code written, nothing fitted, no connection
-weight read for it.
+**Status:** revision 5, **FROZEN** 2026-12-25 on Mike's word (Connectome seed chat #108), after review by Anti, Zcode, Ark and
+Johnny (§12). At the freeze: no code written, nothing fitted, no connection weight read for it.
 **Depends on:** `ADR-005`, `ADR-006`, `ADR-007`, `ADR-008`; grid, folds, masks, seal, edge rule and metric of the
 [Step 1 plan](2026-12-24-pilot2-central-brain-grammar-tier1.md), §4 to §6, unchanged unless stated here.
 
@@ -211,12 +211,14 @@ rewirings with three decays. `RICH+G` takes 48, §6 takes 10. Their time is unkn
 ## 11. Decided, and still open
 
 Mike left the three design questions to consensus (Connectome seed chat #96). All five agents agree on all three.
+Mike decided the fourth: `GEO` stays in the verdict, and a seed that loses only to it is not closed automatically (#108).
 
 | question | consensus |
 |---|---|
 | Labels only, or also a short learned code per type? | labels only |
 | Main test: regrow hidden wiring, or carry the seed over? | regrow; carrying over is reported |
 | The bar | `0.07` |
+| `GEO` in the verdict? | yes, with its own outcome "NO SEED, below degrees" (Mike) |
 
 Open: the rest of the training recipe (optimiser, batches, weight of absent edges, largest epoch) and the noise that gives the
 three `Q*` levels. Both are set on synthetic animals only, after
@@ -233,3 +235,5 @@ the freeze of §1 to §10, and added here as a dated note before the controls of
 | Ark | `R_regrow` and both rooms named; NO SEED split by cause; `GEO-LIN`; one set of draws for all differences; symbols; inputs per arm; position is nearly an address, said openly; repeatability tested first; a failure for lack of power has its own remedy |
 | Johnny | the gain is within one animal, `R` between two; 35 inputs named; arms in the budget named; `MEAN` isolates position inside a lineage from distance between lineages; what 19 rewirings allow |
 | CC, on Ark and Johnny | not taken: 25 rewirings, because they too allow none to reach `q` (`2/26 > 0.05`); a tolerance in the leakage test; aligning coordinates in §6, where only one animal's positions are read |
+
+After the freeze only dated notes are added here.
