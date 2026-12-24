@@ -132,6 +132,17 @@ def test_seal_knows_coarser_male_labels():
     assert sorted(zip(conn.pre.tolist(), conn.post.tolist())) == [(2, 3), (3, 1)]
 
 
+def test_seal_knows_finer_labels():
+    """A label finer than a grid lineage (X_prim against X) is sealed together with that lineage."""
+    whole = next(f"X{i}" for i in range(1000) if G.fold_of(f"X{i}", "B") in G.SEALED_FOLDS)
+    fw = neurons([(1, "ta", whole, "L"), (2, "tb", "B", "R"), (3, "u", "", "L"), (4, "v", "", "L")])
+    male = neurons([(1, "ta", whole, "L"), (2, "tb", "B", "R"),
+                    (3, "u", whole + "_prim", "L"), (4, "v", "", "L")])
+    g = G.build_grid(fw, male)
+    conn = load.aggregate(g, male, [(np.array([3, 4, 3]), np.array([2, 2, 4]), np.array([9, 9, 9]))])
+    assert sorted(zip(conn.pre.tolist(), conn.post.tolist())) == [(2, 3), (3, 1)]   # 3->2 dropped
+
+
 def test_cb_names():
     for name in ("CB0958", "CB0958a", "CB1394_a", "CB0001,CB0002_b"):
         assert G.CB_NAME.fullmatch(name)

@@ -63,6 +63,19 @@ def test_rich_mask_hides_one_direction_only(tiny):
     assert ((upper | upper.T | np.diag(np.diag(full))) == full).all()
 
 
+def test_rich_does_not_train_on_a_hidden_reciprocal(tiny, monkeypatch):
+    """Its zero would mean "not seen", not "no edge"."""
+    grid, _, male, _ = tiny
+    seen, columns = [], P._rich_columns
+    monkeypatch.setattr(P, "_rich_columns",
+                        lambda z, rows, cols, *rest: seen.append((rows, cols)) or columns(
+                            z, rows, cols, *rest))
+    P.fit_rich(male.types(), 5, grid.cell_fold, 0, grid.soma["male"], grid.nt, grid.n_nt)
+    (rows, cols), = seen                                # the training design is the only one built
+    hidden = P.hidden_mask(grid.cell_fold, 0, upper=True)
+    assert len(rows) and not hidden[rows, cols].any() and not hidden[cols, rows].any()
+
+
 @pytest.fixture(scope="module")
 def record(tiny):
     grid, flywire, male, _ = tiny

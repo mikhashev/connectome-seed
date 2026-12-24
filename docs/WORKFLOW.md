@@ -18,6 +18,10 @@ after it.
 5. **Backlog** — `backlog.md`, edited only through `dpc-messenger/tools/backlog/build.py`.
 6. **Code** — `tools/`, `results/.../`. Code and the documents that cite it go in one commit;
    tests run and their exact count reported; the git hooks in `tools/git-hooks/` stay on.
+   **A fix is accepted by its diff and a regression test** (Mike, 2026-12-24, Connectome seed chat #89).
+   The new test must first fail on the old code, because of the error being fixed, and then pass on
+   the corrected code. Whoever sends the fix reports the commit and both outcomes; the reviewer
+   checks the diff and can repeat both runs.
 7. **Run** — CPU or GPU, only on Mike's word, with a time estimate.
 8. **Logs and verdict** — run records plus `RESULT.md`, read strictly by the registered rule.
    Explanations added after the data are labelled exploratory.
