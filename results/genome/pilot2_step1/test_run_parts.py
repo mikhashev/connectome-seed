@@ -32,7 +32,11 @@ def test_signature_follows_code_sizes_and_seed(tmp_path, monkeypatch):
     one = run.signature(([1], 1), 0)
     (tmp_path / "test_a.py").write_text("anything")
     assert run.signature(([1], 1), 0) == one
+    narrow = run.signature(([1], 1), 0, ("b.py",))
     (tmp_path / "a.py").write_text("x = 2")
+    assert run.signature(([1], 1), 0, ("b.py",)) == narrow          # not one of its files
+    (tmp_path / "b.py").write_text("y = 1")
+    assert run.signature(([1], 1), 0, ("b.py",)) != narrow
     assert run.signature(([1], 1), 0) != one
 
 

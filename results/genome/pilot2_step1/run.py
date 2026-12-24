@@ -30,6 +30,7 @@ MAX_WORKERS = 28
 N_CPUS = 28
 DEFAULT_WORKERS = 14
 REFERENCE_PAIRS = 200        # plan section 7
+REFERENCE_CODE = ("reference.py", "synth.py")      # R* depends on nothing else
 GPU_PAIRS = 4                # quarter-size pairs side by side on the one GPU
 BELOW_NORMAL = 0x4000        # Windows priority class
 THREAD_VARIABLES = ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS")
@@ -173,11 +174,11 @@ def _write(folder, name, record):
     partial.replace(folder / name)                # a stop in mid-write leaves no half file
 
 
-def signature(sizes, seed):
-    """What a saved part depends on: the code (tests aside), the synthetic sizes and the seed."""
+def signature(sizes, seed, files=None):
+    """What a saved part depends on: its code (all but the tests, or `files`), sizes and seed."""
     digest = hashlib.sha256(json.dumps([sizes, seed]).encode())
     for path in sorted(HERE.glob("*.py")):
-        if not path.name.startswith(("test_", "conftest")):
+        if path.name in files if files else not path.name.startswith(("test_", "conftest")):
             digest.update(path.name.encode() + path.read_bytes().replace(b"\r\n", b"\n"))
     return digest.hexdigest()
 
@@ -288,7 +289,7 @@ def main(argv=None):
         import synth
         fw, male, _ = _annotation_tables(args.data_root)
         sizes = synth.lineage_sizes(grid.build_grid(fw, male))
-        sign = signature(sizes, args.seed)
+        sign = signature(sizes, args.seed, REFERENCE_CODE)
         found = pipeline.Runner(args.workers).map(_part_task, [
             (args.out / "parts", f"reference_{k:03d}", sign, reference.one_pair,
              (*sizes, args.seed, k)) for k in range(args.pairs)])
@@ -304,7 +305,7 @@ def main(argv=None):
         fw, male, _ = _annotation_tables(args.data_root)
         sizes = synth.lineage_sizes(grid.build_grid(fw, male))
         sign = signature(sizes, args.seed)
-        r_star = read_r_star(args.out, sign)
+        r_star = read_r_star(args.out, signature(sizes, args.seed, REFERENCE_CODE))
         parts = args.out / f"parts_{args.device}"
         # controls 3 to 5 first: they raise on a failure, before the 40 pairs
         checked = _part_task((parts, "checks", sign, _checks_task, (sizes, args.seed, args.device)))

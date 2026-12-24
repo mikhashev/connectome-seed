@@ -327,16 +327,17 @@ def run_direction(grid, target, threshold_t, source, threshold_s, shares, runner
               "label_strata": _strata(folds, grid.is_cb)}
 
     with tempfile.TemporaryDirectory() as folder:
-        _save(folder, cell_fold=cell_fold, sealed=target.sealed, type_lin=grid.type_lin,
-              source=source.dense((cell_fold >= 0) & ~source.sealed))
-        for f, d in enumerate(folds):
+        # the CPU workers read the folder; the GPU path works from memory
+        if DEVICE == "cpu":
+            _save(folder, cell_fold=cell_fold, sealed=target.sealed, type_lin=grid.type_lin,
+                  source=source.dense((cell_fold >= 0) & ~source.sealed))
+        for f, d in enumerate(folds if DEVICE == "cpu" else []):
             la, lb = grid.type_lin[d["rows"]], grid.type_lin[d["cols"]]
             arrays = {name: d[name] for name in ("z_train", "y_train", "y", "F", "C")}
             arrays.update(la=la, lb=lb, keep_all=d["keep"]["all"],
                           keep_no_dimorphic=d["keep"]["no_dimorphic"])
             _save(folder, **{f"{k}{f}": v for k, v in arrays.items()})
-            if DEVICE == "cpu":                      # the workers read them from the folder
-                del d["z_train"], d["y_train"]
+            del d["z_train"], d["y_train"]
 
         for arm, block in (("S", False), ("S_block", True))[:1 if verdict_only else 2]:
             seeds = [[seed, int(block), k] for k in range(n_rewire)]
@@ -461,6 +462,10 @@ def analyse(grid, flywire, male, *, n_rewire=metrics.N_REWIRINGS, n_boot=1000, s
     that fails is recorded as {"error": ...}.
     """
     runner = Runner(1 if DEVICE == "cuda" else workers)
+    if DEVICE == "cuda":
+        import torch
+        torch.cuda.empty_cache()
+        torch.cuda.reset_peak_memory_stats()
     tables = {"flywire": flywire.types(), "male": male.types()}
     cell_fold = grid.cell_fold
     cells = (cell_fold >= 0) & ~np.isin(cell_fold, SEALED_FOLDS)
@@ -476,7 +481,8 @@ def analyse(grid, flywire, male, *, n_rewire=metrics.N_REWIRINGS, n_boot=1000, s
         if DEVICE == "cuda":
             import torch
             record["gpu"] = {"torch": torch.__version__, "name": torch.cuda.get_device_name(),
-                             "peak_reserved_gb": torch.cuda.max_memory_reserved() / 2**30}
+                             "peak_reserved_gb": torch.cuda.max_memory_reserved() / 2**30,
+                             "free_gb_now": torch.cuda.mem_get_info()[0] / 2**30}
 
     pairs = (("flywire", "male"), ("male", "flywire"))
     shares = {}

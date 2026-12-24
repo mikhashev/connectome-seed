@@ -21,6 +21,11 @@ F64 = torch.float64
 BATCH_CELLS = 10_000_000          # bootstrap: draws x cells held at once
 
 
+def release():
+    """Give cached blocks back, so that one stage's cache does not add to the next one's peak."""
+    torch.cuda.empty_cache()
+
+
 def _to(x, dtype=None):
     return torch.as_tensor(np.ascontiguousarray(x), device=DEVICE, dtype=dtype)
 
@@ -88,6 +93,7 @@ def fit_n1(y, mask, lam, tol=model.GRAD_TOL):
 
         diag = torch.cat([all_h[None], rows + lam, cols + lam])
         direction = _cg(matvec, -grad, diag, min(0.1, float(grad.norm())))
+        del h, matvec                       # free n x n before the line search needs it
         x, value = _backtrack(loss, x, direction, value)
     raise model.NotConverged(f"N1: max |gradient| {worst:.3g} > {tol}")
 
@@ -247,6 +253,7 @@ def null_arm(folds, tables, source, cell_fold, sealed, threshold, seeds, type_li
 
     `folds`: per dev fold a dict with F (hidden), z_train, y_train, y and keep[table].
     """
+    release()
     weights = _to(source)
     allowed = _to(((cell_fold >= 0) & ~sealed).ravel())
     lin = None if type_lin is None else _to(type_lin)
@@ -257,17 +264,16 @@ def null_arm(folds, tables, source, cell_fold, sealed, threshold, seeds, type_li
         z, y = _to(d["F"], F64), _to(d["y"])
         keep = {t: _to(d["keep"][t]) for t in tables}
         floor = {t: float(Ranked(z[k], y[k]).ap()) for t, k in keep.items()}
-        x = torch.ones((len(train), 3), device=DEVICE, dtype=F64)
-        x[:, 1] = _to(d["z_train"], F64)
-        ready.append((hidden, train, z, y, keep, floor, x, _to(d["y_train"], F64)))
+        ready.append((hidden, train, z, y, keep, floor, _to(d["z_train"], F64), _to(d["y_train"])))
     out = []
     for seed in seeds:
         rewired, moved = _rewire(weights, allowed, threshold, np.random.default_rng(seed), lin)
         carried = torch.log1p(rewired.to(F64))
         r = {t: [] for t in tables}
-        for hidden, train, z, y, keep, floor, x, y_train in ready:
-            x[:, 2] = carried[train]
-            beta = fit_logistic(x, y_train)
+        for hidden, train, z, y, keep, floor, z_train, y_train in ready:
+            x = torch.stack([torch.ones_like(z_train), z_train, carried[train]], 1)
+            beta = fit_logistic(x, y_train.to(F64))
+            del x
             score = beta[0] + beta[1] * z + beta[2] * carried[hidden]
             for t, k in keep.items():
                 r[t].append(float(Ranked(score[k], y[k]).ap()) - floor[t])
@@ -277,6 +283,7 @@ def null_arm(folds, tables, source, cell_fold, sealed, threshold, seeds, type_li
 
 def bootstrap_r(folds, multiplicities):
     """metrics.bootstrap_r on the device, many draws at once."""
+    release()
     mult = _to(multiplicities, torch.int64)
     total = torch.zeros(len(mult), device=DEVICE, dtype=F64)
     for y, f, c, a, b in folds:
