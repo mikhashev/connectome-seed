@@ -237,3 +237,20 @@ the freeze of §1 to §10, and added here as a dated note before the controls of
 | CC, on Ark and Johnny | not taken: 25 rewirings, because they too allow none to reach `q` (`2/26 > 0.05`); a tolerance in the leakage test; aligning coordinates in §6, where only one animal's positions are read |
 
 After the freeze only dated notes are added here.
+
+### Note of 2026-12-25: how the code reads this plan
+
+Written before any fit on synthetic worlds or real wiring. Code: [pilot2_step2](../../results/genome/pilot2_step2/README.md).
+
+- **A network is not refitted after its decay and epoch are chosen.** The budget of §9 counts three trainings per fit and
+  leaves none for a refit. So the networks never train on the inner fold, while `F` and `GEO` are refitted with it, as in Step 1. This can only
+  hold `G` back, by about one eighth of the training cells.
+- **An epoch** is a number of steps set by the number of training cells, never by the wiring; each step draws edges and absent
+  cells at random.
+- **Weight decay** is added to the gradient (an L2 penalty) and applies to all learned numbers.
+- **Fusions** (`N1+G`, `RICH+G`) are logistic fits on the inner fold, on top of an `N1` or `RICH` that has not seen that fold
+  either. `N1+G` has five starts, those of `G`.
+- **`GEO-LIN`** chooses its `lambda` like `N1`, on the inner fold.
+- **Synthetic worlds** contain scored types only. Both animals of a world share one rule and differ in positions, noise and density.
+- **Tuning** uses worlds with seeds from 100 on; the controls use seeds 0 to 4.
+- **Leakage and repeatability** are bitwise on the GPU in the unit tests, on a tiny world, so no CPU fallback is expected.

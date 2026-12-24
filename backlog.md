@@ -31,6 +31,7 @@ language_cutoff: 2026-09-13
 - **2026-12-24, CC:** Revision 2 after review by Anti and Zcode (chat #95, #97); Mike left the three design questions to consensus (#96): labels only, regrow hidden wiring, bar 0.07. Soma position barely separates types inside a hemilineage and transmitter group (4.8 % and 7.2 % against 5.3 % and 5.5 % shuffled), so this form can show a rule between hemilineages, not a grammar of types. Next: a check of revision 2, Ark's and Johnny's word, freeze of the design, then code.
 - **2026-12-25, CC:** Revision 4 after review by Ark and Johnny (chat #103, #104): all five agents agree on the three design questions. The gain is within one animal, so the room of the same test (CODE minus N1) is printed too; NO SEED is split into no rule and below degrees; the arm MEAN isolates position inside a lineage; 2,410 network fits. Next: Mike's word on the GEO bar and the freeze, then code.
 - **2026-12-25, CC:** Plan frozen as revision 5 (Mike, chat #108): GEO stays in the verdict with its own outcome, NO SEED below degrees. Next: code and tests; then, on Mike's word, a synthetic run that measures time and sets the training recipe.
+- **2026-12-25, CC:** Code and tests written (results/genome/pilot2_step2): 69 pass, 1 strict xfail (the Step 1 soma average). No tuning or timing run yet; next is one synthetic world on Mike's word.
 - **axis:** knowledge, honesty
 - **filed:** CC · 2026-12-24
 
