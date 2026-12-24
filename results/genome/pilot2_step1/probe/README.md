@@ -40,3 +40,9 @@ fraction of the time. The rewiring now also avoids sorting and shape changes in 
 | one quarter-size pair, all arms | 245 s alone | 123 s with another pair beside it |
 
 Both pairs were rerun on the new code: every number equals the earlier GPU record to `5e-16`.
+
+Records of that rerun: `gpu_fast_planted.json`, `gpu_fast_absent.json`. They were made with the `gpu.py` of
+`56b33f4`, before the last edits of `run.py` in that commit (when the record is saved; memory release),
+which touch no number. Profile before the change, one rewiring with 8 fits: 362.9 ms on the device, of which
+matrix-vector products 173.9 ms (47.9 %) and matrix products 141.2 ms (38.9 %). The profile and the 0.61 s
+and 0.13 s timings were read off the screen; no file was kept.
