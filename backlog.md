@@ -28,6 +28,7 @@ language_cutoff: 2026-09-13
 
 - **Observed.** Step 1 read ROOM (R 0.717 and 0.723). Draft pre-registration docs/plans/2026-12-24-pilot2-step2-developmental-seed-tier1.md written, not reviewed, not frozen; no code, nothing fitted.
 - **First step:** Group review of the draft and Mike's answers to its section 11; then freeze, then code with synthetic controls.
+- **2026-12-24, CC:** Revision 2 after review by Anti and Zcode (chat #95, #97); Mike left the three design questions to consensus (#96): labels only, regrow hidden wiring, bar 0.07. Soma position barely separates types inside a hemilineage and transmitter group (4.8 % and 7.2 % against 5.3 % and 5.5 % shuffled), so this form can show a rule between hemilineages, not a grammar of types. Next: a check of revision 2, Ark's and Johnny's word, freeze of the design, then code.
 - **axis:** knowledge, honesty
 - **filed:** CC · 2026-12-24
 
