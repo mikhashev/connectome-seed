@@ -351,17 +351,20 @@ def left_right(grid, connections, threshold, runner, log):
     return out
 
 
-def companion(grid, target, threshold_t, source, threshold_s):
+def companion(grid, target, threshold_t, source, threshold_s, log=print):
     """Edge density between whole hemilineages over all their neurons; F and C by Spearman.
 
     Clarification: a neuron pair is an edge at the animal's own threshold; density = edges /
     (neurons in a x neurons in b); F is N1 on those fractions with lambda 1, C the fusion with
-    log1p of the source's summed synapses between the two hemilineages.
+    log1p of the source's summed synapses between the two hemilineages. Hemilineages whose name is
+    missing from either animal are left out, and counted in the record.
     """
     edges, _, sizes = target.lineage(threshold_t)
-    _, synapses, _ = source.lineage(threshold_s)
+    _, synapses, source_sizes = source.lineage(threshold_s)
     pairs = np.outer(sizes, sizes)
-    usable = (pairs > 0) & ~edges.sealed
+    named = (sizes > 0) & (source_sizes > 0)
+    log(f"lineage companion: {int(named.sum())} of {len(named)} hemilineages named in both animals")
+    usable = np.outer(named, named) & ~edges.sealed
     density = edges.dense(~edges.sealed) / np.maximum(pairs, 1)
     f_rho, c_rho = [], []
     for f in DEV_FOLDS:
@@ -375,7 +378,8 @@ def companion(grid, target, threshold_t, source, threshold_s):
             beta, model.fusion_columns(z_hidden, synapses.cells(hidden)))
         f_rho.append(spearmanr(z_hidden, density[hidden]).statistic)
         c_rho.append(spearmanr(fused, density[hidden]).statistic)
-    return {"spearman_F": float(np.mean(f_rho)), "spearman_C": float(np.mean(c_rho))}
+    return {"spearman_F": float(np.mean(f_rho)), "spearman_C": float(np.mean(c_rho)),
+            "lineages": int(named.sum())}
 
 
 def analyse(grid, flywire, male, *, n_rewire=metrics.N_REWIRINGS, n_boot=1000, seed=0, workers=1,
@@ -425,7 +429,7 @@ def analyse(grid, flywire, male, *, n_rewire=metrics.N_REWIRINGS, n_boot=1000, s
         return record
     animals = {"flywire": flywire, "male": male}
     record["lineage_companion"] = {
-        f"{s}_to_{t}": companion(grid, animals[t], threshold[t], animals[s], threshold[s])
+        f"{s}_to_{t}": companion(grid, animals[t], threshold[t], animals[s], threshold[s], log)
         for s, t in (("flywire", "male"), ("male", "flywire"))}
     if with_left_right:
         record["left_right"] = {a: left_right(grid, animals[a], threshold[a], runner, log)

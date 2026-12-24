@@ -1,8 +1,9 @@
 """Connection data -> summed counts, with the Tier-2 seal enforced here (plan sections 4, 5, 7.4).
 
 Clarification of the plan: sealed data is dropped while aggregating, twice over:
-  * a neuron pair whose own two hemilineage labels form a sealed unit (this covers types outside
-    the scored grid and minority neurons of a scored type, and the lineage companion);
+  * a neuron pair for which any lineage the two neurons may belong to forms a sealed unit (see
+    `possible_lineages`; this covers types outside the scored grid, minority neurons of a scored
+    type, male labels spelled differently from FlyWire's, and the lineage companion);
   * a whole type cell whose unit (by the two type labels) is sealed.
 What remains is held in `Sealed` tables. Their two accessors (`dense`, `cells`) are the only way to
 read values, and both raise SealError on a request that touches a sealed cell. Every arm uses them.
@@ -94,14 +95,40 @@ def _lineage_index(grid, neurons):
     return np.array([index.get(x, -1) for x in neurons["lineage"]], dtype=np.int64)
 
 
+def possible_lineages(grid, neurons):
+    """neurons x grid lineages, bool: the hemilineages a neuron may belong to, for the seal.
+
+    Units are named by FlyWire labels, and the male table spells some of them more coarsely (LB0
+    for LB0_anterior, LB3 for LB3__prim). So a neuron counts under its own label, under the lineage
+    of its type if that is scored, and otherwise under every grid lineage that is absent from this
+    animal's labels and extends the neuron's label by "_...". Doubt drops the pair.
+    """
+    own = _lineage_index(grid, neurons)
+    out = np.zeros((len(own), len(grid.lineages)), dtype=bool)
+    out[own >= 0, own[own >= 0]] = True
+    type_lin = dict(zip(grid.types, grid.type_lin))
+    by_type = np.array([type_lin.get(t, -1) for t in neurons["type"]], dtype=np.int64)
+    out[by_type >= 0, by_type[by_type >= 0]] = True
+    labels = set(neurons["lineage"]) - {""}
+    for k, name in enumerate(grid.lineages):
+        if name not in labels:
+            coarse = {x for x in labels if name.startswith(x + "_")}
+            out[(by_type < 0) & np.isin(neurons["lineage"], list(coarse)), k] = True
+    return out
+
+
 def aggregate(grid, neurons, batches):
     """`batches` yields (pre_id, post_id, weight) arrays; rows may repeat a pair (per neuropil)."""
     ids = neurons["id"]
     order = np.argsort(ids)
     sorted_ids = ids[order]
-    lin = _lineage_index(grid, neurons)
-    sealed_unit = np.isin(grid.unit_fold, SEALED_FOLDS)
     n = len(ids)
+    # Neurons with the same set of possible lineages share a class; a pair of classes is sealed
+    # if any combination of their lineages is.
+    sets, kind = np.unique(possible_lineages(grid, neurons), axis=0, return_inverse=True)
+    kind = kind.ravel()
+    sets = sets.astype(np.int64)
+    sealed_kinds = sets @ np.isin(grid.unit_fold, SEALED_FOLDS).astype(np.int64) @ sets.T > 0
 
     def index_of(x):
         pos = np.minimum(np.searchsorted(sorted_ids, x), n - 1)
@@ -112,10 +139,7 @@ def aggregate(grid, neurons, batches):
         i, j = index_of(pre), index_of(post)
         keep = (i >= 0) & (j >= 0)
         i, j, w = i[keep], j[keep], np.asarray(w)[keep]
-        a, b = lin[i], lin[j]
-        both = (a >= 0) & (b >= 0)
-        drop = np.zeros(len(i), dtype=bool)
-        drop[both] = sealed_unit[a[both], b[both]]
+        drop = sealed_kinds[kind[i], kind[j]]
         keys.append(i[~drop] * n + j[~drop])
         weights.append(w[~drop].astype(np.int64))
     key = np.concatenate(keys) if keys else np.zeros(0, np.int64)

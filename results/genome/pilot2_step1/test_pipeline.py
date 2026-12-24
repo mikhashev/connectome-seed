@@ -105,7 +105,7 @@ def test_worker_processes_give_the_same_numbers(tiny):
 
 def test_controls_tally():
     def rec(verdict, lo, hi, p):
-        t = {"no_dimorphic": {"interval": [lo, hi], "S": {"p": p}}}
+        t = {"no_dimorphic": {"interval": [lo, hi], "R": (lo + hi) / 2, "S": {"p": p}}}
         return {"reading": {"no_dimorphic": {"verdict": verdict}},
                 "directions": {"a": {"tables": t}, "b": {"tables": t}}}
 

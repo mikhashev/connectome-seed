@@ -109,6 +109,8 @@ def check_controls(planted, absent, r_star):
             and all(entry(r, d)["interval"][1] < 0.05 for d in directions) for r in absent),
         "absent_p_passes": {d: sum(entry(r, d)["S"]["p"] <= 0.05 for r in absent)
                             for d in directions},
+        # not a gate; a strongly negative value would pass NO ROOM and still mean a fault
+        "absent_mean_r": {d: sum(entry(r, d)["R"] for r in absent) / 20 for d in directions},
     }
     passed = (all(r_star[d] >= 0.15 for d in directions)
               and all(v >= 17 for v in counts["planted_contains_r_star"].values())

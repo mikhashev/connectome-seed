@@ -108,6 +108,8 @@ def ap(score, y):
     values, code = np.unique(np.round(score, 6), return_inverse=True)
     hits = np.bincount(code, weights=y)[::-1]
     cells = np.bincount(code)[::-1]
+    if not hits.sum():
+        raise ValueError("reference AP: no positive cell")
     return float((hits * np.cumsum(hits) / np.cumsum(cells)).sum() / hits.sum())
 
 

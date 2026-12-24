@@ -115,3 +115,24 @@ def test_annotation_counts_of_the_plan():
     assert G.build_grid(fw, male).counts() == {
         "types": 5593, "scored_types": 4112, "lineages": 168, "units": 14196,
         "dimorphic_scored": 48}
+
+
+def test_seal_knows_coarser_male_labels():
+    """Male tables write LB0 where FlyWire writes LB0_anterior; the pair is sealed all the same."""
+    fine = next(f"X{i}_anterior" for i in range(1000) if G.fold_of(f"X{i}_anterior", "B") in (8, 9))
+    coarse = fine[:-len("_anterior")]
+    fw = neurons([(1, "ta", fine, "L"), (2, "tb", "B", "R"), (3, "u", "", "L"), (4, "v", "", "L")])
+    male = neurons([(1, "ta", "putative_primary", "L"), (2, "tb", "B", "R"),
+                    (3, "u", coarse, "L"), (4, "v", "", "L")])
+    g = G.build_grid(fw, male)
+    batch = (np.array([3, 4, 1, 3]), np.array([2, 2, 2, 4]), np.array([9, 9, 9, 9]))
+    conn = load.aggregate(g, male, [batch])
+    # 3->2: coarse label; 1->2: lineage known only through the type. The other two are open.
+    assert sorted(zip(conn.pre.tolist(), conn.post.tolist())) == [(2, 3), (3, 1)]
+
+
+def test_cb_names():
+    for name in ("CB0958", "CB0958a", "CB1394_a", "CB0001,CB0002_b"):
+        assert G.CB_NAME.fullmatch(name)
+    for name in ("CB12", "LAL001", "CB0958x1"):
+        assert not G.CB_NAME.fullmatch(name)

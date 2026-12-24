@@ -20,8 +20,8 @@ SEALED_FOLDS = (8, 9)
 LABEL_SHARE = 0.8
 UNSCORED_LABELS = frozenset({"", "putative_primary", "primary", "no_lineage"})
 DIMORPHIC = frozenset({"sexually dimorphic", "potentially sexually dimorphic"})
-# Clarification: "CB#### names" includes the letter-suffixed (CB0958a) and comma-joined forms.
-CB_NAME = re.compile(r"CB\d{4}[a-z]*(,\s*CB\d{4}[a-z]*)*")
+# Clarification: "CB#### names" includes suffixed (CB0958a, CB1394_a) and comma-joined forms.
+CB_NAME = re.compile(r"CB\d{4}_?[a-z]*(,\s*CB\d{4}_?[a-z]*)*")
 
 # Voxel sizes in nm, to put soma positions of both banks into nanometres.
 FLYWIRE_VOXEL = (4.0, 4.0, 40.0)
