@@ -24,6 +24,13 @@ language_cutoff: 2026-09-13
 
 
 
+### PILOT-2-STEP-2-DEVELOPMENTAL-SEED-TIER-1: Tier-1 test of a compact seed that reads only hemilineage, soma position and neurotransmitter and must regrow hidden central-brain wiring (HIGH, open, 2026-12-24 — ADR-008 Step 2, Mike (Connectome seed chat #92, 2026-12-24))
+
+- **Observed.** Step 1 read ROOM (R 0.717 and 0.723). Draft pre-registration docs/plans/2026-12-24-pilot2-step2-developmental-seed-tier1.md written, not reviewed, not frozen; no code, nothing fitted.
+- **First step:** Group review of the draft and Mike's answers to its section 11; then freeze, then code with synthetic controls.
+- **axis:** knowledge, honesty
+- **filed:** CC · 2026-12-24
+
 ### PILOT-2-STEP-1-CENTRAL-BRAIN-TRANSFER-CEILING-TIER-1: Tier-1 pre-model measurement of the room between the N1 floor and the between-individual transfer ceiling on the male-cns v1.0 and FlyWire v783 central brain (HIGH, open, 2026-12-24 — ADR-008, accepted by Mike (Connectome seed chat #15, 2026-12-24))
 
 - **Observed.** Pre-registration docs/plans/2026-12-24-pilot2-central-brain-grammar-tier1.md (revision 3) reviewed by Ark, Anti, Johnny and Zcode; no code exists, no connection weight read for it, folds 8 and 9 sealed.

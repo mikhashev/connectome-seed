@@ -475,7 +475,8 @@ with developmental annotation, so a low held-out score cannot be told apart from
 - **Step 1 result, 2026-12-24: `ROOM`** ([RESULT.md](results/genome/pilot2_step1/real/RESULT.md)). `AP` rises
   from `0.03` (connection counts of each type) to `0.75` when the other animal's wiring is known; `R` is
   `0.717` and `0.723`. The ceiling is label-conditional: part of the type names come from wiring.
-- **Next:** the pre-registration of Step 2. Not done in Step 1: the VNC arm (secondary, no verdict).
+- **Next:** the pre-registration of Step 2, a compact seed that reads only developmental labels:
+  [draft](docs/plans/2026-12-24-pilot2-step2-developmental-seed-tier1.md), in review, not frozen. Not done in Step 1: the VNC arm (secondary, no verdict).
 
 ## Phase 3 — The article (NOT STARTED)
 
@@ -534,9 +535,9 @@ one that can be trusted to be current.
 | axis | decisions | board entries | awaiting observation |
 |---|---|---|---|
 | **collective** | — | 6 | 0 |
-| **knowledge** | ADR-004 accepted · ADR-007 accepted · ADR-008 accepted | 14 | 0 |
+| **knowledge** | ADR-004 accepted · ADR-007 accepted · ADR-008 accepted | 15 | 0 |
 | **network** | — | 0 | 0 |
-| **honesty** | ADR-002 accepted · ADR-003 accepted · ADR-005 accepted · ADR-006 accepted | 22 | 0 |
+| **honesty** | ADR-002 accepted · ADR-003 accepted · ADR-005 accepted · ADR-006 accepted | 23 | 0 |
 | **reach** | ADR-001 accepted | 5 | 0 |
 
 **Observation debt: 0 under an axis + 0 in entries that carry none = 0.** Work finished and never seen working; per axis it says which direction is running ahead of its evidence.

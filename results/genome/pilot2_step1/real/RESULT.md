@@ -44,6 +44,9 @@ Command: `run.py real --allow-real-data --device cuda --seed 0`, 820 s, on Mike'
 
 - `S_block` moved only `0.49` to `0.51` of the strong edges at the least, so about half of the real
   wiring may remain in it. Its value may be too high for "lineage structure alone".
+- `RICH` uses the soma position of a type averaged over both hemispheres. `4,039` (FlyWire) and `3,985` (male) of
+  the `4,112` scored types have somas on both sides, so most positions fall near the midline and the distance
+  loses its left-right part. `RICH` may be too low. Found on 2026-12-24 after the run; the verdict does not read it.
 - The lineage companion covers the `157` hemilineages named in both animals.
 - The left/right arm splits the weights by side and has another edge density, so its `AP` is not directly
   comparable with the between-animal `AP(C)`.
