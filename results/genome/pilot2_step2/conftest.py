@@ -18,6 +18,7 @@ import soma  # noqa: E402
 import synth  # noqa: E402
 import worlds  # noqa: E402
 
+TINY_DENSITY = {"flywire": (0.03, 0.08), "male": (0.035, 0.09)}
 QUICK = net.Recipe(edges_per_step=64, absent_per_step=192, cells_per_step=2000, max_epochs=3)
 
 
@@ -44,7 +45,7 @@ def tiny_labels():
 @pytest.fixture
 def tiny_world(tiny_labels, device, monkeypatch):
     """A planted world on all tiny types, denser than real so that every fold has edges, and with
-    noise enough for the rewiring to find room (at 0.1 whole blocks fill up and 47 % move)."""
-    monkeypatch.setattr(synth, "DENSITY", {"flywire": (0.03, 0.08), "male": (0.035, 0.09)})
+    noise enough for the rewiring to find room (at 0.1 whole blocks fill up)."""
+    monkeypatch.setattr(synth, "DENSITY", TINY_DENSITY)
     grid, centroids, _ = tiny_labels
-    return worlds.make_world("clear", grid, centroids, 1.0, 1, divisor=1)
+    return worlds.make_world("clear", grid, centroids, 1, divisor=1, noise=0.8)

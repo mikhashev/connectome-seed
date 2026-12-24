@@ -25,11 +25,16 @@ def _sides(animal, fold, full):
     return out
 
 
-def one_animal(animal, recipe, *, seed, mult, full=True, starts=arms.N_STARTS,
+def prepare(animal, seed, full, rewirings):
+    """Everything that can refuse the data, before any fit: (hidden cells per fold, S, moved)."""
+    return ([_sides(animal, f, full) for f in DEV_FOLDS],
+            *(arms.rewired_tables(animal, seed, rewirings) if rewirings else ([], [])))
+
+
+def one_animal(animal, ready, recipe, *, seed, mult, full=True, starts=arms.N_STARTS,
                rewirings=arms.N_REWIRINGS, log=print):
     started = time.time()
-    sides = [_sides(animal, f, full) for f in DEV_FOLDS]         # stops here before any score
-    tables, moved = arms.rewired_tables(animal, seed, rewirings) if rewirings else ([], [])
+    sides, tables, moved = ready
     folds, null = [], []
     for f in DEV_FOLDS:
         fit = arms.fit_fold(animal, f, recipe, seed, full, starts)
@@ -67,8 +72,9 @@ def study(animals, recipe, *, seed=0, n_boot=1000, full=True, starts=arms.N_STAR
     mult = metrics.bootstrap_draws(len(grid.lineages), n_boot, np.random.default_rng([seed, 4]))
     record = {"grid": grid.counts(), "recipe": vars(recipe), "seed": seed, "n_boot": n_boot,
               "thresholds": {a.name: a.threshold for a in animals}, "animals": {}}
-    for a in animals:
-        record["animals"][a.name] = one_animal(a, recipe, seed=seed, mult=mult, full=full,
+    ready = [prepare(a, seed, full, rewirings) for a in animals]
+    for a, r in zip(animals, ready):
+        record["animals"][a.name] = one_animal(a, r, recipe, seed=seed, mult=mult, full=full,
                                                starts=starts, rewirings=rewirings, log=log)
         if save:
             save(record)

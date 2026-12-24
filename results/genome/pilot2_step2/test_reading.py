@@ -8,7 +8,7 @@ import reading
 import seed_run
 import study
 import worlds
-from conftest import QUICK
+from conftest import QUICK, TINY_DENSITY
 
 
 def test_p_value_needs_19():
@@ -75,7 +75,7 @@ def test_draws_are_those_of_step_1_and_starts_are_not_averaged(tiny_labels, devi
 
 
 def test_whole_study_on_a_tiny_world(tiny_world):
-    animals, truth, blurred = tiny_world
+    animals, _, true = tiny_world
     saved = []
     out = study.study(animals, QUICK, n_boot=20, starts=2, save=lambda r: saved.append(sorted(r)),
                       log=lambda _: None)
@@ -89,23 +89,60 @@ def test_whole_study_on_a_tiny_world(tiny_world):
             t["AP"]["G"]["mean"] - t["AP"]["F"]["mean"])
     assert set(out["carry"]) == {"flywire_to_male", "male_to_flywire"}
     assert "reading" in saved[2] and "carry" not in saved[2]     # the outcome is saved first
-    true = worlds.true_gain(animals, truth, blurred)
-    assert all(v["Q*"] > 0 for v in true.values())
+    assert all(true[a.name]["Q*"] > 0 for a in animals)
 
 
 @pytest.mark.parametrize("kind", worlds.KINDS)
-def test_worlds_hold_the_seal_and_the_density(tiny_labels, device, kind):
+def test_worlds_hold_the_seal_and_the_density(tiny_labels, device, kind, monkeypatch):
+    monkeypatch.setattr(worlds.synth, "DENSITY", TINY_DENSITY)
     grid, centroids, _ = tiny_labels
-    animals, truth, blurred = worlds.make_world(kind, grid, centroids, 0.5, 0, divisor=2)
-    assert (blurred is not None) == (kind in worlds.PLANTED)
+    animals, truth, true = worlds.make_world(kind, grid, centroids, 0, divisor=1, noise=0.5)
+    assert ("position_gain" in true["male"]) == (kind in worlds.PLANTED)
     for a in animals:
-        assert a.grid.n == 70 and a.table.sealed.any()
+        assert a.grid.n == 140 and a.table.sealed.any()
         assert np.isfinite(truth[a.name]).all()
     a = animals[0]
     if kind == "lineages":                          # one density per ordered pair of lineages
         lin = a.grid.type_lin
         block = truth["flywire"][np.ix_(lin == 1, lin == 2)]
         assert np.ptp(block) < 1e-5
+
+
+def test_noise_is_found_for_a_target(tiny_world):
+    animals, truth, true = tiny_world
+    a = animals[0]
+    shake = np.random.default_rng(0).logistic(size=truth[a.name].shape)
+
+    def wired(noise):
+        w = worlds.synth._weights(truth[a.name] + noise * shake, TINY_DENSITY[a.name],
+                                  np.random.default_rng(1))
+        return a.with_table(type(a.table)(w, a.table.sealed))
+
+    noise = worlds._find_noise(wired, truth[a.name], 0.2)
+    assert abs(worlds.true_gain(wired(noise), truth[a.name])["Q*"] - 0.2) <= worlds.TOLERANCE
+    with pytest.raises(worlds.NoWorld):
+        worlds._find_noise(wired, truth[a.name], 1.0)
+
+
+def test_a_refused_rule_is_drawn_anew_and_counted(tiny_labels, monkeypatch):
+    grid, centroids, _ = tiny_labels
+    answers = [worlds.NoWorld("no"), (["animals"], {}, {"flywire": 1})]
+
+    def draw(*_):
+        answer = answers.pop(0)
+        if isinstance(answer, Exception):
+            raise answer
+        return answer
+
+    monkeypatch.setattr(worlds, "_one_draw", draw)
+    assert worlds.make_world("clear", grid, centroids, 0)[2] == {"flywire": 1, "refused": ["no"]}
+    monkeypatch.setattr(worlds, "_one_draw", lambda *_: _refuse())
+    with pytest.raises(worlds.NoWorld, match="30 rules refused"):
+        worlds.make_world("clear", grid, centroids, 0)
+
+
+def _refuse():
+    raise worlds.NoWorld("no")
 
 
 def record(outcome, label=None, geo=0.1, gap=(-0.1, 0.1), value=-0.05):
@@ -150,8 +187,43 @@ def test_real_data_and_controls_are_refused(monkeypatch, tmp_path):
         with pytest.raises(SystemExit, match="REFUSED"):
             seed_run.main(argv)
     monkeypatch.setattr(seed_run, "SETTLED", True)
-    monkeypatch.setattr(seed_run, "NOISE", dict.fromkeys(worlds.KINDS, 1.0))
     with pytest.raises(SystemExit, match="REFUSED"):
         seed_run.main(["real", *run])                           # the flag is still needed
     with pytest.raises(AssertionError, match="touched"):
         seed_run.main(["real", "--allow-real-data", *run])
+
+
+def test_a_world_must_pass_every_rewiring_of_the_study(tiny_world, monkeypatch):
+    """A world was once accepted on a single rewiring, and one of the study's 19 then moved 89.8 %."""
+    animals, _, _ = tiny_world
+    asked = []
+
+    def rewired(animal, seed, count):
+        asked.append((animal.name, seed, count))
+        return [], []
+
+    monkeypatch.setattr(arms, "rewired_tables", rewired)
+    monkeypatch.setattr(worlds, "_find_noise", lambda *_: 0.8)
+    monkeypatch.setattr(worlds, "MIN_PLACE", -1.0)
+    grid = animals[0].grid
+    place = {a.name: a.positions["type"].nm for a in animals}
+    worlds.make_world("clear", grid, place, 1, divisor=1)
+    assert asked == [("flywire", 1, 19), ("male", 1, 19)]
+
+
+def test_both_animals_are_rewired_before_anything_is_fitted(tiny_world, monkeypatch):
+    animals, _, _ = tiny_world
+    old = arms.rewired_tables
+
+    def rewired(animal, *rest):
+        if animal.name == "male":
+            raise worlds.RewireError("male")
+        return old(animal, *rest)
+
+    def fitted(*_):
+        raise AssertionError("an arm was fitted first")
+
+    monkeypatch.setattr(arms, "rewired_tables", rewired)
+    monkeypatch.setattr(arms, "fit_fold", fitted)
+    with pytest.raises(worlds.RewireError, match="male"):
+        study.study(animals, QUICK, n_boot=5, log=lambda _: None)

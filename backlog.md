@@ -32,6 +32,7 @@ language_cutoff: 2026-09-13
 - **2026-12-25, CC:** Revision 4 after review by Ark and Johnny (chat #103, #104): all five agents agree on the three design questions. The gain is within one animal, so the room of the same test (CODE minus N1) is printed too; NO SEED is split into no rule and below degrees; the arm MEAN isolates position inside a lineage; 2,410 network fits. Next: Mike's word on the GEO bar and the freeze, then code.
 - **2026-12-25, CC:** Plan frozen as revision 5 (Mike, chat #108): GEO stays in the verdict with its own outcome, NO SEED below degrees. Next: code and tests; then, on Mike's word, a synthetic run that measures time and sets the training recipe.
 - **2026-12-25, CC:** Code and tests written (results/genome/pilot2_step2): 69 pass, 1 strict xfail (the Step 1 soma average). No tuning or timing run yet; next is one synthetic world on Mike's word.
+- **2026-12-25, CC:** First synthetic pass (clear world, seed 101, 443 s): SEED with position, Q 0.201/0.215 of Q* 0.357/0.351. Worlds are now calibrated to their Q*. Two regression tests added (all 19 rewirings checked before a world is accepted; both animals checked before any fit). Next, on Mike's word: tune the recipe on synthetic worlds.
 - **axis:** knowledge, honesty
 - **filed:** CC · 2026-12-24
 

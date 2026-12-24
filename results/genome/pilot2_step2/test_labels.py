@@ -10,7 +10,7 @@ import seed as net
 import seed_run
 import soma
 import worlds
-from conftest import QUICK
+from conftest import QUICK, TINY_DENSITY
 
 ROOT = seed_run.step1.DEFAULT_DATA
 
@@ -39,11 +39,11 @@ def test_world_command(tiny_labels, monkeypatch, tmp_path, extra):
     monkeypatch.setattr(seed_run, "labels", lambda _: (grid, centroids, neurons, {}))
     monkeypatch.setattr(seed_run.step1, "pin", lambda: 0)
     monkeypatch.setattr(seed_run.step1, "limit_threads", lambda: None)
-    monkeypatch.setattr(worlds.synth, "DENSITY", {"flywire": (0.03, 0.08), "male": (0.035, 0.09)})
+    monkeypatch.setattr(worlds.synth, "DENSITY", TINY_DENSITY)
     monkeypatch.setattr(gpu, "DEVICE", gpu.DEVICE)               # put back after the test
     seed_run.main(["world", "--kind", "clear", "--noise", "1", "--seed", "101", "--divisor", "1",
                    "--device", "cpu", "--out", str(tmp_path), "--starts", "1", "--rewirings", "1",
                    "--draws", "5", "--recipe", json.dumps(dict(vars(QUICK), max_epochs=1)), *extra])
     out = json.loads((tmp_path / "world.json").read_text(encoding="utf-8"))
-    assert set(out["true"]) == {"flywire", "male"} and "seconds" in out["machine"]
+    assert set(out["true"]) == {"flywire", "male", "refused"} and "seconds" in out["machine"]
     assert ("animals" in out) == (not extra) and "reading" not in out

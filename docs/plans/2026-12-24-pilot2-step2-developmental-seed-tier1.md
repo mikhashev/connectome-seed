@@ -254,3 +254,22 @@ Written before any fit on synthetic worlds or real wiring. Code: [pilot2_step2](
 - **Synthetic worlds** contain scored types only. Both animals of a world share one rule and differ in positions, noise and density.
 - **Tuning** uses worlds with seeds from 100 on; the controls use seeds 0 to 4.
 - **Leakage and repeatability** are bitwise on the GPU in the unit tests, on a tiny world, so no CPU fallback is expected.
+
+### Note of 2026-12-25: how the synthetic worlds are made
+
+Settled on synthetic worlds with seeds 100 to 102; no real wiring read. The recipe is still open.
+
+- **The last layer of a planted rule is not purely random.** With a purely random network `N1` reads off most of the rule: `Q*` stayed
+  below `0.25` at any noise and too few edges could be rewired. The last layer is now a random mix of the four combinations of
+  hidden units with the smallest source-plus-target share. It is still a network of the form of §4.
+- **The noise is found per world and animal,** so that `Q*` is within `0.01` of `0.35`, `0.20` or `0.10`; the same noise gives very
+  different `Q*` in different worlds. "Lineages only" aims at `0.35`. "Degrees only" has noise `1.0` and "distance and transmitter" `0.5`, in units
+  of the spread of the true score.
+- **A rule is drawn anew** if it cannot reach its `Q*`, if (clear world) it gains less than `0.05` from position inside a lineage, or if any of the 19
+  rewirings moves less than 90 % of strong edges. This choice looks at the true rule, `F` and the rewiring, never at a trained network. The refused draws are counted
+  in the record.
+- **First full pass** (world "clear", seed 101, starting recipe, 443 s): SEED, *with position*; `Q` `0.201` and `0.215` against `Q*` `0.357` and `0.351`.
+  A third to a half of the fits (77 and 108 of 240) stopped at the last allowed epoch, 40, so the recipe needs tuning.
+  Record: [clear_101_first_recipe.json](../../results/genome/pilot2_step2/tuning/clear_101_first_recipe.json).
+- **`R_regrow` can miss room that is there.** In that world it was `-0.004` and `0.003`, although the true rule gains `0.35`: a code per type did not carry over
+  to hidden hemilineage pairs. On real data an `R_regrow` near zero must not be read as "nothing to regrow". The reading rule does not use it.

@@ -21,9 +21,7 @@ for folder in (STEP1, HERE):
 
 import run as step1  # noqa: E402
 
-SETTLED = False                        # recipe and noise fixed by a dated note in the plan
-NOISE = {"clear": None, "middle": None, "near": None, "lineages": None, "degrees": None,
-         "distance": None}
+SETTLED = False                        # recipe and worlds fixed by a dated note in the plan
 TUNING_SEEDS = 100                     # `world` uses seeds from here on, `controls` 0 to 4
 
 
@@ -37,7 +35,7 @@ def parser():
     common.add_argument("--out", type=Path, default=HERE / "output")
     one = sub.add_parser("world", parents=[common])
     one.add_argument("--kind", required=True)
-    one.add_argument("--noise", type=float, required=True)
+    one.add_argument("--noise", type=float, help="default: found so that Q* hits its target")
     one.add_argument("--seed", type=int, default=TUNING_SEEDS)
     one.add_argument("--divisor", type=int, default=4)
     one.add_argument("--recipe", type=json.loads, default={}, help="JSON, fields of seed.Recipe")
@@ -72,11 +70,10 @@ def labels(data_root):
     return g, {a: soma.folded(g, t) for a, t in neurons.items()}, neurons, files
 
 
-def one_world(g, centroids, kind, noise, seed, recipe, divisor=4, only_true=False, **options):
+def one_world(g, centroids, kind, seed, recipe, divisor=4, noise=None, only_true=False, **options):
     import study
     import worlds
-    animals, truth, blurred = worlds.make_world(kind, g, centroids, noise, seed, divisor)
-    true = worlds.true_gain(animals, truth, blurred)
+    animals, _, true = worlds.make_world(kind, g, centroids, seed, divisor, noise)
     if only_true:
         return {"true": true}
     return dict(study.study(animals, recipe, seed=seed, **options), true=true)
@@ -93,11 +90,11 @@ def _controls(args, save):
     import worlds
     recipe = net.Recipe()
     g, centroids, _, _ = labels(args.data_root)
-    sign = signature(NOISE, vars(recipe), args.device)
+    sign = signature(vars(recipe), args.device)
     parts = args.out / f"parts_{args.device}"
 
     def checks(_):
-        (animal, other), _, _ = worlds.make_world("clear", g, centroids, NOISE["clear"], 0)
+        (animal, other), _, _ = worlds.make_world("clear", g, centroids, 0)
         return {a.name: {"leakage": seed_checks.leakage(a, 0, recipe),
                          "rewiring": seed_checks.sealed_cells_refused(a)} for a in (animal, other)}
 
@@ -105,7 +102,7 @@ def _controls(args, save):
     for kind in worlds.KINDS:
         found = [step1._part_task((
             parts, f"{kind}_{k}", sign,
-            lambda k: one_world(g, centroids, kind, NOISE[kind], k, recipe, full=False), k))
+            lambda k: one_world(g, centroids, kind, k, recipe, full=False), k))
             for k in range(5)]
         passed, counts = worlds.check_world(kind, found)
         record["worlds"][kind] = {"passed": bool(passed), "counts": counts}
@@ -143,7 +140,7 @@ def main(argv=None):
     args = parser().parse_args(argv)
     if args.command == "real" and not args.allow_real_data:
         raise SystemExit("REFUSED: real connection data needs --allow-real-data")
-    if args.command != "world" and not (SETTLED and None not in NOISE.values()):
+    if args.command != "world" and not SETTLED:
         raise SystemExit("REFUSED: the recipe and the noise levels are not fixed in the plan yet")
     if args.command == "world" and args.seed < TUNING_SEEDS:
         raise SystemExit(f"REFUSED: seeds below {TUNING_SEEDS} belong to the controls")
@@ -164,8 +161,8 @@ def main(argv=None):
     if args.command == "world":
         import seed as net
         g, centroids, _, _ = labels(args.data_root)
-        save(one_world(g, centroids, args.kind, args.noise, args.seed, net.Recipe(**args.recipe),
-                       args.divisor, args.only_true, full=args.full, starts=args.starts,
+        save(one_world(g, centroids, args.kind, args.seed, net.Recipe(**args.recipe),
+                       args.divisor, args.noise, args.only_true, full=args.full, starts=args.starts,
                        rewirings=args.rewirings, n_boot=args.draws))
     elif args.command == "controls":
         _controls(args, save)
