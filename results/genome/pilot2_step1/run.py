@@ -132,6 +132,21 @@ def _control_task(task):
                       with_left_right=False, verdict_only=True, log=_quiet)
 
 
+def _checks_task(task):
+    """Controls 3 to 5 on one pair of the campaign's size, with the threshold fixed beforehand."""
+    sizes, seed = task
+    import numpy as np
+    import checks
+    import grid
+    import load
+    import synth
+    pair = synth.make_pair(*sizes, True, np.random.default_rng([seed, 1]))
+    g = grid.build_grid(pair["flywire"][0], pair["male"][0])
+    flywire, male = (load.aggregate(g, *pair[a]) for a in ("flywire", "male"))
+    cells = (g.cell_fold >= 0) & ~np.isin(g.cell_fold, grid.SEALED_FOLDS)
+    return checks.run_all(g, flywire, male, load.male_threshold(flywire.types(), male.types(), cells))
+
+
 def _write(folder, name, record):
     folder.mkdir(parents=True, exist_ok=True)
     (folder / name).write_text(json.dumps(record, indent=1) + "\n", encoding="utf-8")
@@ -140,14 +155,15 @@ def _write(folder, name, record):
 def _result_markdown(record):
     lines = ["# Pilot 2, Step 1: result", "",
              "Read by section 8 of `docs/plans/2026-12-24-pilot2-central-brain-grammar-tier1.md`.",
-             "", "| types | direction | AP(F) | AP(C) | R | 95 % interval | p_S | 95th pct R(S) |",
-             "|---|---|---|---|---|---|---|---|"]
+             "", "| types | direction | AP(F) | AP(C) | R | 95 % interval | p_S | 95th pct R(S) "
+             "| draws dropped |",
+             "|---|---|---|---|---|---|---|---|---|"]
     for table, label in (("no_dimorphic", "without dimorphic (verdict)"), ("all", "all")):
         for name, d in record["directions"].items():
             t = d["tables"][table]
             lines.append(f"| {label} | {name} | {t['AP']['F']:.4f} | {t['AP']['C']:.4f} "
                          f"| {t['R']:.4f} | {t['interval'][0]:.4f} .. {t['interval'][1]:.4f} "
-                         f"| {t['S']['p']:.2f} | {t['S']['q95']:.4f} |")
+                         f"| {t['S']['p']:.2f} | {t['S']['q95']:.4f} | {t['draws_dropped']} |")
     read = record["reading"]["no_dimorphic"]
     lines += ["", f"**Verdict: {read['verdict']}**", ""]
     lines += [f"- {c}" for c in read["conditions"]]
@@ -199,12 +215,14 @@ def main(argv=None):
         r_star = json.loads((args.out / "r_star.json").read_text(encoding="utf-8"))["r_star"]
         fw, male, _ = _annotation_tables(args.data_root)
         sizes = synth.lineage_sizes(grid.build_grid(fw, male))
+        checked = _checks_task((sizes, args.seed))       # raises on a failure, before the 40 pairs
         found = pipeline.Runner(args.workers).map(
             _control_task, [(sizes, p, args.seed + k) for p in (True, False) for k in range(20)])
         runs = {True: found[:20], False: found[20:]}
         passed, counts = synth.check_controls(runs[True], runs[False], r_star)
         machine["seconds"] = time.time() - started
         _write(args.out, "controls.json", {"passed": passed, "counts": counts, "r_star": r_star,
+                                           "checks_3_to_5": checked,
                                            "machine": machine, "planted": runs[True],
                                            "absent": runs[False]})
         if not passed:
@@ -224,15 +242,17 @@ def main(argv=None):
         connections = {a: load.aggregate(g, neurons[a],
                                          load.read_batches(args.data_root / path, columns))
                        for a, (path, columns) in load.WEIGHT_FILES.items()}
-        record = pipeline.analyse(g, connections["flywire"], connections["male"], seed=args.seed,
-                                  workers=args.workers,
-                                  with_left_right=not args.skip_left_right)
-        record["input_sha256"] = hashes
-        record["machine"] = dict(machine, seconds=time.time() - started,
-                                 python=sys.version.split()[0], numpy=numpy.__version__,
-                                 scipy=scipy.__version__)
-        _write(args.out, "record.json", record)
-        (args.out / "RESULT.md").write_text(_result_markdown(record), encoding="utf-8")
+
+        def save(record):
+            record["input_sha256"] = hashes
+            record["machine"] = dict(machine, seconds=time.time() - started,
+                                     python=sys.version.split()[0], numpy=numpy.__version__,
+                                     scipy=scipy.__version__)
+            _write(args.out, "record.json", record)
+            (args.out / "RESULT.md").write_text(_result_markdown(record), encoding="utf-8")
+
+        pipeline.analyse(g, connections["flywire"], connections["male"], seed=args.seed,
+                         workers=args.workers, with_left_right=not args.skip_left_right, save=save)
     print(f"done in {time.time() - started:.0f} s; output folder: {args.out.name}")
 
 

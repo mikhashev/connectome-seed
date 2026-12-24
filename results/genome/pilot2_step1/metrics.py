@@ -13,8 +13,8 @@ SCORE_DECIMALS = 6
 class Ranked:
     """Cells sorted once by score (high to low, ties grouped), then scored under any weights."""
 
-    def __init__(self, score, y):
-        score = np.round(np.asarray(score, dtype=float), SCORE_DECIMALS)
+    def __init__(self, score, y, decimals=SCORE_DECIMALS):
+        score = np.round(np.asarray(score, dtype=float), decimals)
         self.order = np.argsort(-score, kind="stable")
         ranked = score[self.order]
         self.ends = np.append(np.flatnonzero(ranked[1:] != ranked[:-1]), len(ranked) - 1)
@@ -47,8 +47,8 @@ class Ranked:
         return float(gain_neg @ above / (positive[-1] * negative[-1]))
 
 
-def average_precision(score, y, weight=None):
-    return Ranked(score, y).ap(weight)
+def average_precision(score, y, weight=None, decimals=SCORE_DECIMALS):
+    return Ranked(score, y, decimals).ap(weight)
 
 
 def bootstrap_draws(n_lineages, n_draws, rng):

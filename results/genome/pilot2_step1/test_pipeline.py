@@ -6,6 +6,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
+import checks
 import load
 import pipeline as P
 import run
@@ -14,39 +15,44 @@ import synth
 HERE = Path(__file__).resolve().parent
 
 
-def as_bytes(fit):
-    """lambda and every parameter of one fit, as one byte string."""
-    parts = [[fit["floor"]["lambda"]], fit["beta"]]
-    for c, a, b in fit["floor"]["params_all"].values():
-        parts += [[c], a, b]
-    return b"".join(np.asarray(p, float).tobytes() for p in parts)
-
-
 @pytest.mark.parametrize("fold", [0, 7])
 def test_leakage(tiny, fold):
     grid, flywire, male, _ = tiny
-    source, target = flywire.types(), male.types()
-    cell_fold, soma = grid.cell_fold, grid.soma["male"]
-    original = target.dense(~target.sealed)
-    inverted = np.where(original >= 5, 0, 1000)
+    checks.leakage(grid, male.types(), 5, flywire.types(), grid.soma["male"], fold)
 
-    def with_cells(mask, values):
-        return load.Sealed(np.where(mask, values, original).astype(original.dtype), target.sealed)
 
-    arms = {
-        "F and C": (P.hidden_mask(cell_fold, fold),
-                    lambda t: as_bytes(P.fit_fold(t, 5, source, cell_fold, fold))),
-        "RICH": (P.hidden_mask(cell_fold, fold, upper=True),     # its own, narrower hidden set
-                 lambda t: as_bytes(P.fit_rich(t, 5, cell_fold, fold, soma, grid.nt, grid.n_nt))),
-    }
-    for name, (hidden, fit) in arms.items():
-        assert (original[hidden] >= 5).any() and (original[hidden] < 5).any()
-        base = fit(target)
-        for values in (0, 1000, inverted):                       # emptied, filled, inverted
-            assert fit(with_cells(hidden, values)) == base, name
-        # broken case: the same change on visible cells must be noticed
-        other = P.hidden_mask(cell_fold, (fold + 3) % 8)
-        assert fit(with_cells(other, inverted)) != base, name
+def test_leakage_check_can_fail(tiny, monkeypatch):
+    """With a broken mask that hides nothing from the fits, the control must fire."""
+    grid, flywire, male, _ = tiny
+    fit = P.fit_fold
+    monkeypatch.setattr(P, "fit_fold", lambda t, h, s, cells, f: fit(t, h, s, cells, (f + 1) % 8))
+    with pytest.raises(AssertionError, match="leaks"):
+        checks.leakage(grid, male.types(), 5, flywire.types(), grid.soma["male"], 0)
+
+
+def test_seal_and_rewiring_checks(tiny, monkeypatch):
+    grid, flywire, male, _ = tiny
+    assert len(checks.seal(grid, male)["tables"]) == 5
+    assert checks.rewiring(grid, flywire.types(), 5, 0)["moved_above"] >= 0.9
+    monkeypatch.setattr(load.Sealed, "_check", lambda *_: None)
+    with pytest.raises(AssertionError, match="served"):
+        checks.seal(grid, male)
+    monkeypatch.setattr(checks, "rewire", lambda w, *_: (w[::-1, ::-1], {}))
+    with pytest.raises(AssertionError):
+        checks.rewiring(grid, flywire.types(), 5, 0)
+
+
+def test_failed_reported_arm_keeps_the_verdict(tiny, monkeypatch):
+    grid, flywire, male, _ = tiny
+    monkeypatch.setattr(P, "rich_arm", lambda *_: _raise())
+    saved = []
+    out = P.analyse(grid, flywire, male, n_rewire=2, n_boot=5, with_left_right=False,
+                    save=lambda r: saved.append(sorted(r)), log=lambda _: None)
+    assert "boom" in out["RICH"]["error"] and "directions" in saved[0] and "RICH" not in saved[0]
+
+
+def _raise():
+    raise RuntimeError("boom")
 
 
 def test_rich_mask_hides_one_direction_only(tiny):

@@ -5,6 +5,8 @@ Clarification of the plan: sealed data is dropped while aggregating, twice over:
     `possible_lineages`; this covers types outside the scored grid, minority neurons of a scored
     type, male labels spelled differently from FlyWire's, and the lineage companion);
   * a whole type cell whose unit (by the two type labels) is sealed.
+A cell with an unscored type that lost any neuron pair this way is marked sealed as a whole, so
+that N1 never trains on a zero that only means "not read". Known from annotations alone.
 What remains is held in `Sealed` tables. Their two accessors (`dense`, `cells`) are the only way to
 read values, and both raise SealError on a request that touches a sealed cell. Every arm uses them.
 """
@@ -56,13 +58,14 @@ class Sealed:
 class Connections:
     """Unsealed central-brain neuron pairs of one animal."""
 
-    def __init__(self, grid, neurons, pre, post, weight):
+    def __init__(self, grid, neurons, pre, post, weight, partial=None):
         self.grid = grid
         self.neurons = neurons
         self.pre, self.post, self.weight = pre, post, weight   # neuron indices, summed per pair
         index = {t: i for i, t in enumerate(grid.types)}
         self.type_of = np.array([index.get(t, -1) for t in neurons["type"]], dtype=np.int64)
         self.lin_of = _lineage_index(grid, neurons)
+        self.partial = np.zeros((grid.n, grid.n), bool) if partial is None else partial
 
     def types(self, side=None):
         """Type x type summed synapse counts; side "L"/"R" keeps presynaptic neurons of that side."""
@@ -73,7 +76,8 @@ class Connections:
             keep &= self.neurons["side"][self.pre] == side
         flat = a[keep] * n + b[keep]
         total = np.bincount(flat, weights=self.weight[keep], minlength=n * n)
-        sealed = np.isin(self.grid.cell_fold, SEALED_FOLDS)
+        cell_fold = self.grid.cell_fold
+        sealed = np.isin(cell_fold, SEALED_FOLDS) | (self.partial & (cell_fold < 0))
         return Sealed(total.astype(np.int32).reshape(n, n), sealed)
 
     def lineage(self, threshold):
@@ -101,7 +105,8 @@ def possible_lineages(grid, neurons):
     Units are named by FlyWire labels, and the male table spells some of them more coarsely (LB0
     for LB0_anterior, LB3 for LB3__prim). So a neuron counts under its own label, under the lineage
     of its type if that is scored, and otherwise under every grid lineage that is absent from this
-    animal's labels and extends the neuron's label by "_...". Doubt drops the pair.
+    animal's labels and extends the neuron's label by "_..."; a label finer than a grid lineage
+    counts under that lineage. Doubt drops the pair.
     """
     own = _lineage_index(grid, neurons)
     out = np.zeros((len(own), len(grid.lineages)), dtype=bool)
@@ -114,6 +119,8 @@ def possible_lineages(grid, neurons):
         if name not in labels:
             coarse = {x for x in labels if name.startswith(x + "_")}
             out[(by_type < 0) & np.isin(neurons["lineage"], list(coarse)), k] = True
+        fine = {x for x in labels - set(grid.lineages) if x.startswith(name + "_")}
+        out[np.isin(neurons["lineage"], list(fine)), k] = True
     return out
 
 
@@ -134,6 +141,12 @@ def aggregate(grid, neurons, batches):
         pos = np.minimum(np.searchsorted(sorted_ids, x), n - 1)
         return np.where(sorted_ids[pos] == x, order[pos], -1)
 
+    index = {t: i for i, t in enumerate(grid.types)}
+    type_of = np.array([index.get(t, -1) for t in neurons["type"]], dtype=np.int64)
+    has = np.zeros((grid.n, len(sets)))                       # type x class: has such a neuron
+    has[type_of[type_of >= 0], kind[type_of >= 0]] = 1
+    partial = has @ sealed_kinds.astype(float) @ has.T > 0
+
     keys, weights = [], []
     for pre, post, w in batches:
         i, j = index_of(pre), index_of(post)
@@ -146,7 +159,7 @@ def aggregate(grid, neurons, batches):
     w = np.concatenate(weights) if weights else np.zeros(0, np.int64)
     unique, inverse = np.unique(key, return_inverse=True)
     total = np.bincount(inverse, weights=w, minlength=len(unique)).astype(np.int64)
-    return Connections(grid, neurons, unique // n, unique % n, total)
+    return Connections(grid, neurons, unique // n, unique % n, total, partial)
 
 
 def read_batches(path, columns):

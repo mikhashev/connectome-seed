@@ -77,11 +77,14 @@ def fit_fold(target, threshold, source, cell_fold, fold):
     return {"floor": floor, "beta": beta}
 
 
-def _rich_columns(z, rows, cols, centroids, reciprocal):
+def _distance(rows, cols, centroids):
     delta = centroids[rows] - centroids[cols]
-    distance = np.sqrt((delta ** 2).sum(axis=1)) / DISTANCE_UNIT
-    finite = np.isfinite(distance)
-    distance[~finite] = distance[finite].mean() if finite.any() else 0.0
+    return np.sqrt((delta ** 2).sum(axis=1)) / DISTANCE_UNIT
+
+
+def _rich_columns(z, rows, cols, centroids, reciprocal, missing):
+    distance = _distance(rows, cols, centroids)
+    distance[~np.isfinite(distance)] = missing
     return np.column_stack([np.ones_like(z), z, distance, reciprocal[rows, cols].astype(float)])
 
 
@@ -90,20 +93,26 @@ def fit_rich(target, threshold, cell_fold, fold, centroids, nt, n_nt):
 
     Clarification: RICH = logistic on [1, N1 logit, soma distance (target animal), reciprocal edge]
     plus one term per source-by-target neurotransmitter pair, ridge = the chosen N1 lambda on
-    those terms only. A reciprocal edge that is hidden, sealed or on the diagonal reads as 0.
+    those terms only. The reciprocal edge reads as 0 on the diagonal. Cells whose reciprocal is
+    hidden are left out of this fit: their 0 would mean "not seen". A missing soma distance is the
+    mean over the training cells.
     """
     floor = fit_floor(target, threshold, cell_fold, fold, upper=True)
     visible = ~target.sealed & ~hidden_mask(cell_fold, fold, upper=True)
     reciprocal = (target.dense(visible) >= threshold).T.copy()
     np.fill_diagonal(reciprocal, False)
 
+    train = visible & (cell_fold >= 0) & ~hidden_mask(cell_fold, fold, upper=True).T
+    known = _distance(*_rows_cols(train), centroids)
+    known = known[np.isfinite(known)]
+    missing = float(known.mean()) if len(known) else 0.0
+
     def design(mask):
         rows, cols = _rows_cols(mask)
         z = model.n1_logit(floor["params"], rows, cols)
-        x = _rich_columns(z, rows, cols, centroids, reciprocal)
+        x = _rich_columns(z, rows, cols, centroids, reciprocal, missing)
         return z, x, nt[rows] * n_nt + nt[cols]
 
-    train = visible & (cell_fold >= 0)
     _, x, cat = design(train)
     beta = model.fit_logistic(x, target.cells(train) >= threshold, cat=cat, n_cat=n_nt * n_nt,
                               ridge=floor["lambda"])
@@ -240,6 +249,12 @@ def _summarise(folds, table):
         "R_by_fold": r_folds.tolist(),
         "R_fold_spread": [float(r_folds.min()), float(r_folds.max()), float(r_folds.std(ddof=1))],
         "top_tie_share": {k: float(np.mean(v)) for k, v in top.items()},
+        "top_tie_share_max": {k: float(max(v)) for k, v in top.items()},
+        # how far the tie rule (metrics.SCORE_DECIMALS) carries R
+        "R_at_decimals": {k: float(np.mean([
+            metrics.average_precision(d["C"][d["keep"][table]], d["y"][d["keep"][table]], None, k)
+            - metrics.average_precision(d["F"][d["keep"][table]], d["y"][d["keep"][table]], None, k)
+            for d in folds])) for k in (4, 8)},
         "positive_density": float(sum(d["y"][d["keep"][table]].sum() for d in folds)
                                   / sum(d["keep"][table].sum() for d in folds)),
     }
@@ -262,9 +277,9 @@ def _strata(folds, is_cb):
     return out
 
 
-def run_direction(grid, target, threshold_t, centroids, source, threshold_s, shares, runner, *,
+def run_direction(grid, target, threshold_t, source, threshold_s, shares, runner, *,
                   n_rewire, n_boot, seed, log, verdict_only=False):
-    """F, C, T, S, S_block, RICH and the bootstrap interval of one direction."""
+    """F, C, T, S, S_block and the bootstrap interval of one direction."""
     cell_fold = grid.cell_fold
     keep_types = ~grid.dimorphic
 
@@ -296,11 +311,16 @@ def run_direction(grid, target, threshold_t, centroids, source, threshold_s, sha
             seeds = [[seed, int(block), k] for k in range(n_rewire)]
             runs = runner.map(_rewire_task, [(folder, threshold_s, s, block) for s in seeds])
             moved = [r["moved_above"] for r in runs]
-            log(f"{arm}: share of edges above threshold moved {min(moved):.4f} .. {max(moved):.4f}")
+            # below the threshold there is no gate: an unmoved weak edge keeps true signal in S,
+            # which raises R(S) and p_S, so it can only make ROOM harder to reach
+            below = [r["moved_below"] for r in runs if r["moved_below"] is not None]
+            log(f"{arm}: share of edges moved, above threshold {min(moved):.4f} .. "
+                f"{max(moved):.4f}, below at least {min(below, default=float('nan')):.4f}")
             for t in TABLES:
                 null = np.array([r["R"][t] for r in runs])
                 entry = {"R_null": null.tolist(), "q95": float(np.percentile(null, 95)),
-                         "mean": float(null.mean()), "moved_above_min": float(min(moved))}
+                         "mean": float(null.mean()), "moved_above_min": float(min(moved)),
+                         "moved_below_min": min(below, default=None)}
                 if len(null) == metrics.N_REWIRINGS:
                     entry["p"] = metrics.p_value(result["tables"][t]["R"], null)
                 result["tables"][t][arm] = entry
@@ -314,16 +334,16 @@ def run_direction(grid, target, threshold_t, centroids, source, threshold_s, sha
             log(f"{t}: bootstrap interval of R [{lo:.4f}, {hi:.4f}], {dropped} draws dropped")
             result["tables"][t].update(interval=[lo, hi], draws_dropped=dropped)
 
-    if verdict_only:
-        return result
-    rich = runner.map(_rich_task, [
-        (target, threshold_t, cell_fold, f, centroids, grid.nt, grid.n_nt, keep_types)
-        for f in DEV_FOLDS])
-    for t in TABLES:
-        result["tables"][t]["RICH"] = {
-            name: float(np.mean([r[t][name] for r in rich])) for name in ("RICH", "N1_same_mask")}
-    result["RICH_lambda"] = [r["lambda"] for r in rich]
     return result
+
+
+def rich_arm(grid, target, threshold, centroids, runner):
+    rich = runner.map(_rich_task, [
+        (target, threshold, grid.cell_fold, f, centroids, grid.nt, grid.n_nt, ~grid.dimorphic)
+        for f in DEV_FOLDS])
+    out = {t: {name: float(np.mean([r[t][name] for r in rich]))
+               for name in ("RICH", "N1_same_mask")} for t in TABLES}
+    return dict(out, **{"lambda": [r["lambda"] for r in rich]})
 
 
 def left_right(grid, connections, threshold, runner, log):
@@ -347,7 +367,8 @@ def left_right(grid, connections, threshold, runner, log):
             f_aps.append(metrics.average_precision(d["F"][keep], d["y"][keep]))
             c_aps.append(metrics.average_precision(d["C"][keep], d["y"][keep]))
         f, c = float(np.mean(f_aps)), float(np.mean(c_aps))
-        out[f"{src}_to_{dst}"] = {"F": f, "C": c, "R": c - f}
+        out[f"{src}_to_{dst}"] = {"F": f, "C": c, "R": c - f, "positive_density": float(
+            np.mean(np.concatenate([d["y"] for d in folds])))}
     return out
 
 
@@ -383,19 +404,21 @@ def companion(grid, target, threshold_t, source, threshold_s, log=print):
 
 
 def analyse(grid, flywire, male, *, n_rewire=metrics.N_REWIRINGS, n_boot=1000, seed=0, workers=1,
-            with_left_right=True, verdict_only=False, male_fixed=None, log=print):
+            with_left_right=True, verdict_only=False, save=None, log=print):
     """All arms in both directions. `flywire`, `male` are load.Connections.
 
     `verdict_only` leaves out the arms that section 8 does not read (S_block, RICH, companion,
-    left/right); the controls of section 7 use it.
+    left/right); the controls of section 7 use it. `save(record)` is called once the verdict is
+    read and again after each reported arm, so a failure or a stop there loses no verdict; an arm
+    that fails is recorded as {"error": ...}.
     """
     runner = Runner(workers)
     tables = {"flywire": flywire.types(), "male": male.types()}
     cell_fold = grid.cell_fold
     cells = (cell_fold >= 0) & ~np.isin(cell_fold, SEALED_FOLDS)
     threshold = {"flywire": FLYWIRE_THRESHOLD,
-                 "male": male_fixed if male_fixed is not None else load.male_threshold(
-                     tables["flywire"], tables["male"], cells, FLYWIRE_THRESHOLD)}
+                 "male": load.male_threshold(tables["flywire"], tables["male"], cells,
+                                             FLYWIRE_THRESHOLD)}
     density = {a: float(np.mean(tables[a].cells(cells) >= threshold[a])) for a in tables}
     log(f"thresholds {threshold}; densities on unsealed scored cells {density}")
     record = {"grid": grid.counts(), "thresholds": threshold, "densities": density,
@@ -411,8 +434,8 @@ def analyse(grid, flywire, male, *, n_rewire=metrics.N_REWIRINGS, n_boot=1000, s
         name = f"{source}_to_{target}"
         log(f"== {name}")
         record["directions"][name] = run_direction(
-            grid, tables[target], threshold[target], grid.soma[target], tables[source],
-            threshold[source], shares[source], runner, n_rewire=n_rewire, n_boot=n_boot,
+            grid, tables[target], threshold[target], tables[source], threshold[source],
+            shares[source], runner, n_rewire=n_rewire, n_boot=n_boot,
             seed=2 * seed + k, log=log, verdict_only=verdict_only)
 
     if n_rewire == metrics.N_REWIRINGS:
@@ -428,10 +451,24 @@ def analyse(grid, flywire, male, *, n_rewire=metrics.N_REWIRINGS, n_boot=1000, s
     if verdict_only:
         return record
     animals = {"flywire": flywire, "male": male}
-    record["lineage_companion"] = {
+
+    def report(name, arm):
+        try:
+            record[name] = arm()
+        except (RuntimeError, ValueError) as error:
+            record[name] = {"error": f"{type(error).__name__}: {error}"}
+            log(f"reported arm {name} failed: {record[name]['error']}")
+        if save:
+            save(record)
+
+    if save:
+        save(record)
+    report("lineage_companion", lambda: {
         f"{s}_to_{t}": companion(grid, animals[t], threshold[t], animals[s], threshold[s], log)
-        for s, t in (("flywire", "male"), ("male", "flywire"))}
-    if with_left_right:
-        record["left_right"] = {a: left_right(grid, animals[a], threshold[a], runner, log)
-                                for a in animals}
+        for s, t in pairs})
+    report("RICH", lambda: {
+        a: rich_arm(grid, tables[a], threshold[a], grid.soma[a], runner) for a in animals})
+    if with_left_right:                      # last: the plan drops it first when time runs out
+        report("left_right", lambda: {
+            a: left_right(grid, animals[a], threshold[a], runner, log) for a in animals})
     return record

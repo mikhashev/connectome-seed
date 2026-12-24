@@ -15,7 +15,7 @@ def test_reference_and_pipeline_agree(tiny):
     theirs = reference.rooms(pair)
     assert ours == pytest.approx(theirs, abs=1e-7)
     assert min(theirs.values()) > 0.01
-    assert "RICH" not in out["directions"]["male_to_flywire"]["tables"]["all"]
+    assert "RICH" not in out and "S_block" not in out["directions"]["male_to_flywire"]["tables"]["all"]
 
 
 def test_solver_noise_does_not_break_ties():

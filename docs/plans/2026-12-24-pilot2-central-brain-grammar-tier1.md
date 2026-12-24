@@ -224,3 +224,11 @@ with `760` types and had missed `SLPal3_and_SLPal4_dorsal`; it is `24` and `787`
 readings are fixed: tied scores in `AP` are compared at 6 decimals, because types with equal degree
 get equal `N1` terms only up to solver error; and `S` swaps edges only within the same class (above
 or below the threshold), each weight moving with its source, so degrees hold in both classes.
+
+From the code review (2026-12-24, no weight read, no §7 pair run): the seal goes by every lineage a
+neuron may belong to, because the male table spells 11 of the 168 names differently. A cell with an
+unscored type that lost a neuron pair to the seal is not used to train `N1` (about `0.12` of `14.4`
+million such cells per animal); a dev cell that lost one stays, with the rest of its weight (`902` of
+`13.5` million cells in FlyWire, `54,363` in the male). `RICH` is not fitted on cells whose reciprocal
+edge is hidden. Weak edges have no moved-share gate: unmoved ones raise `R(S)` and so only make ROOM
+harder; their share is printed.

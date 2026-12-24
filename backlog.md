@@ -29,6 +29,7 @@ language_cutoff: 2026-09-13
 - **Observed.** Pre-registration docs/plans/2026-12-24-pilot2-central-brain-grammar-tier1.md (revision 3) reviewed by Ark, Anti, Johnny and Zcode; no code exists, no connection weight read for it, folds 8 and 9 sealed.
 - **First step:** Write the loader with the seal, the F, C and S arms and the reading rule, with unit tests on tiny hand-made tables; then measure the cost of the synthetic controls of plan section 7 and ask Mike for that run.
 - **2026-12-24, CC:** Code and unit tests written in results/genome/pilot2_step1/ (43 tests pass); no plan section 7 pair and no real data run yet. Next: Mike's word for a short measuring run on quarter-size synthetic pairs. The VNC arm is not implemented.
+- **2026-12-24, CC:** Code reviewed by Anti, Ark and Johnny; findings fixed, 48 tests pass; plan section 7 controls 3 to 5 now also run inside the controls command. Still waiting for Mike's word on the measuring run.
 - **axis:** knowledge, honesty
 - **filed:** CC · 2026-12-24
 

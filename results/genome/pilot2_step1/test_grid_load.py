@@ -70,7 +70,8 @@ def test_seal_drops_sealed_data_and_refuses_requests(sealed_world):
         for side in (None, "L", "R"):
             t = conn.types(side)
             assert t.sealed[ta, tb] and t.sealed[tb, ta]
-            assert t.dense(~t.sealed)[u, tb] == (0 if side == "L" else 9)
+            # u -> tb lost a neuron pair to the seal, so N1 may not train on what is left of it
+            assert t.sealed[u, tb] and t.sealed[tb, u] and not t.sealed[u, u]
             bad = np.zeros_like(t.sealed)
             bad[ta, tb] = True
             for request in (t.dense, t.cells):
