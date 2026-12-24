@@ -1,0 +1,433 @@
+"""The arms of plan section 6, fold by fold, and the record read by section 8.
+
+Clarifications of the plan made here are marked "Clarification".
+"""
+import tempfile
+from concurrent.futures import ProcessPoolExecutor
+from pathlib import Path
+
+import numpy as np
+from scipy.stats import spearmanr
+
+import load
+import metrics
+import model
+from grid import DEV_FOLDS, SEALED_FOLDS
+from rewire import rewire
+
+FLYWIRE_THRESHOLD = 5
+TABLES = ("no_dimorphic", "all")       # the first is read for the verdict
+DISTANCE_UNIT = 1e5                    # nm; only conditions the RICH slope
+COMPANION_LAMBDA = 1.0                 # Clarification: no inner fold for the lineage companion
+
+
+class Runner:
+    """map() over independent tasks, inline for one worker, else in processes (order kept)."""
+
+    def __init__(self, workers=1):
+        self.workers = workers
+
+    def map(self, func, tasks):
+        if self.workers <= 1:
+            return [func(t) for t in tasks]
+        with ProcessPoolExecutor(max_workers=min(self.workers, len(tasks))) as pool:
+            return list(pool.map(func, tasks))
+
+
+def _upper(n):
+    return np.triu(np.ones((n, n), dtype=bool), 1)
+
+
+def _rows_cols(mask):
+    return np.divmod(np.flatnonzero(mask), mask.shape[1])
+
+
+def hidden_mask(cell_fold, fold, upper=False):
+    """The held-out cells; `upper` hides only a -> b with a < b (the reciprocal-edge mask)."""
+    out = cell_fold == fold
+    return out & _upper(len(cell_fold)) if upper else out
+
+
+def fit_floor(target, threshold, cell_fold, fold, upper=False):
+    """N1 with lambda chosen on the next dev fold (by AP, ties to the larger), then refitted."""
+    train = ~target.sealed & ~hidden_mask(cell_fold, fold, upper)
+    inner = hidden_mask(cell_fold, (fold + 1) % len(DEV_FOLDS), upper)
+    fit_on = train & ~inner
+    y_fit = target.dense(fit_on) >= threshold
+    y_inner = target.cells(inner) >= threshold
+    rows, cols = _rows_cols(inner)
+    best, inner_ap = None, {}
+    for lam in model.LAMBDAS:
+        params = model.fit_n1(y_fit, fit_on, lam)
+        inner_ap[lam] = metrics.average_precision(model.n1_logit(params, rows, cols), y_inner)
+        if best is None or inner_ap[lam] >= inner_ap[best]:
+            best = lam
+    y_train = target.dense(train) >= threshold
+    params = {lam: model.fit_n1(y_train, train, lam) for lam in model.LAMBDAS}
+    return {"lambda": best, "params": params[best], "params_all": params, "inner_ap": inner_ap}
+
+
+def fit_fold(target, threshold, source, cell_fold, fold):
+    """F and C of one fold: {"floor": ..., "beta": fusion weights}."""
+    floor = fit_floor(target, threshold, cell_fold, fold)
+    train = ~target.sealed & ~hidden_mask(cell_fold, fold) & (cell_fold >= 0)
+    z = model.n1_logit(floor["params"], *_rows_cols(train))
+    x = model.fusion_columns(z, source.cells(train))
+    beta = model.fit_logistic(x, target.cells(train) >= threshold)
+    return {"floor": floor, "beta": beta}
+
+
+def _rich_columns(z, rows, cols, centroids, reciprocal):
+    delta = centroids[rows] - centroids[cols]
+    distance = np.sqrt((delta ** 2).sum(axis=1)) / DISTANCE_UNIT
+    finite = np.isfinite(distance)
+    distance[~finite] = distance[finite].mean() if finite.any() else 0.0
+    return np.column_stack([np.ones_like(z), z, distance, reciprocal[rows, cols].astype(float)])
+
+
+def fit_rich(target, threshold, cell_fold, fold, centroids, nt, n_nt):
+    """N1 under the reciprocal-edge mask, and RICH on top of its logit.
+
+    Clarification: RICH = logistic on [1, N1 logit, soma distance (target animal), reciprocal edge]
+    plus one term per source-by-target neurotransmitter pair, ridge = the chosen N1 lambda on
+    those terms only. A reciprocal edge that is hidden, sealed or on the diagonal reads as 0.
+    """
+    floor = fit_floor(target, threshold, cell_fold, fold, upper=True)
+    visible = ~target.sealed & ~hidden_mask(cell_fold, fold, upper=True)
+    reciprocal = (target.dense(visible) >= threshold).T.copy()
+    np.fill_diagonal(reciprocal, False)
+
+    def design(mask):
+        rows, cols = _rows_cols(mask)
+        z = model.n1_logit(floor["params"], rows, cols)
+        x = _rich_columns(z, rows, cols, centroids, reciprocal)
+        return z, x, nt[rows] * n_nt + nt[cols]
+
+    train = visible & (cell_fold >= 0)
+    _, x, cat = design(train)
+    beta = model.fit_logistic(x, target.cells(train) >= threshold, cat=cat, n_cat=n_nt * n_nt,
+                              ridge=floor["lambda"])
+    return {"floor": floor, "beta": beta, "design": design}
+
+
+def _main_task(task):
+    target, threshold, source, cell_fold, fold = task
+    fit = fit_fold(target, threshold, source, cell_fold, fold)
+    floor = fit["floor"]
+    train = ~target.sealed & ~hidden_mask(cell_fold, fold) & (cell_fold >= 0)
+    hidden = hidden_mask(cell_fold, fold)
+    rows, cols = _rows_cols(hidden)
+    z = model.n1_logit(floor["params"], rows, cols)
+    weight = source.cells(hidden)
+    y = target.cells(hidden) >= threshold
+    return {
+        "lambda": floor["lambda"],
+        "inner_ap": floor["inner_ap"],
+        "beta": fit["beta"].tolist(),
+        "ap_f_by_lambda": {lam: metrics.average_precision(model.n1_logit(p, rows, cols), y)
+                           for lam, p in floor["params_all"].items()},
+        "z_train": model.n1_logit(floor["params"], *_rows_cols(train)),
+        "y_train": target.cells(train) >= threshold,
+        "rows": rows, "cols": cols, "y": y, "F": z,
+        "C": model.logistic_logit(fit["beta"], model.fusion_columns(z, weight)),
+        "T": np.log1p(weight),
+    }
+
+
+def _rich_task(task):
+    target, threshold, cell_fold, fold, centroids, nt, n_nt, keep_types = task
+    fit = fit_rich(target, threshold, cell_fold, fold, centroids, nt, n_nt)
+    hidden = hidden_mask(cell_fold, fold, upper=True)
+    rows, cols = _rows_cols(hidden)
+    z, x, cat = fit["design"](hidden)
+    y = target.cells(hidden) >= threshold
+    score = model.logistic_logit(fit["beta"], x, cat)
+    out = {"lambda": fit["floor"]["lambda"]}
+    for table, keep in _table_masks(keep_types, rows, cols).items():
+        out[table] = {"RICH": metrics.average_precision(score[keep], y[keep]),
+                      "N1_same_mask": metrics.average_precision(z[keep], y[keep])}
+    return out
+
+
+def _table_masks(keep_types, rows, cols):
+    return {"no_dimorphic": keep_types[rows] & keep_types[cols],
+            "all": np.ones(len(rows), dtype=bool)}
+
+
+def _save(folder, **arrays):
+    for name, value in arrays.items():
+        np.save(Path(folder) / f"{name}.npy", value)
+
+
+def _load(folder, name):
+    return np.load(Path(folder) / f"{name}.npy")
+
+
+def _rewire_task(task):
+    """One rewiring: the same F, the fusion refitted on the rewired source."""
+    folder, threshold, seed, block = task
+    cell_fold = _load(folder, "cell_fold")
+    sealed = _load(folder, "sealed")
+    weights = _load(folder, "source")
+    allowed = cell_fold >= 0
+    allowed &= ~sealed
+    type_lin = _load(folder, "type_lin") if block else None
+    rewired, moved = rewire(weights, allowed, threshold, np.random.default_rng(seed),
+                            type_lin=type_lin)
+    source = load.Sealed(rewired, sealed)
+    r = {table: [] for table in TABLES}
+    for f in DEV_FOLDS:
+        train = ~sealed & ~hidden_mask(cell_fold, f) & (cell_fold >= 0)
+        hidden = hidden_mask(cell_fold, f)
+        x = model.fusion_columns(_load(folder, f"z_train{f}"), source.cells(train))
+        beta = model.fit_logistic(x, _load(folder, f"y_train{f}"))
+        z = _load(folder, f"F{f}")
+        score = model.logistic_logit(beta, model.fusion_columns(z, source.cells(hidden)))
+        y = _load(folder, f"y{f}")
+        for table in TABLES:
+            keep = _load(folder, f"keep_{table}{f}")
+            r[table].append(metrics.average_precision(score[keep], y[keep])
+                            - metrics.average_precision(z[keep], y[keep]))
+    return {"R": {t: float(np.mean(v)) for t, v in r.items()}, **moved}
+
+
+def _bootstrap_task(task):
+    folder, table, multiplicities = task
+    folds = []
+    for f in DEV_FOLDS:
+        keep = _load(folder, f"keep_{table}{f}")
+        folds.append(tuple(_load(folder, f"{name}{f}")[keep]
+                           for name in ("y", "F", "C", "la", "lb")))
+    return metrics.bootstrap_r(folds, multiplicities)
+
+
+def mask_check(target, threshold, source, cell_fold, keep_types, log):
+    """Before any score: share of hidden cells with a source weight, and positives per fold."""
+    shares = []
+    for f in DEV_FOLDS:
+        hidden = hidden_mask(cell_fold, f)
+        weight = source.cells(hidden)
+        rows, cols = _rows_cols(hidden)
+        y = target.cells(hidden) >= threshold
+        shares.append(float(np.mean(weight != 0)) if len(weight) else 0.0)
+        log(f"fold {f}: {len(y)} hidden cells, share with a source weight {shares[-1]:.5f}")
+        if not shares[-1] > 0:
+            raise RuntimeError(f"fold {f}: no hidden cell has a source weight; the mask is wrong")
+        for table, keep in _table_masks(keep_types, rows, cols).items():
+            if not y[keep].any():
+                raise RuntimeError(f"fold {f} ({table}): no positive cell")
+    return shares
+
+
+def _summarise(folds, table):
+    ap = {name: [] for name in ("F", "C", "T")}
+    auc = {name: [] for name in ("F", "C")}
+    top = {name: [] for name in ("F", "C", "T")}
+    for d in folds:
+        keep = d["keep"][table]
+        for name in ap:
+            ranked = metrics.Ranked(d[name][keep], d["y"][keep])
+            ap[name].append(ranked.ap())
+            top[name].append(ranked.top_tie_share)
+            if name in auc:
+                auc[name].append(ranked.auc())
+    r_folds = np.subtract(ap["C"], ap["F"])
+    return {
+        "AP": {k: float(np.mean(v)) for k, v in ap.items()},
+        "AUC": {k: float(np.mean(v)) for k, v in auc.items()},
+        "R": float(r_folds.mean()),
+        "R_AUC": float(np.mean(np.subtract(auc["C"], auc["F"]))),
+        "R_by_fold": r_folds.tolist(),
+        "R_fold_spread": [float(r_folds.min()), float(r_folds.max()), float(r_folds.std(ddof=1))],
+        "top_tie_share": {k: float(np.mean(v)) for k, v in top.items()},
+        "positive_density": float(sum(d["y"][d["keep"][table]].sum() for d in folds)
+                                  / sum(d["keep"][table].sum() for d in folds)),
+    }
+
+
+def _strata(folds, is_cb):
+    out = {}
+    for name, flag in (("both_CB", is_cb), ("both_not_CB", ~is_cb)):
+        f_aps, c_aps = [], []
+        for d in folds:
+            keep = d["keep"]["no_dimorphic"] & flag[d["rows"]] & flag[d["cols"]]
+            if d["y"][keep].any():
+                f_aps.append(metrics.average_precision(d["F"][keep], d["y"][keep]))
+                c_aps.append(metrics.average_precision(d["C"][keep], d["y"][keep]))
+        if len(f_aps) == len(folds):
+            f, c = float(np.mean(f_aps)), float(np.mean(c_aps))
+            out[name] = {"F": f, "C": c, "R": c - f}
+        else:
+            out[name] = None
+    return out
+
+
+def run_direction(grid, target, threshold_t, centroids, source, threshold_s, shares, runner, *,
+                  n_rewire, n_boot, seed, log, verdict_only=False):
+    """F, C, T, S, S_block, RICH and the bootstrap interval of one direction."""
+    cell_fold = grid.cell_fold
+    keep_types = ~grid.dimorphic
+
+    folds = runner.map(_main_task,
+                       [(target, threshold_t, source, cell_fold, f) for f in DEV_FOLDS])
+    for f, d in enumerate(folds):
+        d["keep"] = _table_masks(keep_types, d["rows"], d["cols"])
+        log(f"fold {f}: lambda {d['lambda']}, AP of F at each lambda {d['ap_f_by_lambda']}")
+    result = {"nonzero_source_share": shares,
+              "lambda": [d["lambda"] for d in folds],
+              "fusion_weights": [d["beta"] for d in folds],
+              "AP_F_by_lambda": {lam: float(np.mean([d["ap_f_by_lambda"][lam] for d in folds]))
+                                 for lam in model.LAMBDAS},
+              "tables": {t: _summarise(folds, t) for t in TABLES},
+              "label_strata": _strata(folds, grid.is_cb)}
+
+    with tempfile.TemporaryDirectory() as folder:
+        _save(folder, cell_fold=cell_fold, sealed=target.sealed, type_lin=grid.type_lin,
+              source=source.dense((cell_fold >= 0) & ~source.sealed))
+        for f, d in enumerate(folds):
+            la, lb = grid.type_lin[d["rows"]], grid.type_lin[d["cols"]]
+            arrays = {name: d[name] for name in ("z_train", "y_train", "y", "F", "C")}
+            arrays.update(la=la, lb=lb, keep_all=d["keep"]["all"],
+                          keep_no_dimorphic=d["keep"]["no_dimorphic"])
+            _save(folder, **{f"{k}{f}": v for k, v in arrays.items()})
+            del d["z_train"], d["y_train"]
+
+        for arm, block in (("S", False), ("S_block", True))[:1 if verdict_only else 2]:
+            seeds = [[seed, int(block), k] for k in range(n_rewire)]
+            runs = runner.map(_rewire_task, [(folder, threshold_s, s, block) for s in seeds])
+            moved = [r["moved_above"] for r in runs]
+            log(f"{arm}: share of edges above threshold moved {min(moved):.4f} .. {max(moved):.4f}")
+            for t in TABLES:
+                null = np.array([r["R"][t] for r in runs])
+                entry = {"R_null": null.tolist(), "q95": float(np.percentile(null, 95)),
+                         "mean": float(null.mean()), "moved_above_min": float(min(moved))}
+                if len(null) == metrics.N_REWIRINGS:
+                    entry["p"] = metrics.p_value(result["tables"][t]["R"], null)
+                result["tables"][t][arm] = entry
+
+        mult = metrics.bootstrap_draws(len(grid.lineages), n_boot,
+                                       np.random.default_rng([seed, 2]))
+        chunks = [c for c in np.array_split(mult, max(1, runner.workers)) if len(c)]
+        for t in TABLES:
+            draws = np.concatenate(runner.map(_bootstrap_task, [(folder, t, c) for c in chunks]))
+            lo, hi, dropped = metrics.interval(draws)
+            log(f"{t}: bootstrap interval of R [{lo:.4f}, {hi:.4f}], {dropped} draws dropped")
+            result["tables"][t].update(interval=[lo, hi], draws_dropped=dropped)
+
+    if verdict_only:
+        return result
+    rich = runner.map(_rich_task, [
+        (target, threshold_t, cell_fold, f, centroids, grid.nt, grid.n_nt, keep_types)
+        for f in DEV_FOLDS])
+    for t in TABLES:
+        result["tables"][t]["RICH"] = {
+            name: float(np.mean([r[t][name] for r in rich])) for name in ("RICH", "N1_same_mask")}
+    result["RICH_lambda"] = [r["lambda"] for r in rich]
+    return result
+
+
+def left_right(grid, connections, threshold, runner, log):
+    """C with the other hemisphere of the same animal as source, both ways.
+
+    Clarification: hemisphere = soma side of the presynaptic neuron (neurons with no left/right
+    side are left out); both hemispheres use the animal's own threshold.
+    """
+    cell_fold = grid.cell_fold
+    keep_types = ~grid.dimorphic
+    tables = {side: connections.types(side) for side in ("L", "R")}
+    out = {}
+    for src, dst in (("L", "R"), ("R", "L")):
+        target, source = tables[dst], tables[src]
+        mask_check(target, threshold, source, cell_fold, keep_types, log)
+        folds = runner.map(_main_task,
+                           [(target, threshold, source, cell_fold, f) for f in DEV_FOLDS])
+        f_aps, c_aps = [], []
+        for d in folds:
+            keep = _table_masks(keep_types, d["rows"], d["cols"])["no_dimorphic"]
+            f_aps.append(metrics.average_precision(d["F"][keep], d["y"][keep]))
+            c_aps.append(metrics.average_precision(d["C"][keep], d["y"][keep]))
+        f, c = float(np.mean(f_aps)), float(np.mean(c_aps))
+        out[f"{src}_to_{dst}"] = {"F": f, "C": c, "R": c - f}
+    return out
+
+
+def companion(grid, target, threshold_t, source, threshold_s):
+    """Edge density between whole hemilineages over all their neurons; F and C by Spearman.
+
+    Clarification: a neuron pair is an edge at the animal's own threshold; density = edges /
+    (neurons in a x neurons in b); F is N1 on those fractions with lambda 1, C the fusion with
+    log1p of the source's summed synapses between the two hemilineages.
+    """
+    edges, _, sizes = target.lineage(threshold_t)
+    _, synapses, _ = source.lineage(threshold_s)
+    pairs = np.outer(sizes, sizes)
+    usable = (pairs > 0) & ~edges.sealed
+    density = edges.dense(~edges.sealed) / np.maximum(pairs, 1)
+    f_rho, c_rho = [], []
+    for f in DEV_FOLDS:
+        hidden = usable & (grid.unit_fold == f)
+        train = usable & (grid.unit_fold != f)
+        params = model.fit_n1(density, train, COMPANION_LAMBDA)
+        z = model.n1_logit(params, *_rows_cols(train))
+        beta = model.fit_logistic(model.fusion_columns(z, synapses.cells(train)), density[train])
+        z_hidden = model.n1_logit(params, *_rows_cols(hidden))
+        fused = model.logistic_logit(
+            beta, model.fusion_columns(z_hidden, synapses.cells(hidden)))
+        f_rho.append(spearmanr(z_hidden, density[hidden]).statistic)
+        c_rho.append(spearmanr(fused, density[hidden]).statistic)
+    return {"spearman_F": float(np.mean(f_rho)), "spearman_C": float(np.mean(c_rho))}
+
+
+def analyse(grid, flywire, male, *, n_rewire=metrics.N_REWIRINGS, n_boot=1000, seed=0, workers=1,
+            with_left_right=True, verdict_only=False, male_fixed=None, log=print):
+    """All arms in both directions. `flywire`, `male` are load.Connections.
+
+    `verdict_only` leaves out the arms that section 8 does not read (S_block, RICH, companion,
+    left/right); the controls of section 7 use it.
+    """
+    runner = Runner(workers)
+    tables = {"flywire": flywire.types(), "male": male.types()}
+    cell_fold = grid.cell_fold
+    cells = (cell_fold >= 0) & ~np.isin(cell_fold, SEALED_FOLDS)
+    threshold = {"flywire": FLYWIRE_THRESHOLD,
+                 "male": male_fixed if male_fixed is not None else load.male_threshold(
+                     tables["flywire"], tables["male"], cells, FLYWIRE_THRESHOLD)}
+    density = {a: float(np.mean(tables[a].cells(cells) >= threshold[a])) for a in tables}
+    log(f"thresholds {threshold}; densities on unsealed scored cells {density}")
+    record = {"grid": grid.counts(), "thresholds": threshold, "densities": density,
+              "n_rewire": n_rewire, "n_boot": n_boot, "seed": seed, "directions": {}}
+
+    pairs = (("flywire", "male"), ("male", "flywire"))
+    shares = {}
+    for source, target in pairs:             # both directions, before any score
+        log(f"== mask check {source}_to_{target}")
+        shares[source] = mask_check(tables[target], threshold[target], tables[source], cell_fold,
+                                    ~grid.dimorphic, log)
+    for k, (source, target) in enumerate(pairs):
+        name = f"{source}_to_{target}"
+        log(f"== {name}")
+        record["directions"][name] = run_direction(
+            grid, tables[target], threshold[target], grid.soma[target], tables[source],
+            threshold[source], shares[source], runner, n_rewire=n_rewire, n_boot=n_boot,
+            seed=2 * seed + k, log=log, verdict_only=verdict_only)
+
+    if n_rewire == metrics.N_REWIRINGS:
+        read = {}
+        for t in TABLES:
+            verdict, failed = metrics.reading_rule({
+                name: (d["tables"][t]["S"]["p"], *d["tables"][t]["interval"])
+                for name, d in record["directions"].items()})
+            read[t] = {"verdict": verdict, "conditions": failed}
+        record["reading"] = read
+        log(f"verdict (without dimorphic types): {read['no_dimorphic']}")
+
+    if verdict_only:
+        return record
+    animals = {"flywire": flywire, "male": male}
+    record["lineage_companion"] = {
+        f"{s}_to_{t}": companion(grid, animals[t], threshold[t], animals[s], threshold[s])
+        for s, t in (("flywire", "male"), ("male", "flywire"))}
+    if with_left_right:
+        record["left_right"] = {a: left_right(grid, animals[a], threshold[a], runner, log)
+                                for a in animals}
+    return record

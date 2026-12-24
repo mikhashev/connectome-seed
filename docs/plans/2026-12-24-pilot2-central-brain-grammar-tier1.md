@@ -61,7 +61,7 @@ reported checks (§6) each show one side of it; none removes it, and together th
   whose edge density is closest to FlyWire's (ties: the larger), **both** densities taken on the
   unsealed scored cells. It is chosen from two densities, never from a score, and fixed before any
   score.
-- **Compound lineage names** such as `VLPl1_or_VLPl5` stay as they are: `23` of the `168`, `760` types
+- **Compound lineage names** such as `VLPl1_or_VLPl5` stay as they are: `24` of the `168`, `787` types
   together, the largest `99` types. They may join two clones, but each is one bounded cluster.
 
 ## 5. Held-out blocks and masks
@@ -218,3 +218,9 @@ Cross-check, revision 3:
 
 After the freeze (2026-12-24, before any code ran): §10 CPU budget set by Mike to 14 cores and 28 threads,
 was 30 workers. Nothing in §4 to §8 changes.
+
+From writing the code (2026-12-24, no weight read, no §7 pair run): §4 counted `23` compound names
+with `760` types and had missed `SLPal3_and_SLPal4_dorsal`; it is `24` and `787`, same rule. Two
+readings are fixed: tied scores in `AP` are compared at 6 decimals, because types with equal degree
+get equal `N1` terms only up to solver error; and `S` swaps edges only within the same class (above
+or below the threshold), each weight moving with its source, so degrees hold in both classes.
