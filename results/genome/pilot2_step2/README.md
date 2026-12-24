@@ -1,7 +1,8 @@
 # Pilot 2, Step 2: code of the developmental seed
 
 Implements [the frozen plan](../../../docs/plans/2026-12-24-pilot2-step2-developmental-seed-tier1.md). Nothing has been
-fitted to real wiring. `controls` and `real` refuse to start until the recipe and the noise levels are in the plan.
+fitted to real wiring. `controls` and `real` refuse to start until the size of the control worlds is
+settled in the plan; the training recipe is.
 
 | file | what it holds |
 |---|---|
@@ -12,7 +13,8 @@ fitted to real wiring. `controls` and `real` refuse to start until the recipe an
 | `reading.py` | intervals on common draws, `p_S`, the reading rule |
 | `study.py` | both animals, start to outcome |
 | `worlds.py`, `seed_checks.py` | the controls of section 8 |
-| `seed_run.py` | command line: `world`, `controls`, `real` |
+| `tuning.py`, `tuning/` | choice of the training recipe on synthetic worlds, and its records |
+| `seed_run.py` | command line: `tune`, `world`, `controls`, `real` |
 
 Grid, loader, seal, solvers and rewiring are those of [Step 1](../pilot2_step1/), imported unchanged.
 

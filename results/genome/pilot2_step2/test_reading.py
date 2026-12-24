@@ -227,3 +227,21 @@ def test_both_animals_are_rewired_before_anything_is_fitted(tiny_world, monkeypa
     monkeypatch.setattr(arms, "fit_fold", fitted)
     with pytest.raises(worlds.RewireError, match="male"):
         study.study(animals, QUICK, n_boot=5, log=lambda _: None)
+
+
+def test_recipe_is_the_one_the_fixed_rule_chose():
+    """Highest mean Q / Q* on the six quarter-size worlds; the names still mean what was compared."""
+    import json
+    from pathlib import Path
+
+    import seed as net
+    import tuning
+    found = {}
+    for path in sorted((Path(__file__).parent / "tuning").glob("quarter_round_*.json")):
+        found.update(json.loads(path.read_text())["variants"])
+    assert set(found) == set(tuning.VARIANTS)
+    for name, v in found.items():
+        assert vars(net.Recipe(**tuning.VARIANTS[name])) == v["recipe"], name
+        assert len(v["worlds"]) == len(tuning.WORLDS)
+    best = max(found, key=lambda name: found[name]["mean_share"])
+    assert vars(net.Recipe()) == found[best]["recipe"]

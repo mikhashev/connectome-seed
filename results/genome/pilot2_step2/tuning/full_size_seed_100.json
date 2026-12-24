@@ -1,0 +1,87 @@
+{
+ "variants": {
+  "more absent": {
+   "recipe": {
+    "lr": 0.003,
+    "edges_per_step": 512,
+    "absent_per_step": 4096,
+    "absent_weight": 1.0,
+    "cells_per_step": 100000,
+    "max_epochs": 150,
+    "patience": 25,
+    "code_sd": 0.3
+   },
+   "worlds": {
+    "near_100": {
+     "flywire": {
+      "Q": 0.06663322649322737,
+      "epochs": [
+       11,
+       67.0,
+       121
+      ],
+      "at_last_epoch": 0,
+      "inner_ap": 0.14080855360988673,
+      "seconds": 668.394695520401,
+      "share": 0.6762169529116486,
+      "target": 0.09853823718307955
+     },
+     "male": {
+      "Q": 0.06458965522660501,
+      "epochs": [
+       27,
+       61.5,
+       112
+      ],
+      "at_last_epoch": 0,
+      "inner_ap": 0.16175007365420563,
+      "seconds": 668.2836401462555,
+      "share": 0.7035650382445399,
+      "target": 0.09180338947450004
+     }
+    },
+    "middle_100": {
+     "flywire": {
+      "Q": 0.145243033701229,
+      "epochs": [
+       20,
+       55.0,
+       132
+      ],
+      "at_last_epoch": 0,
+      "inner_ap": 0.22269887204011893,
+      "seconds": 676.4211678504944,
+      "share": 0.7419322147324483,
+      "target": 0.19576321234899577
+     },
+     "male": {
+      "Q": 0.15443373643482472,
+      "epochs": [
+       16,
+       60.0,
+       119
+      ],
+      "at_last_epoch": 0,
+      "inner_ap": 0.22714550372419592,
+      "seconds": 577.8826267719269,
+      "share": 0.7754447311019291,
+      "target": 0.1991550528886436
+     }
+    }
+   },
+   "mean_share": 0.7242897342476414,
+   "lowest_share": 0.6762169529116486
+  }
+ },
+ "machine": {
+  "affinity_mask": "0xfffffff",
+  "command": "tune",
+  "device": "cuda",
+  "free_memory_gb_start": 36.11964797973633,
+  "free_memory_gb_min": 28.404529571533203,
+  "seconds": 3374.914674282074,
+  "torch": "2.9.1+cu128",
+  "gpu": "NVIDIA RTX PRO 4500 Blackwell",
+  "peak_reserved_gb": 20.662109375
+ }
+}

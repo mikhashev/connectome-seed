@@ -22,7 +22,7 @@ for folder in (STEP1, HERE):
 
 import run as step1  # noqa: E402
 
-SETTLED = False                        # recipe and worlds fixed by a dated note in the plan
+SETTLED = False                        # recipe and worlds settled by a dated note in the plan
 TUNING_SEEDS = 100                     # `world` uses seeds from here on, `controls` 0 to 4
 
 
@@ -146,7 +146,7 @@ def main(argv=None):
     if args.command == "real" and not args.allow_real_data:
         raise SystemExit("REFUSED: real connection data needs --allow-real-data")
     if args.command in ("controls", "real") and not SETTLED:
-        raise SystemExit("REFUSED: the recipe and the noise levels are not fixed in the plan yet")
+        raise SystemExit("REFUSED: the size of the control worlds is not settled in the plan yet")
     if args.command == "world" and args.seed < TUNING_SEEDS:
         raise SystemExit(f"REFUSED: seeds below {TUNING_SEEDS} belong to the controls")
     step1.limit_threads()

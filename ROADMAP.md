@@ -476,7 +476,7 @@ with developmental annotation, so a low held-out score cannot be told apart from
   from `0.03` (connection counts of each type) to `0.75` when the other animal's wiring is known; `R` is
   `0.717` and `0.723`. The ceiling is label-conditional: part of the type names come from wiring.
 - **Next:** the pre-registration of Step 2, a compact seed that reads only developmental labels:
-  [plan](docs/plans/2026-12-24-pilot2-step2-developmental-seed-tier1.md), frozen 2026-12-25; [code](results/genome/pilot2_step2/README.md) and tests written, nothing fitted yet. Not done in Step 1: the VNC arm (secondary, no verdict).
+  [plan](docs/plans/2026-12-24-pilot2-step2-developmental-seed-tier1.md), frozen 2026-12-25; [code](results/genome/pilot2_step2/README.md) and tests written, training recipe chosen on synthetic worlds; the controls wait for their size, and nothing is fitted to real wiring. Not done in Step 1: the VNC arm (secondary, no verdict).
 
 ## Phase 3 — The article (NOT STARTED)
 

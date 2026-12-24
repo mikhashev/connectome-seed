@@ -273,3 +273,30 @@ Settled on synthetic worlds with seeds 100 to 102; no real wiring read. The reci
   Record: [clear_101_first_recipe.json](../../results/genome/pilot2_step2/tuning/clear_101_first_recipe.json).
 - **`R_regrow` can miss room that is there.** In that world it was `-0.004` and `0.003`, although the true rule gains `0.35`: a code per type did not carry over
   to hidden hemilineage pairs. On real data an `R_regrow` near zero must not be read as "nothing to regrow". The reading rule does not use it.
+
+### Note of 2026-12-25: the training recipe
+
+Chosen on synthetic worlds with seeds 100 and 101; no real wiring read, and the control seeds 0 to 4 were not used.
+
+- **Rule, fixed before the first comparison:** the highest mean of `Q / Q*` over six quarter-size planted worlds and both animals.
+  Eight recipes were compared, then three more, named after the first eight had been read.
+- **Chosen:** learning rate `0.01`; `2,048` edges and `16,384` absent cells per step, equal weight per drawn cell; one step per
+  `100,000` training cells; at most `150` epochs, stopping after `25` without a better inner `AP`; starting spread of the lineage
+  codes `0.1`. Mean `Q / Q*` is `0.528`; the starting recipe had `0.458`. The three recipes of the second round are practically tied (`0.526` to `0.528`).
+- **It is used for every network arm,** `S` included, at every size.
+- **A weak rule is found only in part at a quarter of the types.** The chosen recipe reaches `0.38` to `0.52` of `Q*` in the
+  middle worlds and `0.23` to `0.53` near the bar. One verdict pass per kind (seed 100, quarter size):
+
+| world | outcome | §8 asks |
+|---|---|---|
+| lineages only | UNCLEAR, no label | met |
+| degrees only | NO SEED, no rule | met |
+| distance and transmitter | NO SEED, no rule; `GEO` above `F`, `G` below `GEO` | met |
+| planted, middle | UNCLEAR: lower end of `Q` `0.030` and `0.032` | **not met** |
+| planted, near the bar | NO SEED, no rule: upper end of `Q` `0.039` and `0.055`, although `Q*` is `0.098` and `0.109` | **not met** |
+
+- **Size looks like the reason, not the network.** `Q / Q*` of `G` alone in the middle and near worlds: `0.36` to `0.76` at half size (seeds 100, 101),
+  `0.68` to `0.78` at full size (seed 100, a recipe of the first round). The draws differ between sizes, and there are few of them.
+- **Still open: the size of the control worlds.** §8 says a quarter. `controls` refuses to start until this is settled here.
+
+Records: [tuning](../../results/genome/pilot2_step2/tuning/).

@@ -33,6 +33,7 @@ language_cutoff: 2026-09-13
 - **2026-12-25, CC:** Plan frozen as revision 5 (Mike, chat #108): GEO stays in the verdict with its own outcome, NO SEED below degrees. Next: code and tests; then, on Mike's word, a synthetic run that measures time and sets the training recipe.
 - **2026-12-25, CC:** Code and tests written (results/genome/pilot2_step2): 69 pass, 1 strict xfail (the Step 1 soma average). No tuning or timing run yet; next is one synthetic world on Mike's word.
 - **2026-12-25, CC:** First synthetic pass (clear world, seed 101, 443 s): SEED with position, Q 0.201/0.215 of Q* 0.357/0.351. Worlds are now calibrated to their Q*. Two regression tests added (all 19 rewirings checked before a world is accepted; both animals checked before any fit). Next, on Mike's word: tune the recipe on synthetic worlds.
+- **2026-12-25, CC:** Training recipe chosen on synthetic worlds by a rule fixed in advance (mean Q/Q* 0.458 to 0.528; dated note in the plan). At quarter size the three worlds without a type rule behave as required, but the middle world reads UNCLEAR and the one near the bar NO SEED (seed 100): the frozen controls would very probably fail. At half and full size the network finds more of the rule. Open: the size of the control worlds.
 - **axis:** knowledge, honesty
 - **filed:** CC · 2026-12-24
 

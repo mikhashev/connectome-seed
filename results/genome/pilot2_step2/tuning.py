@@ -15,9 +15,12 @@ import worlds
 from grid import DEV_FOLDS
 
 WORLDS = [(kind, seed) for kind in worlds.PLANTED for seed in (100, 101)]
-LONG = {"max_epochs": 150, "patience": 25}
+# spelled out in full: seed.Recipe now holds the winner, not the starting recipe
+FIRST = {"lr": 3e-3, "edges_per_step": 512, "absent_per_step": 1536, "absent_weight": 1.0,
+         "cells_per_step": 100_000, "max_epochs": 40, "patience": 10**6, "code_sd": 0.3}
+LONG = {**FIRST, "max_epochs": 150, "patience": 25}
 VARIANTS = {
-    "first": {},                                             # the starting recipe, 40 epochs
+    "first": FIRST,
     "long": LONG,
     "slow": {**LONG, "lr": 1e-3},
     "fast": {**LONG, "lr": 1e-2},

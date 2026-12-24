@@ -37,16 +37,17 @@ ARMS = {
 
 @dataclass(frozen=True)
 class Recipe:
-    """What section 11 leaves open. An epoch is a fixed number of steps set by the number of
-    training cells, never by the wiring; its cells are drawn anew, with replacement."""
-    lr: float = 3e-3
-    edges_per_step: int = 512
-    absent_per_step: int = 1536
+    """Chosen on synthetic worlds (tuning.py, section 11 of the plan). An epoch is a fixed number of
+    steps set by the number of training cells, never by the wiring; its cells are drawn anew, with
+    replacement."""
+    lr: float = 1e-2
+    edges_per_step: int = 2048
+    absent_per_step: int = 16384
     absent_weight: float = 1.0         # weight of one drawn absent cell against one drawn edge
     cells_per_step: int = 100_000
-    max_epochs: int = 40
-    patience: int = 10**6              # a fit stops after this many epochs without a better inner AP
-    code_sd: float = 0.3               # spread of the lineage (or type) codes at the start
+    max_epochs: int = 150
+    patience: int = 25                 # a fit stops after this many epochs without a better inner AP
+    code_sd: float = 0.1               # spread of the lineage (or type) codes at the start
 
     def steps(self, n_cells):
         return -(-n_cells // self.cells_per_step)
