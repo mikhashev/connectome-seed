@@ -311,7 +311,7 @@ Written before they run, after review by Anti and Zcode. No real wiring; the con
   fail the whole batch by diverging. The arithmetic of each fit is the same, but the GPU rounds differently in a smaller batch: on random data 13 of
   19 fits were bitwise equal to those of the old code, and the inner `AP` of the rest differed by less than `0.001`. Two equal runs of the new code
   still agree bitwise, so the leakage control stands.
-- **Worlds:** middle, near the bar and lineages only, all types, seed `103`, the chosen recipe, in this order, at most four hours in all. Seeds `100` and
+- **Worlds:** middle, near the bar and lineages only, all types, seed `103`, the chosen recipe, in this order, at most seven hours in all (Mike). Seeds `100` and
   `101` chose the recipe and `102` was used to set up the worlds.
 - **What passes:** middle gives SEED; near the bar does not give "NO SEED, no rule"; lineages only does not get the label *with position*.
 - **Why lineages only is repeated** (raised by Anti): at a quarter it read UNCLEAR, and only a SEED gets a label, so the requirement was met
