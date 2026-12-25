@@ -178,7 +178,9 @@ class Fit:
 def train(inp, jobs, recipe, inner=None, decays=DECAYS, epochs=None):
     """Fit every job at every decay; keep, per job, the decay and epoch with the highest AP on the
     `inner` cells (ties: the larger decay, then the earlier epoch). Without `inner`, train for
-    `epochs` epochs at the single given decay (section 6)."""
+    `epochs` epochs at the single given decay (section 6).
+
+    A fit that has stopped leaves the batch: it costs no time and can no longer fail the others."""
     if (inner is None) == (epochs is None) or (inner is None and len(decays) != 1):
         raise ValueError("give either inner cells or a fixed decay and number of epochs")
     n_cells = {len(j.edges) + len(j.absent) for j in jobs}
@@ -208,14 +210,16 @@ def train(inp, jobs, recipe, inner=None, decays=DECAYS, epochs=None):
     best = [None] * k
     last = np.zeros((k, d), int)       # epoch of the highest inner AP of each fit
     top = np.full((k, d), -1.0)
+    live = [(j, e) for j in range(k) for e in range(d)]            # the fit in each row of `w`
     beta1, beta2, t = 0.9, 0.999, 0
 
     with _deterministic():
         for epoch in range(1, (epochs or recipe.max_epochs) + 1):
+            jobs_left = sorted({j for j, _ in live})
             batch = torch.stack([torch.cat([
-                cells[gpu._to(rng.integers(0, len(cells), (steps, m)))]
-                for cells, m in zip(pair, drawn)], 1) for pair, rng in zip(pairs, rngs)])
-            batch = batch.long().repeat_interleave(d, 0)
+                cells[gpu._to(rngs[j].integers(0, len(cells), (steps, m)))]
+                for cells, m in zip(pairs[j], drawn)], 1) for j in jobs_left])
+            batch = batch.long()[[jobs_left.index(j) for j, _ in live]]
             for step in range(steps):
                 t += 1
                 for v in w.values():
@@ -238,20 +242,22 @@ def train(inp, jobs, recipe, inner=None, decays=DECAYS, epochs=None):
             if inner is None:
                 continue
             score = _score(w, inp, inner)
-            for j in range(k):
-                for e in range(d):
-                    row = j * d + e
-                    if epoch - last[j, e] > recipe.patience:       # stopped, whoever trains beside
-                        continue
-                    ap = float(gpu.Ranked(score[row].double(), truth[j]).ap())
-                    if ap > top[j, e]:
-                        top[j, e], last[j, e] = ap, epoch
-                    if best[j] is None or (ap, decays[e]) > (best[j].inner_ap, best[j].decay):
-                        # a copy: on the CPU .numpy() shares memory that the next step overwrites
-                        best[j] = Fit({n: v[row].cpu().numpy().copy() for n, v in w.items()},
-                                      decays[e], epoch, ap)
-            if (epoch - last >= recipe.patience).all():
+            for row, (j, e) in enumerate(live):
+                ap = float(gpu.Ranked(score[row].double(), truth[j]).ap())
+                if ap > top[j, e]:
+                    top[j, e], last[j, e] = ap, epoch
+                if best[j] is None or (ap, decays[e]) > (best[j].inner_ap, best[j].decay):
+                    # a copy: on the CPU .numpy() shares memory that the next step overwrites
+                    best[j] = Fit({n: v[row].cpu().numpy().copy() for n, v in w.items()},
+                                  decays[e], epoch, ap)
+            stay = [row for row, fit in enumerate(live) if epoch - last[fit] < recipe.patience]
+            if not stay:
                 break
+            if len(stay) < len(live):
+                live = [live[row] for row in stay]
+                w = {name: v[stay] for name, v in w.items()}
+                moments = {name: (m[stay], v[stay]) for name, (m, v) in moments.items()}
+                decay = decay[stay]
     if inner is None:
         return [Fit({n: v[j].cpu().numpy().copy() for n, v in w.items()}, decays[0], epochs, None)
                 for j in range(k)]

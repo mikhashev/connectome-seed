@@ -302,3 +302,26 @@ Chosen on synthetic worlds with seeds 100 and 101; no real wiring read, and the 
 - **Still open: the size of the control worlds.** §8 says a quarter. `controls` refuses to start until this is settled here.
 
 Records: [tuning](../../results/genome/pilot2_step2/tuning/).
+
+### Note of 2026-12-26: three trial worlds at full size, and how they are read
+
+Written before they run, after review by Anti and Zcode. No real wiring; the control seeds stay unused. The run waits for Mike's word.
+
+- **A fit that has stopped now leaves the batch** (raised by Anti). Before, it was trained on beside the others, cost time, and could still
+  fail the whole batch by diverging. The arithmetic of each fit is the same, but the GPU rounds differently in a smaller batch: on random data 13 of
+  19 fits were bitwise equal to those of the old code, and the inner `AP` of the rest differed by less than `0.001`. Two equal runs of the new code
+  still agree bitwise, so the leakage control stands.
+- **Worlds:** middle, near the bar and lineages only, all types, seed `103`, the chosen recipe, in this order, at most four hours in all. Seeds `100` and
+  `101` chose the recipe and `102` was used to set up the worlds.
+- **What passes:** middle gives SEED; near the bar does not give "NO SEED, no rule"; lineages only does not get the label *with position*.
+- **Why lineages only is repeated** (raised by Anti): at a quarter it read UNCLEAR, and only a SEED gets a label, so the requirement was met
+  without testing the label. It is tested only where the world reads SEED.
+
+| result | next step |
+|---|---|
+| middle and near pass | a dated note proposes these two kinds at full size in §8; lineages only as well, if it read SEED here |
+| middle or near fails and `Q / Q*` is low | no controls yet; the best recipes are compared at full size first, because the choice was made at a quarter (raised by Zcode) |
+| middle fails although `Q / Q*` is high | the interval is too wide: SEED needs `Q (1 - r) >= 0.07`, with `r` its lower half-width as a share of `Q` (raised by Zcode). The plan names no remedy; it goes back to review |
+| lineages only gets *with position* | the label is wrong; stop and find out why |
+
+- `Q / Q*`, `r` and the time are printed for every world. One world that passes does not promise five of five.

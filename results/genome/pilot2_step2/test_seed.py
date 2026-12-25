@@ -136,7 +136,8 @@ def test_patience_stops_each_fit_by_itself(tiny_world, monkeypatch):
 
     def score(w, inp, cells):
         calls.append(0)
-        return torch.tensor([[row[len(calls) - 1]] for row in script])
+        left = script[-len(w["b3"]):]                             # the first fit stops first
+        return torch.tensor([[row[len(calls) - 1]] for row in left])
 
     class Ranked:
         def __init__(self, score, y):
@@ -155,3 +156,55 @@ def test_patience_stops_each_fit_by_itself(tiny_world, monkeypatch):
                          inner=lin.flat(s.inner), decays=(1e-4, 1e-3))
         got[patience] = (fit.epoch, fit.decay, len(calls))
     assert got == {2: (1, 1e-4, 7), 100: (4, 1e-4, 7)}
+
+
+def test_a_stopped_fit_cannot_fail_the_others(tiny_world, monkeypatch):
+    """The first fit stops after epoch 3 and would diverge after that; its neighbour trains on."""
+    from dataclasses import replace
+    (animal, _), _, _ = tiny_world
+    s, (job,) = fold_jobs(animal, [(1,)])
+    seen, loss = [], net._loss
+
+    def score(w, inp, cells):
+        seen.append(len(w["b3"]))
+        rows = torch.arange(len(cells), device=cells.device, dtype=torch.float32)
+        flat, better = torch.zeros_like(rows), rows * (len(seen) + 1)
+        return torch.stack([flat, better][-len(w["b3"]):])
+
+    def diverging(w, *rest):
+        out = loss(w, *rest)
+        return out * torch.tensor([float("nan"), 1.0], device=out.device) if (
+            len(seen) >= 3 and len(out) == 2) else out
+
+    class Ranked:
+        def __init__(self, score, y):
+            self.value = float(score[-1])
+
+        def ap(self):
+            return self.value
+
+    monkeypatch.setattr(net, "_score", score)
+    monkeypatch.setattr(net, "_loss", diverging)
+    monkeypatch.setattr(gpu, "Ranked", Ranked)
+    inp = net.inputs(animal.grid, "G", animal.positions)
+    fit, = net.train(inp, [job], replace(QUICK, max_epochs=6, patience=2), inner=lin.flat(s.inner),
+                     decays=(1e-4, 1e-3))
+    assert fit.epoch == 6 and fit.decay == 1e-3 and seen == [2, 2, 2, 1, 1, 1]
+
+
+def test_fits_keep_their_own_numbers_when_others_stop(tiny_world):
+    """Every kept fit is, to rounding, the one it is when nobody leaves the batch."""
+    from dataclasses import replace
+    (animal, other), _, _ = tiny_world
+    s, jobs = fold_jobs(animal, [(1,), (2,), (3,)])
+    jobs += fold_jobs(animal.with_table(other.table), [(4,), (5,)])[1]
+    inp, inner = net.inputs(animal.grid, "G", animal.positions), lin.flat(s.inner)
+    recipe = replace(QUICK, max_epochs=10, patience=1)
+    got = net.train(inp, jobs, recipe, inner=inner, decays=(1e-3,))
+    assert len({f.epoch for f in got}) > 1                        # they do stop at different times
+    for j, fit in enumerate(got):
+        whole = net.train(inp, jobs, replace(recipe, patience=100, max_epochs=fit.epoch),
+                          inner=inner, decays=(1e-3,))[j]
+        assert whole.epoch == fit.epoch
+        for name, v in fit.weights.items():
+            np.testing.assert_allclose(v, whole.weights[name], atol=1e-3, err_msg=name)
