@@ -325,3 +325,24 @@ Written before they run, after review by Anti and Zcode. No real wiring; the con
 | lineages only gets *with position* | the label is wrong; stop and find out why |
 
 - `Q / Q*`, `r` and the time are printed for every world. One world that passes does not promise five of five.
+
+### Note of 2026-12-26: what the three full-size trials gave
+
+Seed `103`, code `5b8c137`, 4 hours 7 minutes in all, about 82 minutes a world. No real wiring; the control seeds stay unused.
+
+| world | outcome | `Q` and its interval | `Q / Q*` | passes |
+|---|---|---|---|---|
+| middle | UNCLEAR | `0.124` `[0.050, 0.171]`; `0.137` `[0.071, 0.170]` | `0.63`; `0.69` | **no** |
+| near the bar | UNCLEAR | `0.060` `[0.028, 0.081]`; `0.073` `[0.037, 0.101]` | `0.66`; `0.72` | yes |
+| lineages only | UNCLEAR, no label | `0.112` `[0.060, 0.153]`; `0.131` `[0.077, 0.175]` | `0.33`; `0.37` | yes, but no label was given to test |
+
+- **The interval, more than the network, stops the middle world.** With the true rule itself in place of `G`, the same middle world gives
+  `0.195` `[0.081, 0.254]` and `0.198` `[0.104, 0.250]`. The lower half-width is `0.59` and `0.48` of `Q`, as wide as for `G` (`0.60` and `0.48`).
+  To reach `0.07` there, a network must find about `87 %` and `68 %` of `Q*`. The table of the note before had no limit between a low and a high share,
+  so its row cannot be read off mechanically; this check was made after the result.
+- **What this means for real data:** at such widths SEED needs a `Q` of about `0.10` to `0.17` in the full-size worlds, not just above `0.07`. A weaker rule that is really there would mostly read UNCLEAR.
+- **The condition behind the label held:** in the lineages-only world the lower end of `AP(G) - AP(MEAN)` is `-0.026` and `-0.027`, so *with position* would not have been
+  given with a SEED either. In the middle and near worlds, whose rule does read position, it is above `0` in both animals.
+- **Open, for review and Mike:** what §8 asks of the middle world, and the size of the control worlds. Nothing in §7 or §8 is changed by this note.
+
+Records: [tuning](../../results/genome/pilot2_step2/tuning/), `verdict_*_103_full.json` and `true_rule_interval.json`.
